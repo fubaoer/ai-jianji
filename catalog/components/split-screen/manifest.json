@@ -25,14 +25,15 @@
   "props": [
     { "name": "direction", "type": "enum", "default": "top-bottom", "description": "布局方向：top-bottom 或 left-right。" },
     { "name": "ratio", "type": "tuple", "default": "50:50", "description": "当前只支持两个等面积分区。" },
-    { "name": "first / second", "type": "SplitPane", "default": "必填", "description": "每个分区可放视频或图片素材，来源可以相同或不同。" },
+    { "name": "first / second", "type": "SplitPane", "default": "必填", "description": "默认有视频时视频放 first（上/左）、图片或文字放 second（下/右）；无视频时图片放 first、文字放 second。" },
     { "name": "audio_source", "type": "enum", "default": "first", "description": "默认保留第一分区原声，第二分区静音。" },
     { "name": "crop_mode", "type": "enum", "default": "native-crop", "description": "优先写剪映原生 crop，不生成预裁代理。" }
   ],
-  "ai_usage": "用 SplitScreen 做 50:50 二分屏。只有一条视频且没有其他素材时，默认同源上下二分；如果有两个独立视频、视频加图片或其他双媒体组合，就用两个 SplitPane 分别引用各自素材，不要复制第一条视频。direction 可设为 top-bottom 或 left-right。若用户要把文字作为其中一个分区，当前必须说明文字 Pane 尚未接入。公开演示中所有可识别人脸必须分别在每个出现位置打码。",
+  "ai_usage": "用 SplitScreen 做 50:50 二分屏。默认素材顺序：有视频时，视频固定放 first（上/左），图片或文字放 second（下/右）；没有视频但有图片时，图片放 first、文字放 second；只有用户明确要求时才反转。只有一条视频且没有其他素材时，默认同源上下二分；如果有两个独立视频、视频加图片或其他组合，就用两个 SplitPane 分别引用各自素材，不要复制第一条视频。direction 可设为 top-bottom 或 left-right。若用户要把文字作为其中一个分区，当前必须说明文字 Pane 尚未接入。公开演示中所有可识别人脸必须分别在每个出现位置打码。",
   "examples": [
     "用户只给一条视频并说“做二分屏”：默认上下 50:50，两条轨使用同一条视频。",
-    "用户给一条视频和一张图片：SplitScreen 的两个 SplitPane 分别引用视频和图片。",
+    "用户给一条视频和一张图片：视频默认在上/左，图片默认在下/右，不按传入顺序颠倒。",
+    "用户给一张图片和一段文字：图片作为第一分区，文字作为第二分区；但当前文字 Pane 尚未实现。",
     "用户要给两条视频做左右二分：direction=left-right，第一条放左侧，第二条放右侧。",
     "人物类分屏要让内容铺满区域，不用模糊侧边，除非完整显示比铺满更重要。",
     "公开演示中的分屏人像必须打码；同一原视频在上下两块各出现一次时，两处都要处理。",
