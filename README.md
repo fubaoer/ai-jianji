@@ -19,6 +19,13 @@
 | --- | --- | --- |
 | ![关注引导片尾](catalog/assets/follow-end-card/contact_sheet.png) | ![上下二分屏](catalog/assets/stack-split/5x5-native-crop.png) | ![烟波宋三色双轨字幕](catalog/assets/yanbo-three-color/contact_sheet.png) |
 
+## 公开素材与肖像权
+
+公开仓库中的组件预览、展厅截图、README 图片和演示视频，凡涉及可识别人物的，均须先完成
+不可逆的人脸打码。分屏中同一人物同时出现在多个区域时，每一处人脸都要分别处理。
+原始未打码素材只保留在本机，不提交到 Git。完整规则见
+[docs/PUBLIC_MEDIA_PRIVACY.md](docs/PUBLIC_MEDIA_PRIVACY.md)。
+
 ## 设计思路
 
 它更接近 React/Vue 的 Headless 组件库：
