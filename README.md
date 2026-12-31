@@ -30,9 +30,9 @@
 
 组件 Skill 会声明适用条件、输入、执行命令、校验项和安全边界，不会各自重复写一套草稿操作代码。
 
-`SplitScreen` 是通用二分屏组件：`SplitPane` 承载视频或图片，`TextPane` 承载背景板与
-原生文字轨，并支持 `top-bottom` 和 `left-right` 两种方向。文字分区默认生成黑色背景板，
-也可以把用户图片作为背景板；文字始终是独立可编辑的剪映原生文字轨。
+`SplitScreen` 是通用二分屏组件：`SplitPane` 承载视频或图片，`TranscriptPane` 把口播
+转写按时间逐句同步到原生文字轨，`TextPane` 只用于用户明确要求的固定标题或摘要。
+文字分区默认生成黑色背景板，也可以把用户图片作为背景板；文字始终独立可编辑。
 
 ## 公开素材与肖像权
 
@@ -71,7 +71,7 @@
 ## 当前组件
 
 - `Video`：导入视频素材，保持原比例容纳到目标画布
-- `SplitScreen` / `SplitPane` / `TextPane`：声明视频、图片或文字二分屏分区
+- `SplitScreen` / `SplitPane` / `TranscriptPane` / `TextPane`：声明视频、图片或口播文字分区
 - `Caption`：生成正文文字轨
 - `KeywordEmphasis`：生成独立强调词轨
 - `Title`：生成标题轨
@@ -175,7 +175,7 @@ assert report.ok
 
 ## 原生二分屏演示
 
-`SplitScreen` 接受 `SplitPane` 或 `TextPane`，支持上下或左右排列，素材可以是视频、图片或文字。
+`SplitScreen` 接受 `SplitPane`、`TranscriptPane` 或 `TextPane`，支持上下或左右排列。
 一条视频复用时默认使用以下上下 50:50 预设：
 
 - 两条轨分别设置剪映原生 `crop`
@@ -212,8 +212,9 @@ uv pip install --python .venv\Scripts\python.exe -e ".[jianying]"
   --dry-run
 ```
 
-把文字放到第二分区时使用 `--text "<文字>"`；默认生成黑色背景板和独立原生文字轨。
-传入 `--text-background "<图片路径>"` 时，该图片只作为文字背景板，不会多出第三个分区。
+口播文字分区使用 `--transcript "<带时间戳的口播.json>"`：同一`口播文字`轨内按时间逐句
+切换，默认黑色背景板。只有用户明确要求标题或固定文案时才使用 `--text "<文字>"`。
+传入 `--text-background "<图片路径>"` 时，该图片只作为口播文字背景板。
 
 确认计划后再完全退出剪映并执行真实写入。省略 `--duration` 时会自动读取原视频时长。
 脚本默认不覆盖已有草稿。只有更新明确指定的专用测试草稿时才加 `--replace-existing`；

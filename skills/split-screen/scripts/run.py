@@ -15,6 +15,7 @@ from ai_jianji import (  # noqa: E402
     Canvas,
     ClipTransform,
     Color,
+    Cue,
     LocalJianyingBackend,
     SplitPane,
     SplitScreen,
@@ -22,6 +23,7 @@ from ai_jianji import (  # noqa: E402
     TextBlock,
     TextPane,
     TextStyle,
+    TranscriptPane,
     TimelineBuilder,
     TimelineValidator,
     VideoCrop,
@@ -108,6 +110,11 @@ def parse_args() -> argparse.Namespace:
         "--text",
         help="在另一个分区创建文字 Pane；默认放在第二分区（下/右）",
     )
+    parser.add_argument(
+        "--transcript",
+        type=Path,
+        help="口播转写 JSON（含 segments/start/end/text），生成逐句同步文字轨",
+    )
     parser.add_argument("--text-font", default="烟波宋")
     parser.add_argument("--text-size", type=float, default=10.0)
     parser.add_argument("--text-color", default="#FFFFFF")
@@ -145,11 +152,15 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     has_source = args.source is not None
     has_text = args.text is not None
+    has_transcript = args.transcript is not None
+    if has_text and has_transcript:
+        parser.error("--text 与 --transcript 不能同时使用")
+    has_text_pane = has_text or has_transcript
     media_count = int(args.first is not None) + int(args.second is not None)
     if has_source:
-        if has_text or media_count:
-            parser.error("--source 不能与 --first / --second / --text 同时使用")
-    elif has_text:
+        if has_text_pane or media_count:
+            parser.error("--source 不能与 --first / --second / --text / --transcript 同时使用")
+    elif has_text_pane:
         if media_count != 1:
             parser.error("文字模式必须只提供一个媒体分区：--first 或 --second")
     elif media_count != 2:
@@ -194,6 +205,54 @@ def default_transforms(direction: str) -> tuple[ClipTransform, ClipTransform]:
     return ClipTransform(x=-0.5), ClipTransform(x=0.5)
 
 
+def load_transcript(path: Path, duration: float) -> tuple[Cue, ...]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"无法读取口播转写 JSON：{path}") from exc
+
+    segments = data.get("segments") if isinstance(data, dict) else None
+    if not isinstance(segments, list):
+        raise ValueError("口播转写 JSON 必须包含 segments 数组")
+
+    cues: list[Cue] = []
+    previous_end = 0.0
+    for index, segment in enumerate(segments, start=1):
+        if not isinstance(segment, dict):
+            continue
+        text = str(segment.get("text") or "").strip()
+        if not text:
+            continue
+        start = max(previous_end, float(segment.get("start", 0.0)))
+        end = min(duration, float(segment.get("end", start)))
+        if end <= start:
+            continue
+        cue_id = str(segment.get("id") or index)
+        cues.append(Cue(cue_id, text, start, end))
+        previous_end = end
+
+    if not cues:
+        raise ValueError(f"口播转写中没有可用句子：{path}")
+    return tuple(cues)
+
+
+def build_text_style(args: argparse.Namespace) -> TextStyle:
+    return TextStyle(
+        font=args.text_font,
+        size=args.text_size,
+        color=Color(args.text_color),
+        stroke=Stroke(
+            Color(args.text_stroke_color),
+            args.text_stroke_width,
+        ),
+        transform_x=args.text_x,
+        transform_y=args.text_y,
+        align=args.text_align,
+        auto_wrapping=True,
+        max_line_width=0.82,
+    )
+
+
 def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
     if args.source is not None:
         if (
@@ -221,39 +280,39 @@ def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
     )
     first_transform, second_transform = default_transforms(args.direction)
 
-    if args.text is not None:
-        style = TextStyle(
-            font=args.text_font,
-            size=args.text_size,
-            color=Color(args.text_color),
-            stroke=Stroke(
-                Color(args.text_stroke_color),
-                args.text_stroke_width,
-            ),
-            transform_x=args.text_x,
-            transform_y=args.text_y,
-            align=args.text_align,
-            auto_wrapping=True,
-            max_line_width=0.82,
+    if args.text is not None or args.transcript is not None:
+        style = build_text_style(args)
+        background_source = (
+            str(args.text_background)
+            if args.text_background is not None
+            else None
         )
-        text_pane = TextPane(
-            blocks=(
-                TextBlock(
-                    id=args.text_block_id,
-                    text=args.text,
-                    style=style,
+        if args.transcript is not None:
+            text_pane = TranscriptPane(
+                cues=load_transcript(args.transcript, duration),
+                style=style,
+                duration=duration,
+                background_source=background_source,
+                background_color=Color(args.text_background_color),
+                background_crop=args.text_background_crop,
+                track_prefix=args.text_pane_prefix,
+                track_name="口播文字",
+            )
+        else:
+            text_pane = TextPane(
+                blocks=(
+                    TextBlock(
+                        id=args.text_block_id,
+                        text=args.text,
+                        style=style,
+                    ),
                 ),
-            ),
-            duration=duration,
-            background_source=(
-                str(args.text_background)
-                if args.text_background is not None
-                else None
-            ),
-            background_color=Color(args.text_background_color),
-            background_crop=args.text_background_crop,
-            track_prefix=args.text_pane_prefix,
-        )
+                duration=duration,
+                background_source=background_source,
+                background_color=Color(args.text_background_color),
+                background_crop=args.text_background_crop,
+                track_prefix=args.text_pane_prefix,
+            )
         if args.first is not None:
             media_pane = SplitPane(
                 src=str(args.first),
@@ -317,6 +376,8 @@ def main() -> int:
     )
     if args.text_background is not None:
         inputs.append(args.text_background)
+    if args.transcript is not None:
+        inputs.append(args.transcript)
     for path in inputs:
         path = path.expanduser().resolve()
         if not path.is_file():
@@ -330,6 +391,8 @@ def main() -> int:
             args.second = args.second.expanduser().resolve()
     if args.text_background is not None:
         args.text_background = args.text_background.expanduser().resolve()
+    if args.transcript is not None:
+        args.transcript = args.transcript.expanduser().resolve()
 
     duration = resolve_duration(args)
     component = build_component(args, duration)

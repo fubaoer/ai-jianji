@@ -106,6 +106,41 @@ class TextBlock:
             raise ValueError("Text block text is required")
 
 
+def _build_pane_background(
+    pane: TextPane | TranscriptPane,
+    *,
+    role: str,
+    placement: ClipTransform,
+) -> Track:
+    if pane.background_source:
+        background_src = pane.background_source
+        metadata: dict[str, object] = {"pane_role": role}
+    else:
+        background_src = f"solid:{pane.background_color.value}"
+        metadata = {
+            "pane_role": role,
+            "solid_color": pane.background_color.value,
+        }
+
+    return Track(
+        name=pane.background_track_name,
+        kind="video",
+        role=role,
+        clips=(
+            MediaClip(
+                id=f"{pane.track_prefix}_background",
+                src=background_src,
+                duration=pane.duration,
+                volume=0.0,
+                fit="contain",
+                crop=pane.background_crop,
+                transform=placement,
+                metadata=metadata,
+            ),
+        ),
+    )
+
+
 @dataclass(frozen=True)
 class TextPane:
     """文字分区：背景板 + 一个或多个独立剪映原生文字轨。"""
@@ -134,32 +169,10 @@ class TextPane:
         role: str,
         placement: ClipTransform,
     ) -> tuple[Track, ...]:
-        if self.background_source:
-            background_src = self.background_source
-            metadata: dict[str, object] = {"pane_role": role}
-        else:
-            background_src = f"solid:{self.background_color.value}"
-            metadata = {
-                "pane_role": role,
-                "solid_color": self.background_color.value,
-            }
-
-        background = Track(
-            name=self.background_track_name,
-            kind="video",
+        background = _build_pane_background(
+            self,
             role=role,
-            clips=(
-                MediaClip(
-                    id=f"{self.track_prefix}_background",
-                    src=background_src,
-                    duration=self.duration,
-                    volume=0.0,
-                    fit="contain",
-                    crop=self.background_crop,
-                    transform=placement,
-                    metadata=metadata,
-                ),
-            ),
+            placement=placement,
         )
 
         text_tracks = []
@@ -189,6 +202,72 @@ class TextPane:
         return (background, *text_tracks)
 
 
+@dataclass(frozen=True)
+class TranscriptPane:
+    """口播文字分区：背景板 + 一条包含多个按时间排列片段的原生文字轨。"""
+
+    cues: tuple[Cue, ...]
+    style: TextStyle
+    duration: float
+    background_source: str | None = None
+    background_color: Color = Color("#000000")
+    background_crop: VideoCrop | None = None
+    background_track_name: str = "文字背景板"
+    track_name: str = "口播文字"
+    track_prefix: str = "transcript_pane"
+
+    def __post_init__(self) -> None:
+        if isinstance(self.background_color, str):
+            object.__setattr__(self, "background_color", Color(self.background_color))
+        if not self.cues:
+            raise ValueError("TranscriptPane 至少需要一条 Cue")
+        if self.duration <= 0:
+            raise ValueError("TranscriptPane duration must be positive")
+        for cue in self.cues:
+            if cue.end > self.duration + 1e-6:
+                raise ValueError(
+                    f"Transcript cue {cue.id} ends after pane duration: {cue.end}"
+                )
+
+    def build_tracks(
+        self,
+        *,
+        role: str,
+        placement: ClipTransform,
+    ) -> tuple[Track, ...]:
+        background = _build_pane_background(
+            self,
+            role=role,
+            placement=placement,
+        )
+        style = replace(
+            self.style,
+            transform_x=placement.x + self.style.transform_x,
+            transform_y=placement.y + self.style.transform_y,
+        )
+        text_track = Track(
+            name=self.track_name,
+            kind="text",
+            role=f"{role}_transcript",
+            clips=tuple(
+                TextCue(
+                    id=f"{self.track_prefix}:{cue.id}",
+                    text=cue.text,
+                    start=cue.start,
+                    end=cue.end,
+                    style=style,
+                    role=role,
+                    metadata={
+                        **cue.metadata,
+                        "source": "transcript",
+                    },
+                )
+                for cue in self.cues
+            ),
+        )
+        return (background, text_track)
+
+
 SplitDirection = Literal["top-bottom", "left-right"]
 
 
@@ -196,8 +275,8 @@ SplitDirection = Literal["top-bottom", "left-right"]
 class SplitScreen:
     """两个媒体分区的通用二分屏组件。"""
 
-    first: SplitPane | TextPane
-    second: SplitPane | TextPane
+    first: SplitPane | TextPane | TranscriptPane
+    second: SplitPane | TextPane | TranscriptPane
     direction: SplitDirection = "top-bottom"
     ratio: tuple[float, float] = (0.5, 0.5)
 
@@ -206,10 +285,14 @@ class SplitScreen:
             raise ValueError(f"Unsupported split direction: {self.direction}")
         if len(self.ratio) != 2 or self.ratio != (0.5, 0.5):
             raise ValueError("当前 SplitScreen 只支持 50:50 等分")
-        if not isinstance(self.first, (SplitPane, TextPane)):
-            raise TypeError("SplitScreen.first 必须是 SplitPane 或 TextPane")
-        if not isinstance(self.second, (SplitPane, TextPane)):
-            raise TypeError("SplitScreen.second 必须是 SplitPane 或 TextPane")
+        if not isinstance(self.first, (SplitPane, TextPane, TranscriptPane)):
+            raise TypeError(
+                "SplitScreen.first 必须是 SplitPane、TextPane 或 TranscriptPane"
+            )
+        if not isinstance(self.second, (SplitPane, TextPane, TranscriptPane)):
+            raise TypeError(
+                "SplitScreen.second 必须是 SplitPane、TextPane 或 TranscriptPane"
+            )
 
     @classmethod
     def same_source_50_50(
@@ -268,7 +351,7 @@ class SplitScreen:
 
     def _build_pane(
         self,
-        pane: SplitPane | TextPane,
+        pane: SplitPane | TextPane | TranscriptPane,
         *,
         role: str,
         placement: ClipTransform,

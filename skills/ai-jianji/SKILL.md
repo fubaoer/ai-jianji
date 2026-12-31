@@ -18,6 +18,7 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
 
 - 用户要求上下或左右二分屏，素材包含视频、图片或文字：
   读取 [../split-screen/SKILL.md](../split-screen/SKILL.md)。
+  文字分区默认使用视频口播逐句同步；只有用户明确要求标题或固定文案时才用静态文字。
 - 用户要求烟波宋三色双轨字幕：当前读取
   [references/components.md](references/components.md) 中的 `Caption / KeywordEmphasis`；
   后续独立 Skill 尚未建立。

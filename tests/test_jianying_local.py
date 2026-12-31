@@ -9,6 +9,7 @@ from ai_jianji import (
     Canvas,
     ClipTransform,
     Color,
+    Cue,
     JianyingProcessRunningError,
     LocalJianyingBackend,
     SplitPane,
@@ -18,6 +19,7 @@ from ai_jianji import (
     TextBlock,
     TextPane,
     TextStyle,
+    TranscriptPane,
     TimelineBuilder,
     VideoCrop,
     execute_jianying_plan,
@@ -25,7 +27,7 @@ from ai_jianji import (
 )
 
 
-def make_sample_video(path: Path) -> bool:
+def make_sample_video(path: Path, duration: float = 0.5) -> bool:
     if not shutil.which("ffmpeg"):
         return False
     result = subprocess.run(
@@ -38,7 +40,7 @@ def make_sample_video(path: Path) -> bool:
             "-f",
             "lavfi",
             "-i",
-            "color=c=0x334155:s=360x640:d=0.5:r=30",
+            f"color=c=0x334155:s=360x640:d={duration}:r=30",
             "-pix_fmt",
             "yuv420p",
             str(path),
@@ -312,6 +314,75 @@ class LocalJianyingBackendTests(unittest.TestCase):
             self.assertTrue(
                 str(draft_path).lower() in str(background_path).lower()
             )
+
+    def test_writes_timed_transcript_pane(self) -> None:
+        try:
+            import pyJianYingDraft  # noqa: F401
+        except ImportError:
+            self.skipTest("未安装 pyJianYingDraft，跳过本地草稿集成测试")
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root_path = Path(temp_dir)
+            source = root_path / "source.mp4"
+            if not make_sample_video(source, duration=1.0):
+                self.skipTest("需要 ffmpeg 才能生成测试视频")
+
+            drafts_root = root_path / "drafts"
+            drafts_root.mkdir()
+            style = TextStyle(
+                font="烟波宋",
+                size=10.0,
+                color=Color("#FFFFFF"),
+                stroke=Stroke(Color("#000000"), 24.0),
+                transform_y=0.0,
+            )
+            transcript_pane = TranscriptPane(
+                cues=(
+                    Cue("c1", "第一句口播", 0.0, 0.4),
+                    Cue("c2", "第二句口播", 0.5, 0.9),
+                ),
+                style=style,
+                duration=0.9,
+            )
+            component = SplitScreen(
+                direction="top-bottom",
+                first=SplitPane(
+                    str(source),
+                    "上方视频",
+                    "split_top",
+                    VideoCrop.vertical(top=0.04, bottom=0.54),
+                    ClipTransform(y=0.5),
+                    duration=0.9,
+                ),
+                second=transcript_pane,
+            )
+            timeline = (
+                TimelineBuilder("口播文字测试", Canvas(1080, 1920, 30))
+                .add(component)
+                .build(duration=0.9)
+            )
+            backend = LocalJianyingBackend(
+                drafts_root,
+                process_checker=lambda: False,
+            )
+            saved = execute_jianying_plan(
+                to_jianying_plan(timeline, project_name="口播文字测试"),
+                backend,
+            )["saved"]
+            draft_path = Path(saved["draft_path"])
+            content_text = (draft_path / "draft_content.json").read_text(
+                encoding="utf-8"
+            )
+            content = json.loads(content_text)
+
+            text_track = next(
+                track for track in content["tracks"]
+                if track["name"] == "口播文字"
+            )
+            self.assertEqual(len(text_track["segments"]), 2)
+            self.assertEqual(len(content["materials"]["texts"]), 2)
+            self.assertIn("第一句口播", content_text)
+            self.assertIn("第二句口播", content_text)
 
 
 if __name__ == "__main__":

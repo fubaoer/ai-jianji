@@ -4,6 +4,7 @@ from ai_jianji import (
     Canvas,
     ClipTransform,
     Color,
+    Cue,
     SplitPane,
     SplitScreen,
     StackSplit,
@@ -11,6 +12,7 @@ from ai_jianji import (
     TextBlock,
     TextPane,
     TextStyle,
+    TranscriptPane,
     TimelineBuilder,
     TimelineValidator,
     VideoCrop,
@@ -202,6 +204,35 @@ class SplitScreenTests(unittest.TestCase):
         self.assertEqual(background.crop.upper_left_y, 0.0555556)
         self.assertEqual(background.transform.y, -0.5)
         self.assertEqual(tracks[1].clips[0].text, "背景文字")
+
+    def test_transcript_pane_builds_timed_native_cues(self) -> None:
+        style = TextStyle(
+            font="烟波宋",
+            size=10.0,
+            color=Color("#FFFFFF"),
+            stroke=Stroke(Color("#000000")),
+            transform_y=0.0,
+        )
+        pane = TranscriptPane(
+            cues=(
+                Cue("c1", "第一句口播", 0.0, 0.5),
+                Cue("c2", "第二句口播", 0.5, 1.0),
+            ),
+            style=style,
+            duration=1.0,
+        )
+        tracks = pane.build_tracks(
+            role="split_bottom",
+            placement=ClipTransform(y=-0.5),
+        )
+
+        self.assertEqual(len(tracks), 2)
+        self.assertEqual(tracks[0].clips[0].src, "solid:#000000")
+        self.assertEqual(tracks[1].name, "口播文字")
+        self.assertEqual(len(tracks[1].clips), 2)
+        self.assertEqual(tracks[1].clips[0].text, "第一句口播")
+        self.assertEqual(tracks[1].clips[1].start, 0.5)
+        self.assertEqual(tracks[1].clips[0].style.transform_y, -0.5)
 
     def test_rejects_invalid_crop_and_ratio(self) -> None:
         with self.assertRaises(ValueError):
