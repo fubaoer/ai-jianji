@@ -34,6 +34,12 @@ from .themes import (
     YANBO_THREE_COLOR,
 )
 from .validator import TimelineValidator, ValidationIssue, ValidationReport
+from .compositions import (
+    FollowEndCard,
+    FollowEndCardStates,
+    render_follow_end_card,
+    render_states,
+)
 
 __all__ = [
     "AssPreviewOptions",
@@ -42,6 +48,8 @@ __all__ = [
     "Color",
     "Cue",
     "EmphasisPalette",
+    "FollowEndCard",
+    "FollowEndCardStates",
     "JianyingBackend",
     "JianyingOperation",
     "JianyingPlan",
@@ -67,6 +75,8 @@ __all__ = [
     "build_ass",
     "execute_jianying_plan",
     "render_preview",
+    "render_follow_end_card",
+    "render_states",
     "to_jianying_plan",
     "write_ass",
 ]

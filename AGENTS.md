@@ -20,8 +20,10 @@
 - `src/ai_jianji/validator.py`：时间线和样式校验
 - `src/ai_jianji/preview.py`：FFmpeg / ASS 预览适配器
 - `src/ai_jianji/jianying.py`：剪映操作计划与后端协议
+- `src/ai_jianji/compositions/`：由基础组件组成的模板级组件
 - `schemas/`：JSON Schema
 - `examples/`：最小可运行示例
+- `templates/`：模板 manifest、资源和预览
 - `skills/ai-jianji/`：供 Codex 读取的项目 Skill
 
 ## 验证命令
@@ -34,6 +36,7 @@ python examples\yanbo_dual_track.py
 
 ## 当前边界
 
-- 当前不包含完整模板集合。
+- 当前只包含第一份模板：`templates/follow-end-card`。
+- 模板展示类视频统一使用 `FollowEndCard` 收尾，默认文案为“关注我 / 学剪辑超简单”。
 - 当前剪映适配器负责生成通用操作计划，不直接依赖剪映运行中的窗口。
 - 预览适配器不把预览文件冒充剪映正式导出。

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "follow-end-card",
+    "name": "关注引导片尾",
+    "version": "1.0.0",
+    "kind": "composition",
+    "path": "templates/follow-end-card",
+    "manifest": "templates/follow-end-card/template.json",
+    "preview": "templates/follow-end-card/preview/preview.mp4",
+    "contact_sheet": "templates/follow-end-card/preview/contact_sheet.png"
+  }
+]

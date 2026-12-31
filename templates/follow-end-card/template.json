@@ -1,0 +1,44 @@
+{
+  "id": "follow-end-card",
+  "name": "关注引导片尾",
+  "version": "1.0.0",
+  "kind": "composition",
+  "status": "ready",
+  "description": "AI剪辑模板展示视频的标准关注引导片尾。",
+  "canvas": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30
+  },
+  "duration": 1.3,
+  "defaults": {
+    "line1": "关注我",
+    "line2": "学剪辑超简单",
+    "background": "#000000",
+    "accent": "#FC254B",
+    "text_color": "#F6D403",
+    "ring_color": "#FFFFFF",
+    "plus_frames": 4,
+    "transition_frames": 6
+  },
+  "components": [
+    "CenteredAvatar",
+    "AvatarRing",
+    "FollowBadge",
+    "CTAHeadline"
+  ],
+  "renderer": {
+    "module": "ai_jianji.compositions.follow_end_card",
+    "entrypoint": "render_follow_end_card",
+    "optional_dependencies": ["Pillow>=10.0"],
+    "external_dependencies": ["ffmpeg"]
+  },
+  "preview": {
+    "video": "preview/preview.mp4",
+    "contact_sheet": "preview/contact_sheet.png"
+  },
+  "demo_assets": {
+    "avatar": "assets/avatar.jpg",
+    "audio": "assets/preview_audio.wav"
+  }
+}

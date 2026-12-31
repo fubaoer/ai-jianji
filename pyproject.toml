@@ -12,6 +12,9 @@ license = { text = "MIT" }
 authors = [{ name = "AI剪辑 contributors" }]
 dependencies = []
 
+[project.optional-dependencies]
+render = ["Pillow>=10.0"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
