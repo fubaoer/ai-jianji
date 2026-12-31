@@ -33,6 +33,9 @@
 只有剪映草稿确实不支持时，才允许使用 FFmpeg 或图片合成回退，并记录原因、保留原始素材。
 详细规则见 [docs/NATIVE_FIRST.md](docs/NATIVE_FIRST.md)。
 
+组件测试默认复用同一个测试草稿，不因每次参数修改不断新增草稿。只有正式版本、独立场景、
+旧草稿已加密或用户明确要求时才新建。详细规则见 [docs/TEST_DRAFT_POLICY.md](docs/TEST_DRAFT_POLICY.md)。
+
 ## 当前组件
 
 - `Video`：导入视频素材，保持原比例容纳到目标画布
