@@ -37,6 +37,7 @@ from .jianying_local import (
     JianyingProcessRunningError,
     LocalJianyingBackend,
     is_jianying_process_running,
+    probe_video_duration,
 )
 from .preview import AssPreviewOptions, build_ass, render_preview, write_ass
 from .themes import (
@@ -96,6 +97,7 @@ __all__ = [
     "build_ass",
     "execute_jianying_plan",
     "is_jianying_process_running",
+    "probe_video_duration",
     "render_preview",
     "render_follow_end_card",
     "render_states",

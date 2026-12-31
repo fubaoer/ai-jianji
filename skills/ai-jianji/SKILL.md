@@ -1,6 +1,6 @@
 ---
 name: ai-jianji
-description: 用 AI剪辑声明式组件库组合视频时间线、生成 FFmpeg 预览和剪映操作计划。用户要求用组件方式构建剪映适配剪辑、复用字幕/强调轨/标题样式、校验时间线或扩展 AI剪辑仓库时使用；当前阶段不用于直接挑选成品模板。
+description: AI剪辑组件库总入口。根据用户需求选择并读取对应操作 Skill，组合统一 Timeline、校验并执行剪映草稿写入；用户要求分屏、关键词字幕、片尾或扩展组件库时使用。
 ---
 
 # AI剪辑组件库
@@ -11,12 +11,24 @@ description: 用 AI剪辑声明式组件库组合视频时间线、生成 FFmpeg
 
 1. 仓库根目录 `AGENTS.md`。
 2. `README.md` 的当前组件与适配器说明。
-3. 需要具体 props 时读 [references/components.md](references/components.md)。
+3. 需要基础 props 时读 [references/components.md](references/components.md)。
+4. 根据操作能力加载组件 Skill；不要凭记忆重写其实现。
+
+## 组件 Skill 路由
+
+- 用户要求同源视频上下 5:5 分屏：读取
+  [../stack-split/SKILL.md](../stack-split/SKILL.md)。
+- 用户要求烟波宋三色双轨字幕：当前读取
+  [references/components.md](references/components.md) 中的 `Caption / KeywordEmphasis`；
+  后续独立 Skill 尚未建立。
+- 用户要求关注片尾：当前使用 `templates/follow-end-card` 与 `FollowEndCard`；
+  后续独立 Skill 尚未建立。
 
 ## 工作流
 
 1. 从时间线需求拆出画布、视频源、正文、强调词、标题和安全区。
-2. 用 `TimelineBuilder` 组合 `Video / StackSplit / Caption / KeywordEmphasis / Title / SafeZone`。
+2. 先用总入口识别用户操作，再加载对应组件 Skill，并用 `TimelineBuilder` 组合
+   `Video / StackSplit / Caption / KeywordEmphasis / Title / SafeZone`。
 3. 用 `TimelineValidator` 校验；有 error 不继续输出草稿。
 4. 生成剪映草稿前先读 `docs/NATIVE_FIRST.md`：
    - 优先使用剪映原生、零积分、非破坏性能力。
@@ -32,8 +44,8 @@ description: 用 AI剪辑声明式组件库组合视频时间线、生成 FFmpeg
    - `to_jianying_plan(...)` 剪映操作计划
 7. 预览通过后，再由可用的 `JianyingBackend` 执行操作计划；测试优先更新测试草稿。
 8. 不覆盖正式草稿；不使用付费剪辑 Agent，除非用户明确授权。
-9. 需要把视频轨写到本机剪映草稿时，使用 `LocalJianyingBackend`。它会拒绝在剪映运行时写入，
-   更新专用测试草稿前自动备份；当前首版只支持视频轨、原生裁剪和位置。
+9. 各组件 Skill 都调用共享的 `LocalJianyingBackend`，不要各自复制草稿写入逻辑。它会拒绝在
+   剪映运行时写入，更新专用测试草稿前自动备份；当前首版只支持视频轨、原生裁剪和位置。
 
 ## 当前主题
 
@@ -44,7 +56,7 @@ description: 用 AI剪辑声明式组件库组合视频时间线、生成 FFmpeg
 
 ## 现有模板与组合
 
-- `StackSplit.same_source_5x5(...)`：同源视频上下 5:5，原生裁剪与位置
+- `skills/stack-split`：第一个独立操作 Skill，负责同源视频上下 5:5、原生裁剪与位置
 - `templates/follow-end-card`：模板展示视频的标准关注片尾
 - 默认文案：`关注我` / `学剪辑超简单`
 - 默认效果：黑底、圆形头像、白圈、红色加号切对勾、黄色两行文字、1.3 秒

@@ -38,6 +38,12 @@
     return statusText[status] || status;
   }
 
+  function repositoryFileUrl(reference) {
+    if (/^[a-z]+:/i.test(reference)) return reference;
+    const relativePath = reference.replace(/^(\.\.\/)+/, "");
+    return `${catalog.project.repository}/blob/main/${relativePath}`;
+  }
+
   function renderStats() {
     const readyCount = components.filter((item) => item.status === "ready").length;
     const prototypeCount = components.length - readyCount;
@@ -283,14 +289,23 @@
       dialogContent.append(makeSection("说明", list));
     }
 
-    if (item.docs) {
+    if (item.docs || item.skill) {
       const links = el("div", "detail-link-row");
-      const docs = el("a", "docs-link", "查看完整文档");
-      docs.href = item.docs;
-      docs.target = "_blank";
-      docs.rel = "noreferrer";
-      links.append(docs);
-      dialogContent.append(makeSection("文档", links));
+      if (item.docs) {
+        const docs = el("a", "docs-link", "查看完整文档");
+        docs.href = repositoryFileUrl(item.docs);
+        docs.target = "_blank";
+        docs.rel = "noreferrer";
+        links.append(docs);
+      }
+      if (item.skill) {
+        const skill = el("a", "docs-link", "查看 AI Skill");
+        skill.href = repositoryFileUrl(item.skill);
+        skill.target = "_blank";
+        skill.rel = "noreferrer";
+        links.append(skill);
+      }
+      dialogContent.append(makeSection("文档与 Skill", links));
     }
 
     dialog.showModal();

@@ -154,6 +154,7 @@ window.AI_JIANJI_CATALOG = {
         "可编辑"
       ],
       "native_first": true,
+      "skill": "../skills/stack-split/SKILL.md",
       "preview": {
         "type": "image",
         "src": "assets/stack-split/5x5-native-crop.png"

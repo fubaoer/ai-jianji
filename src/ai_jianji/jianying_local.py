@@ -61,6 +61,19 @@ def _load_pyjianyingdraft():
     return draft
 
 
+def probe_video_duration(source: str | Path) -> float:
+    """读取本地视频时长，单位为秒。"""
+    path = Path(source).expanduser().resolve()
+    if not path.is_file():
+        raise FileNotFoundError(f"视频素材不存在：{path}")
+    draft = _load_pyjianyingdraft()
+    material = draft.VideoMaterial(str(path))
+    duration_us = int(getattr(material, "duration", 0))
+    if duration_us <= 0:
+        raise JianyingBackendError(f"无法读取视频时长：{path}")
+    return duration_us / 1_000_000
+
+
 def _validate_draft_name(name: str) -> str:
     invalid = '<>:"/\\|?*'
     if (

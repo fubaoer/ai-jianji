@@ -6,6 +6,7 @@
   "summary": "把两个视频、图片或文字区上下排列。已实测 5:5 视频对视频方案：原视频保留完整素材，用剪映原生裁剪和位置精确分成上下两块。",
   "tags": ["上下分屏", "5:5", "原生裁剪", "可编辑"],
   "native_first": true,
+  "skill": "../skills/stack-split/SKILL.md",
   "preview": {
     "type": "image",
     "src": "assets/stack-split/5x5-native-crop.png"

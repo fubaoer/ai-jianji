@@ -19,6 +19,17 @@
 | --- | --- | --- |
 | ![关注引导片尾](catalog/assets/follow-end-card/contact_sheet.png) | ![上下二分屏](catalog/assets/stack-split/5x5-native-crop.png) | ![烟波宋三色双轨字幕](catalog/assets/yanbo-three-color/contact_sheet.png) |
 
+## 给 AI 的组件 Skill
+
+仓库采用“总入口 Skill + 操作 Skill + 共享执行层”的结构：
+
+- `skills/ai-jianji/SKILL.md`：识别需求并路由到具体操作 Skill。
+- `skills/stack-split/SKILL.md`：第一个独立操作 Skill，负责同源视频上下 5:5 分屏。
+- `catalog/components/stack-split/manifest.json`：AI 读取的参数与能力清单。
+- `src/ai_jianji/jianying_local.py`：所有 Skill 共用的剪映执行层。
+
+组件 Skill 会声明适用条件、输入、执行命令、校验项和安全边界，不会各自重复写一套草稿操作代码。
+
 ## 公开素材与肖像权
 
 公开仓库中的组件预览、展厅截图、README 图片和演示视频，凡涉及可识别人物的，均须先完成
@@ -177,13 +188,13 @@ uv pip install --python .venv\Scripts\python.exe -e ".[jianying]"
 完全退出剪映后运行：
 
 ```powershell
-.venv\Scripts\python.exe examples\stack_split_demo.py `
+.venv\Scripts\python.exe skills\stack-split\scripts\run.py `
   --source "<原视频路径>" `
   --drafts-root "<JianyingPro Drafts 路径>" `
-  --project-name "AI剪辑_上下分屏示例_5比5原生裁剪版" `
-  --duration 49.386
+  --project-name "<目标草稿名>"
 ```
 
+省略 `--duration` 时会自动读取原视频时长。先加 `--dry-run` 可只生成校验和操作计划，不写入草稿。
 脚本默认不覆盖已有草稿。只有更新明确指定的专用测试草稿时才加 `--replace-existing`；
 后端会在替换前自动备份，并在检测到剪映正在运行时拒绝写入。当前本地写入后端首版覆盖视频轨、
 原生裁剪和位置，音频轨与文字轨仍由后续适配器补齐。

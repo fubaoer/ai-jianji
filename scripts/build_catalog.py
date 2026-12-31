@@ -25,11 +25,12 @@ def main() -> int:
                 raise FileNotFoundError(
                     f"Missing catalog asset for {data.get('id')}: {relative}"
                 )
-        docs = data.get("docs")
-        if docs and not (root / docs).resolve().exists():
-            raise FileNotFoundError(
-                f"Missing docs link for {data.get('id')}: {docs}"
-            )
+        for field in ("docs", "skill"):
+            reference = data.get(field)
+            if reference and not (root / reference).resolve().exists():
+                raise FileNotFoundError(
+                    f"Missing {field} link for {data.get('id')}: {reference}"
+                )
         data["manifest"] = manifest_path.relative_to(root).as_posix()
         components.append(data)
 
