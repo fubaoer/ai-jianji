@@ -4,6 +4,8 @@ __pycache__/
 .venv/
 dist/
 build/
+output/
+.playwright-cli/
 *.egg-info/
 .DS_Store
 Thumbs.db

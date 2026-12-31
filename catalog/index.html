@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="AI剪辑组件展厅：给 AI 用的剪辑组件、主题和模板预览。"
+    />
+    <title>AI剪辑 · 组件展厅</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#top" aria-label="返回 AI剪辑展厅顶部">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          <span>
+            <strong>AI剪辑</strong>
+            <small>给 AI 用的剪辑库</small>
+          </span>
+        </a>
+        <nav class="header-actions" aria-label="项目链接">
+          <a href="../README.md">文档</a>
+          <a href="https://github.com/fubaoer/ai-jianji">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="page-shell">
+      <section class="catalog-heading" aria-labelledby="catalog-title">
+        <div>
+          <p class="eyebrow">COMPONENT CATALOG</p>
+          <h1 id="catalog-title">组件展厅</h1>
+          <p class="heading-copy">
+            先看效果，再读参数，最后把自然语言需求交给 AI 组合组件。
+          </p>
+        </div>
+        <div id="catalog-stats" class="catalog-stats" aria-label="展厅统计"></div>
+      </section>
+
+      <section class="toolbar" aria-label="筛选组件">
+        <div id="category-filters" class="filter-group"></div>
+        <label class="search-box">
+          <span>搜索</span>
+          <input
+            id="component-search"
+            type="search"
+            placeholder="搜索组件、主题或标签"
+            autocomplete="off"
+          />
+        </label>
+      </section>
+
+      <section id="component-grid" class="component-grid" aria-live="polite"></section>
+      <p id="empty-state" class="empty-state" hidden>没有找到匹配的组件。</p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>AI剪辑 · Component Catalog</span>
+        <span id="catalog-updated"></span>
+      </div>
+    </footer>
+
+    <dialog id="component-dialog" class="detail-dialog">
+      <div class="dialog-shell">
+        <button id="dialog-close" class="icon-button" type="button" aria-label="关闭详情">
+          ×
+        </button>
+        <div id="dialog-content"></div>
+      </div>
+    </dialog>
+
+    <script src="catalog-data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -38,6 +38,8 @@
 - `schemas/`：JSON Schema
 - `examples/`：最小可运行示例
 - `templates/`：模板 manifest、资源和预览
+- `catalog/`：ElementUI 风格静态组件展厅、预览资源和 AI manifest
+- `scripts/build_catalog.py`：从组件 manifest 生成 `catalog/index.json` 与页面数据
 - `docs/NATIVE_FIRST.md`：原生优先与回退决策规则
 - `docs/TEST_DRAFT_POLICY.md`：测试草稿复用和新建条件
 - `skills/ai-jianji/`：供 Codex 读取的项目 Skill
@@ -48,6 +50,7 @@
 $env:PYTHONPATH = "src"
 python -m unittest discover -s tests -v
 python examples\yanbo_dual_track.py
+python scripts\build_catalog.py
 ```
 
 ## 当前边界

@@ -61,6 +61,20 @@
   - 圆形头像、白圈、红色加号切对勾、黄色两行文案
   - 文案：`关注我` / `学剪辑超简单`
 
+## 静态组件展厅
+
+仓库内提供 ElementUI 风格的原生静态组件展厅：
+
+```powershell
+python scripts\build_catalog.py
+```
+
+生成后直接打开 `catalog/index.html`，可查看当前已有能力的效果预览、参数表、支持变体和给 AI 的使用描述。
+
+- 人看：`catalog/index.html`
+- AI 读：`catalog/index.json` 与 `catalog/components/*/manifest.json`
+- 当前收录：烟波宋三色双轨字幕、关注引导片尾、上下二分屏实测原型、时间线与剪映适配基础
+
 ## 快速开始
 
 ```powershell

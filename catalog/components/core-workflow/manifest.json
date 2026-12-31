@@ -1,0 +1,28 @@
+{
+  "id": "core-workflow",
+  "name": "时间线与剪映适配基础",
+  "category": "基础设施",
+  "status": "ready",
+  "summary": "用统一 Timeline 组合视频、正文、强调词和标题，经过校验器后生成 JSON、ASS 预览和剪映操作计划，避免直接手写大段草稿 JSON。",
+  "tags": ["Timeline", "校验", "剪映操作计划", "预览"],
+  "native_first": true,
+  "preview": {
+    "type": "flow",
+    "steps": ["组件组合", "Timeline", "Validator", "预览 / 剪映操作计划"]
+  },
+  "props": [
+    { "name": "Timeline", "type": "core model", "default": "-", "description": "工具无关的视频时间线。" },
+    { "name": "TimelineValidator", "type": "validator", "default": "-", "description": "检查重叠、越界、安全区、强调色和位置。" },
+    { "name": "JianyingPlan", "type": "adapter plan", "default": "-", "description": "把 Timeline 转换为剪映后端可执行的操作序列。" }
+  ],
+  "ai_usage": "先用 AI剪辑组件生成 Timeline，再运行 TimelineValidator；校验通过后生成预览和剪映操作计划，不直接手写大段剪映草稿。",
+  "examples": [
+    "预览与草稿必须使用同一个 Timeline。",
+    "真正的剪映本地后端尚未完成，当前提供操作计划和后端协议。"
+  ],
+  "notes": [
+    "核心时间线与剪映版本解耦。",
+    "默认不调用付费剪辑 Agent。"
+  ],
+  "docs": "../README.md"
+}

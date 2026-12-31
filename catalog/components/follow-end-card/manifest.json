@@ -1,0 +1,36 @@
+{
+  "id": "follow-end-card",
+  "name": "关注引导片尾",
+  "category": "模板",
+  "status": "ready",
+  "summary": "黑底、圆形头像、红色加号切换为对勾，下面两行黄色关注文案，默认用于所有模板展示视频的统一收尾。",
+  "tags": ["9:16", "1.3秒", "片尾", "关注引导"],
+  "native_first": true,
+  "preview": {
+    "type": "video",
+    "src": "assets/follow-end-card/preview.mp4",
+    "poster": "assets/follow-end-card/contact_sheet.png"
+  },
+  "gallery": [
+    { "src": "assets/follow-end-card/contact_sheet.png", "caption": "加号状态与对勾状态" }
+  ],
+  "props": [
+    { "name": "avatar_image", "type": "image path", "default": "必填", "description": "头像原图。" },
+    { "name": "line1", "type": "string", "default": "关注我", "description": "第一行文案。" },
+    { "name": "line2", "type": "string", "default": "学剪辑超简单", "description": "第二行文案。" },
+    { "name": "duration", "type": "number", "default": "1.3s", "description": "整体时长。" },
+    { "name": "accent", "type": "color", "default": "#FC254B", "description": "加号和对勾颜色。" },
+    { "name": "text_color", "type": "color", "default": "#F6D403", "description": "两行 CTA 文字颜色。" },
+    { "name": "audio_path", "type": "audio path", "default": "可选", "description": "短音效或音乐尾音。" }
+  ],
+  "ai_usage": "用 FollowEndCard 给模板展示视频加统一片尾：关注我 / 学剪辑超简单，1.3 秒，黑底、圆形头像、红色加号变对勾。",
+  "examples": [
+    "头像可以换，文案保持“关注我 / 学剪辑超简单”。",
+    "先生成预览视频，再放入模板展示片末尾。"
+  ],
+  "notes": [
+    "已作为 AI剪辑模板展示的标准片尾。",
+    "仓库演示头像和音效仅作示例，公开分发前应确认素材权利。"
+  ],
+  "docs": "../templates/follow-end-card/README.md"
+}

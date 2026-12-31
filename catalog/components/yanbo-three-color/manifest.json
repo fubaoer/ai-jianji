@@ -1,0 +1,32 @@
+{
+  "id": "yanbo-three-color",
+  "name": "烟波宋三色双轨字幕",
+  "category": "主题与字幕",
+  "status": "ready",
+  "summary": "正文使用白字黑边，关键词在上方独立强调轨重复展示，整条成片最多使用亮蓝、朱红、暖黄三种强调色。",
+  "tags": ["3:4", "3色", "烟波宋", "双轨字幕"],
+  "native_first": true,
+  "preview": {
+    "type": "image",
+    "src": "assets/yanbo-three-color/contact_sheet.png"
+  },
+  "props": [
+    { "name": "font", "type": "string", "default": "烟波宋", "description": "正文字体与强调词字体保持一致。" },
+    { "name": "body_size", "type": "number", "default": "12", "description": "正文大小，白字黑边。" },
+    { "name": "body_transform_y", "type": "number", "default": "-0.82", "description": "正文垂直位置，靠近底部但保留安全区。" },
+    { "name": "emphasis_size", "type": "number", "default": "14", "description": "关键词重复展示时的字号。" },
+    { "name": "emphasis_transform_y", "type": "number", "default": "-0.58", "description": "强调词位于正文上方。" },
+    { "name": "palette", "type": "enum set", "default": "blue/red/yellow", "description": "亮蓝 #4DA3FF、朱红 #FF5A4A、暖黄 #FFD400。" },
+    { "name": "animation", "type": "boolean", "default": "none", "description": "默认无动画，用户可在剪映里自行添加。" }
+  ],
+  "ai_usage": "用烟波宋三色双轨字幕处理这条视频：正文全部保留白字黑边，关键词在独立强调轨再说一遍，强调色最多蓝色、红色、黄色三种，不加动画。",
+  "examples": [
+    "关键词放在正文上方独立一层，正文不改色。",
+    "蓝色用于数字和结果，红色用于冲突和情绪，黄色用于品牌、人名和主题。"
+  ],
+  "notes": [
+    "实际剪映草稿中正文和强调词必须是两条独立文字轨。",
+    "关键词不覆盖正文内容，只重复展示。"
+  ],
+  "docs": "../skills/ai-jianji/references/components.md"
+}
