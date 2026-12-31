@@ -56,6 +56,7 @@
 ## 当前组件
 
 - `Video`：导入视频素材，保持原比例容纳到目标画布
+- `StackSplit` / `SplitPane`：声明上下原生分屏、裁剪、位置和独立音量
 - `Caption`：生成正文文字轨
 - `KeywordEmphasis`：生成独立强调词轨
 - `Title`：生成标题轨
@@ -156,6 +157,40 @@ timeline = (
 report = TimelineValidator().validate(timeline)
 assert report.ok
 ```
+
+## 原生分屏演示
+
+`StackSplit.same_source_5x5(...)` 会把同一条完整原视频放入上下两条剪映视频轨：
+
+- 两条轨分别设置剪映原生 `crop`
+- 上方片段 `transform_y=0.5`、保留下方片段静音
+- 下方片段 `transform_y=-0.5`
+- 不生成预裁代理视频，打开剪映后仍可继续调整裁剪和位置
+
+首次安装剪映写入依赖：
+
+```powershell
+uv venv .venv --python 3.11
+uv pip install --python .venv\Scripts\python.exe -e ".[jianying]"
+```
+
+完全退出剪映后运行：
+
+```powershell
+.venv\Scripts\python.exe examples\stack_split_demo.py `
+  --source "<原视频路径>" `
+  --drafts-root "<JianyingPro Drafts 路径>" `
+  --project-name "AI剪辑_上下分屏示例_5比5原生裁剪版" `
+  --duration 49.386
+```
+
+脚本默认不覆盖已有草稿。只有更新明确指定的专用测试草稿时才加 `--replace-existing`；
+后端会在替换前自动备份，并在检测到剪映正在运行时拒绝写入。当前本地写入后端首版覆盖视频轨、
+原生裁剪和位置，音频轨与文字轨仍由后续适配器补齐。
+
+如果专用测试草稿已经被新版剪映加密，可额外传入 `--replace-encrypted-test-draft`。
+后端会先完整备份旧草稿目录，再用同一 `Timeline` 重新生成的明文草稿替换；该开关只用于
+身份明确的专用测试草稿，不用于正式工程。
 
 ## 输出适配器
 

@@ -37,12 +37,14 @@
 - `src/ai_jianji/validator.py`：时间线和样式校验
 - `src/ai_jianji/preview.py`：FFmpeg / ASS 预览适配器
 - `src/ai_jianji/jianying.py`：剪映操作计划与后端协议
+- `src/ai_jianji/jianying_local.py`：本机剪映草稿后端、进程检查、备份与替换
 - `src/ai_jianji/compositions/`：由基础组件组成的模板级组件
 - `schemas/`：JSON Schema
 - `examples/`：最小可运行示例
 - `templates/`：模板 manifest、资源和预览
 - `catalog/`：ElementUI 风格静态组件展厅、预览资源和 AI manifest
 - `scripts/build_catalog.py`：从组件 manifest 生成 `catalog/index.json` 与页面数据
+- `examples/stack_split_demo.py`：生成原生上下 5:5 分屏演示草稿
 - `docs/NATIVE_FIRST.md`：原生优先与回退决策规则
 - `docs/TEST_DRAFT_POLICY.md`：测试草稿复用和新建条件
 - `docs/PUBLIC_MEDIA_PRIVACY.md`：公开预览中的人脸打码和肖像权规则

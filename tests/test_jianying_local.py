@@ -1,0 +1,144 @@
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from ai_jianji import (
+    Canvas,
+    JianyingProcessRunningError,
+    LocalJianyingBackend,
+    StackSplit,
+    TimelineBuilder,
+    execute_jianying_plan,
+    to_jianying_plan,
+)
+
+
+def make_sample_video(path: Path) -> bool:
+    if not shutil.which("ffmpeg"):
+        return False
+    result = subprocess.run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=0x334155:s=360x640:d=0.5:r=30",
+            "-pix_fmt",
+            "yuv420p",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    return result.returncode == 0 and path.is_file()
+
+
+class LocalJianyingBackendTests(unittest.TestCase):
+    def test_refuses_to_write_while_jianying_is_running(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir) / "drafts"
+            root.mkdir()
+            backend = LocalJianyingBackend(
+                root,
+                process_checker=lambda: True,
+            )
+            with self.assertRaises(JianyingProcessRunningError):
+                backend.create_project(
+                    {
+                        "name": "不该写入",
+                        "width": 1080,
+                        "height": 1920,
+                        "fps": 30,
+                    }
+                )
+
+    def test_writes_real_stack_split_draft_and_backup(self) -> None:
+        try:
+            import pyJianYingDraft  # noqa: F401
+        except ImportError:
+            self.skipTest("未安装 pyJianYingDraft，跳过本地草稿集成测试")
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root_path = Path(temp_dir)
+            source = root_path / "source.mp4"
+            if not make_sample_video(source):
+                self.skipTest("需要 ffmpeg 才能生成测试视频")
+
+            drafts_root = root_path / "drafts"
+            drafts_root.mkdir()
+            backup_root = root_path / "backups"
+            project_name = "StackSplit_测试草稿"
+
+            def build(volume: float) -> dict:
+                timeline = (
+                    TimelineBuilder(
+                        "StackSplit 测试",
+                        Canvas(1080, 1920, 30),
+                    )
+                    .add(
+                        StackSplit.same_source_5x5(
+                            str(source),
+                            duration=0.4,
+                            bottom_volume=volume,
+                        )
+                    )
+                    .build(duration=0.4)
+                )
+                backend = LocalJianyingBackend(
+                    drafts_root,
+                    allow_replace=True,
+                    backup_root=backup_root,
+                    process_checker=lambda: False,
+                )
+                plan = to_jianying_plan(
+                    timeline,
+                    project_name=project_name,
+                    overwrite=True,
+                )
+                return execute_jianying_plan(plan, backend)["saved"]
+
+            first = build(0.0)
+            draft_path = Path(first["draft_path"])
+            content_path = draft_path / "draft_content.json"
+            content = json.loads(content_path.read_text(encoding="utf-8"))
+
+            self.assertEqual(len(content["tracks"]), 2)
+            self.assertEqual(
+                [track["name"] for track in content["tracks"]],
+                ["下方人物-裁剪", "上方人物-裁剪"],
+            )
+            bottom, top = [track["segments"][0] for track in content["tracks"]]
+            self.assertEqual(bottom["clip"]["transform"]["y"], -0.5)
+            self.assertEqual(top["clip"]["transform"]["y"], 0.5)
+            self.assertEqual(bottom["volume"], 0.0)
+            self.assertEqual(top["volume"], 1.0)
+
+            materials = content["materials"]["videos"]
+            self.assertEqual(len(materials), 2)
+            for material in materials:
+                self.assertEqual(material["crop"]["upper_left_y"], 0.04)
+                self.assertEqual(material["crop"]["lower_left_y"], 0.54)
+
+            second = build(0.25)
+            self.assertIsNotNone(second["backup_path"])
+            self.assertTrue(Path(second["backup_path"]).is_dir())
+            replaced = json.loads(
+                (Path(second["draft_path"]) / "draft_content.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(
+                replaced["tracks"][0]["segments"][0]["volume"],
+                0.25,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

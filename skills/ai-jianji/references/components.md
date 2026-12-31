@@ -19,10 +19,42 @@ Video(
     duration=None,
     volume=1.0,
     fit="contain",
+    crop=None,
+    transform=None,
 )
 ```
 
-生成视频轨。正式剪映输出默认保持原画面比例，不裁切、不拉伸。
+生成视频轨。需要指定裁剪或位置时，可传 `VideoCrop` 与 `ClipTransform`。
+
+## VideoCrop
+
+```python
+VideoCrop.vertical(top=0.04, bottom=0.54)
+```
+
+使用归一化四角坐标描述原生裁剪区域。
+
+## ClipTransform
+
+```python
+ClipTransform(x=0.0, y=0.5, scale_x=1.0, scale_y=1.0)
+```
+
+表示剪映片段的原生位置、缩放、旋转、透明度和翻转。
+
+## StackSplit
+
+```python
+StackSplit.same_source_5x5(
+    "input.mp4",
+    duration=49.386,
+    top_volume=1.0,
+    bottom_volume=0.0,
+)
+```
+
+生成两条引用同一原始素材的视频轨：上方轨 `transform_y=0.5`，下方轨
+`transform_y=-0.5`，两轨共享原生裁剪区域。公开预览中的人物必须逐处打码。
 
 ## Cue
 
@@ -149,3 +181,17 @@ result = execute_jianying_plan(plan, backend)
 - `add_audio(payload)`
 - `add_text(payload)`
 - `save(payload)`
+
+## LocalJianyingBackend
+
+```python
+backend = LocalJianyingBackend(
+    drafts_root,
+    allow_replace=False,
+)
+result = execute_jianying_plan(plan, backend)
+```
+
+默认在新草稿目录中生成，不覆盖已有草稿；只更新专用测试草稿时显式设置
+`allow_replace=True` 并让计划携带 `overwrite=True`。检测到剪映正在运行时后端会拒绝写入。
+当前首版实现 `create_project / add_video / save`，音频轨和文字轨暂未接入。

@@ -5,6 +5,7 @@ from typing import Iterable
 
 from .core import (
     Canvas,
+    ClipTransform,
     Cue,
     KeywordCue,
     MediaClip,
@@ -12,6 +13,7 @@ from .core import (
     TextCue,
     Timeline,
     Track,
+    VideoCrop,
 )
 from .themes import SAFE_VERTICAL_3X4, YANBO_THREE_COLOR, Theme
 
@@ -25,6 +27,8 @@ class Video:
     duration: float | None = None
     volume: float = 1.0
     fit: str = "contain"
+    crop: VideoCrop | None = None
+    transform: ClipTransform | None = None
 
     def build(self) -> Track:
         return Track(
@@ -39,8 +43,102 @@ class Video:
                     duration=self.duration,
                     volume=self.volume,
                     fit=self.fit,
+                    crop=self.crop,
+                    transform=self.transform,
                 ),
             ),
+        )
+
+
+@dataclass(frozen=True)
+class SplitPane:
+    src: str
+    track_name: str
+    clip_id: str
+    crop: VideoCrop
+    transform: ClipTransform
+    volume: float = 1.0
+    duration: float | None = None
+
+    def __post_init__(self) -> None:
+        if not self.src:
+            raise ValueError("Split pane source is required")
+        if not self.track_name:
+            raise ValueError("Split pane track name is required")
+        if not self.clip_id:
+            raise ValueError("Split pane clip id is required")
+        if self.volume < 0:
+            raise ValueError("Split pane volume cannot be negative")
+        if self.duration is not None and self.duration <= 0:
+            raise ValueError("Split pane duration must be positive")
+
+    def build_track(self, *, role: str) -> Track:
+        return Track(
+            name=self.track_name,
+            kind="video",
+            role=role,
+            clips=(
+                MediaClip(
+                    id=self.clip_id,
+                    src=self.src,
+                    duration=self.duration,
+                    volume=self.volume,
+                    fit="contain",
+                    crop=self.crop,
+                    transform=self.transform,
+                ),
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class StackSplit:
+    """上下两个视频分区的声明式组件。"""
+
+    top: SplitPane
+    bottom: SplitPane
+
+    @classmethod
+    def same_source_5x5(
+        cls,
+        src: str,
+        *,
+        duration: float | None = None,
+        crop: VideoCrop | None = None,
+        top_volume: float = 1.0,
+        bottom_volume: float = 0.0,
+        top_clip_id: str = "split_top",
+        bottom_clip_id: str = "split_bottom",
+        top_track_name: str = "上方人物-裁剪",
+        bottom_track_name: str = "下方人物-裁剪",
+    ) -> "StackSplit":
+        shared_crop = crop or VideoCrop.vertical(top=0.04, bottom=0.54)
+        return cls(
+            top=SplitPane(
+                src=src,
+                track_name=top_track_name,
+                clip_id=top_clip_id,
+                crop=shared_crop,
+                transform=ClipTransform(y=0.5),
+                volume=top_volume,
+                duration=duration,
+            ),
+            bottom=SplitPane(
+                src=src,
+                track_name=bottom_track_name,
+                clip_id=bottom_clip_id,
+                crop=shared_crop,
+                transform=ClipTransform(y=-0.5),
+                volume=bottom_volume,
+                duration=duration,
+            ),
+        )
+
+    def build(self) -> tuple[Track, Track]:
+        # 与已验证的剪映草稿保持一致：下方轨先写入，上方轨位于上层。
+        return (
+            self.bottom.build_track(role="split_bottom"),
+            self.top.build_track(role="split_top"),
         )
 
 
@@ -146,13 +244,22 @@ class TimelineBuilder:
     safe_zone: SafeZone = field(default_factory=SafeZone)
     _tracks: list[Track] = field(default_factory=list, init=False, repr=False)
 
-    def add(self, component: Video | Caption | KeywordEmphasis | Title | SafeZone):
+    def add(self, component: object):
         if isinstance(component, SafeZone):
             self.safe_zone = component
             return self
         if not hasattr(component, "build"):
             raise TypeError(f"Unsupported component: {type(component).__name__}")
-        self._tracks.append(component.build())
+        built = component.build()
+        if isinstance(built, Track):
+            self._tracks.append(built)
+        elif isinstance(built, (tuple, list)):
+            for track in built:
+                if not isinstance(track, Track):
+                    raise TypeError("Component build() must return Track objects")
+                self._tracks.append(track)
+        else:
+            raise TypeError("Component build() must return a Track or tracks")
         return self
 
     def extend(self, components: Iterable[object]) -> "TimelineBuilder":

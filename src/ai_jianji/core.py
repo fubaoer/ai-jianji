@@ -137,6 +137,106 @@ class SafeArea:
 
 
 @dataclass(frozen=True)
+class VideoCrop:
+    """四角归一化裁剪区域，坐标原点位于素材左上角。"""
+
+    upper_left_x: float = 0.0
+    upper_left_y: float = 0.0
+    upper_right_x: float = 1.0
+    upper_right_y: float = 0.0
+    lower_left_x: float = 0.0
+    lower_left_y: float = 1.0
+    lower_right_x: float = 1.0
+    lower_right_y: float = 1.0
+
+    def __post_init__(self) -> None:
+        values = {
+            "upper_left_x": self.upper_left_x,
+            "upper_left_y": self.upper_left_y,
+            "upper_right_x": self.upper_right_x,
+            "upper_right_y": self.upper_right_y,
+            "lower_left_x": self.lower_left_x,
+            "lower_left_y": self.lower_left_y,
+            "lower_right_x": self.lower_right_x,
+            "lower_right_y": self.lower_right_y,
+        }
+        if any(value < 0.0 or value > 1.0 for value in values.values()):
+            raise ValueError("Video crop coordinates must be within [0, 1]")
+        if self.upper_left_x >= self.upper_right_x:
+            raise ValueError("Video crop upper edge must have positive width")
+        if self.lower_left_x >= self.lower_right_x:
+            raise ValueError("Video crop lower edge must have positive width")
+        if self.upper_left_y >= self.lower_left_y:
+            raise ValueError("Video crop left edge must have positive height")
+        if self.upper_right_y >= self.lower_right_y:
+            raise ValueError("Video crop right edge must have positive height")
+
+    @classmethod
+    def vertical(
+        cls,
+        *,
+        top: float,
+        bottom: float,
+        left: float = 0.0,
+        right: float = 1.0,
+    ) -> "VideoCrop":
+        return cls(
+            upper_left_x=left,
+            upper_left_y=top,
+            upper_right_x=right,
+            upper_right_y=top,
+            lower_left_x=left,
+            lower_left_y=bottom,
+            lower_right_x=right,
+            lower_right_y=bottom,
+        )
+
+    def to_dict(self) -> dict[str, float]:
+        return {
+            "upper_left_x": self.upper_left_x,
+            "upper_left_y": self.upper_left_y,
+            "upper_right_x": self.upper_right_x,
+            "upper_right_y": self.upper_right_y,
+            "lower_left_x": self.lower_left_x,
+            "lower_left_y": self.lower_left_y,
+            "lower_right_x": self.lower_right_x,
+            "lower_right_y": self.lower_right_y,
+        }
+
+
+@dataclass(frozen=True)
+class ClipTransform:
+    """剪映原生片段变换；位移单位分别为半个画布宽和高。"""
+
+    x: float = 0.0
+    y: float = 0.0
+    scale_x: float = 1.0
+    scale_y: float = 1.0
+    rotation: float = 0.0
+    alpha: float = 1.0
+    flip_horizontal: bool = False
+    flip_vertical: bool = False
+
+    def __post_init__(self) -> None:
+        if self.scale_x <= 0 or self.scale_y <= 0:
+            raise ValueError("Clip scale must be positive")
+        if not 0.0 <= self.alpha <= 1.0:
+            raise ValueError("Clip alpha must be within [0, 1]")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "x": self.x,
+            "y": self.y,
+            "scale_x": self.scale_x,
+            "scale_y": self.scale_y,
+            "rotation": self.rotation,
+            "alpha": self.alpha,
+            "flip_horizontal": self.flip_horizontal,
+            "flip_vertical": self.flip_vertical,
+        }
+
+
+@dataclass(frozen=True)
 class MediaClip:
     id: str
     src: str
@@ -145,6 +245,8 @@ class MediaClip:
     volume: float = 1.0
     fit: str = "contain"
     metadata: dict[str, Any] = field(default_factory=dict)
+    crop: VideoCrop | None = None
+    transform: ClipTransform | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -156,6 +258,8 @@ class MediaClip:
             "volume": self.volume,
             "fit": self.fit,
             "metadata": self.metadata,
+            "crop": serialize(self.crop),
+            "transform": serialize(self.transform),
         }
 
 

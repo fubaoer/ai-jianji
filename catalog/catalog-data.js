@@ -145,7 +145,7 @@ window.AI_JIANJI_CATALOG = {
       "id": "stack-split",
       "name": "上下二分屏",
       "category": "布局",
-      "status": "prototype",
+      "status": "ready",
       "summary": "把两个视频、图片或文字区上下排列。已实测 5:5 视频对视频方案：原视频保留完整素材，用剪映原生裁剪和位置精确分成上下两块。",
       "tags": [
         "上下分屏",
@@ -229,7 +229,7 @@ window.AI_JIANJI_CATALOG = {
         "测试时复用同一个组件测试草稿，不每次新建。"
       ],
       "notes": [
-        "当前为已实测原型，尚未整理成最终 StackSplit Python API。",
+        "已整理为 StackSplit.same_source_5x5，并通过 LocalJianyingBackend 写入真实剪映草稿。",
         "剪映原生裁剪、位置和音量是默认实现路径。",
         "公开预览不得提交未打码的人物素材，详见 docs/PUBLIC_MEDIA_PRIVACY.md。"
       ],

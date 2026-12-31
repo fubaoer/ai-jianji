@@ -77,6 +77,8 @@ def to_jianying_plan(
                         f"add_{track.kind}",
                         {
                             "track_name": track.name,
+                            "track_role": track.role,
+                            "clip_id": clip.id,
                             "src": clip.src,
                             "start_time_us": seconds_to_us(clip.start),
                             "duration_us": (
@@ -86,6 +88,11 @@ def to_jianying_plan(
                             ),
                             "volume": clip.volume,
                             "fit": clip.fit,
+                            "crop": clip.crop.to_dict() if clip.crop else None,
+                            "transform": (
+                                clip.transform.to_dict() if clip.transform else None
+                            ),
+                            "metadata": clip.metadata,
                         },
                     )
                 )
