@@ -61,6 +61,7 @@ class SplitPane:
     transform: ClipTransform
     volume: float = 1.0
     duration: float | None = None
+    captions: SpeechCaptions | None = None
 
     def __post_init__(self) -> None:
         if not self.src:
@@ -91,6 +92,24 @@ class SplitPane:
                 ),
             ),
         )
+
+
+@dataclass(frozen=True)
+class SpeechCaptions:
+    """视频分区内底部口播字幕。"""
+
+    cues: tuple[Cue, ...]
+    style: TextStyle
+    track_name: str = "口播字幕"
+    track_prefix: str = "captions"
+
+    def __post_init__(self) -> None:
+        if not self.cues:
+            raise ValueError("SpeechCaptions 至少需要一条 Cue")
+        if not self.track_name:
+            raise ValueError("SpeechCaptions track_name is required")
+        if not self.track_prefix:
+            raise ValueError("SpeechCaptions track_prefix is required")
 
 
 @dataclass(frozen=True)
@@ -357,7 +376,41 @@ class SplitScreen:
         placement: ClipTransform,
     ) -> tuple[Track, ...]:
         if isinstance(pane, SplitPane):
-            return (pane.build_track(role=role),)
+            tracks: list[Track] = [pane.build_track(role=role)]
+            if pane.captions is not None:
+                captions = pane.captions
+                if self.direction == "top-bottom":
+                    caption_y = placement.y - 0.34
+                    max_width = min(captions.style.max_line_width, 0.86)
+                else:
+                    caption_y = -0.82
+                    max_width = min(captions.style.max_line_width, 0.42)
+                caption_style = replace(
+                    captions.style,
+                    transform_x=placement.x + captions.style.transform_x,
+                    transform_y=caption_y + captions.style.transform_y,
+                    max_line_width=max_width,
+                )
+                tracks.append(
+                    Track(
+                        name=captions.track_name,
+                        kind="text",
+                        role=f"{role}_captions",
+                        clips=tuple(
+                            TextCue(
+                                id=f"{captions.track_prefix}:{cue.id}",
+                                text=cue.text,
+                                start=cue.start,
+                                end=cue.end,
+                                style=caption_style,
+                                role=f"{role}_captions",
+                                metadata={**cue.metadata, "source": "speech_captions"},
+                            )
+                            for cue in captions.cues
+                        ),
+                    )
+                )
+            return tuple(tracks)
         return pane.build_tracks(role=role, placement=placement)
 
     def build(self) -> tuple[Track, ...]:

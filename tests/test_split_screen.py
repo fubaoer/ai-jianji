@@ -7,6 +7,7 @@ from ai_jianji import (
     Cue,
     SplitPane,
     SplitScreen,
+    SpeechCaptions,
     StackSplit,
     Stroke,
     TextBlock,
@@ -233,6 +234,48 @@ class SplitScreenTests(unittest.TestCase):
         self.assertEqual(tracks[1].clips[0].text, "第一句口播")
         self.assertEqual(tracks[1].clips[1].start, 0.5)
         self.assertEqual(tracks[1].clips[0].style.transform_y, -0.5)
+
+    def test_speech_captions_stay_inside_primary_video_pane(self) -> None:
+        caption_style = TextStyle(
+            font="烟波宋",
+            size=10.0,
+            color=Color("#FFFFFF"),
+            stroke=Stroke(Color("#000000"), 20.0),
+        )
+        captions = SpeechCaptions(
+            cues=(Cue("c1", "视频内口播", 0.0, 1.0),),
+            style=caption_style,
+        )
+        component = SplitScreen(
+            direction="top-bottom",
+            first=SplitPane(
+                "top.mp4",
+                "上方视频",
+                "top",
+                VideoCrop.vertical(top=0.04, bottom=0.54),
+                ClipTransform(y=0.5),
+                duration=1.0,
+                captions=captions,
+            ),
+            second=SplitPane(
+                "bottom.mp4",
+                "下方视频",
+                "bottom",
+                VideoCrop.vertical(top=0.04, bottom=0.54),
+                ClipTransform(y=-0.5),
+                duration=1.0,
+            ),
+        )
+        tracks = component.build()
+
+        caption_track = next(
+            track for track in tracks if track.role == "split_top_captions"
+        )
+        caption_cue = caption_track.clips[0]
+        self.assertEqual(caption_cue.text, "视频内口播")
+        self.assertAlmostEqual(caption_cue.style.transform_y, 0.16)
+        self.assertEqual(caption_cue.style.transform_x, 0.0)
+        self.assertLessEqual(caption_cue.style.max_line_width, 0.86)
 
     def test_rejects_invalid_crop_and_ratio(self) -> None:
         with self.assertRaises(ValueError):

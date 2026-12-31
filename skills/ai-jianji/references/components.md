@@ -54,7 +54,8 @@ SplitScreen.same_source_50_50(
 )
 ```
 
-通用 50:50 二分屏组件。两个分区可以是 `SplitPane`、`TranscriptPane` 或 `TextPane`；`direction` 支持
+通用 50:50 二分屏组件。两个分区可以是 `SplitPane`、`TranscriptPane` 或 `TextPane`，其中
+`SplitPane.captions` 承载主视频内部底部的 `SpeechCaptions`；`direction` 支持
 `top-bottom` 和 `left-right`。同源上下预设使用
 `transform_y=0.5/-0.5`；左右预设使用 `transform_x=-0.5/0.5`。
 
@@ -78,6 +79,21 @@ SplitScreen(
 )
 ```
 
+## SpeechCaptions
+
+```python
+SpeechCaptions(
+    cues=(
+        Cue("c1", "第一句口播", 0.0, 2.0),
+        Cue("c2", "第二句口播", 2.2, 4.0),
+    ),
+    style=TextStyle(...),
+)
+```
+
+加到主视频 `SplitPane(captions=...)` 上，默认贴在该视频分区内部底部；
+上下布局使用分区下沿，左右布局使用分区底部并限制行宽。
+
 ## TranscriptPane
 
 ```python
@@ -92,8 +108,8 @@ TranscriptPane(
 )
 ```
 
-用同一剪映原生文字轨承载逐句口播：每个 `Cue` 有起止时间，文字随口播切换。
-默认背景是黑色背景板；可传图片作为背景板，文字与背景保持分层。
+用同一剪映原生文字轨把逐句口播显示在另一侧黑色内容板上。这是用户明确要求的特殊模式；
+普通二分屏默认使用主视频内部 `SpeechCaptions`，不要自动把逐句字幕放到另一侧黑板。
 
 ## TextBlock 与 TextPane
 
@@ -118,8 +134,8 @@ TextPane(
 )
 ```
 
-`TextPane` 用于用户明确要求的固定标题或摘要；`TranscriptPane` 才是口播文字的默认组件。
-两者都默认使用黑色背景板，也可用图片做背景板。
+`TextPane` 用于另一侧的静态摘要、标题或要点；默认使用黑色背景板，也可用图片做背景板。
+`TranscriptPane` 只用于“逐句字幕直接在黑色内容板”的特殊模式。
 
 旧接口 `StackSplit.same_source_5x5(...)` 仍保留为上下同源兼容入口。公开预览中的人物必须逐处打码。
 

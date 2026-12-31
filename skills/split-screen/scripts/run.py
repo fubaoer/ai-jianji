@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 
@@ -17,13 +18,13 @@ from ai_jianji import (  # noqa: E402
     Color,
     Cue,
     LocalJianyingBackend,
+    SpeechCaptions,
     SplitPane,
     SplitScreen,
     Stroke,
     TextBlock,
     TextPane,
     TextStyle,
-    TranscriptPane,
     TimelineBuilder,
     TimelineValidator,
     VideoCrop,
@@ -117,6 +118,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--text-font", default="烟波宋")
     parser.add_argument("--text-size", type=float, default=10.0)
+    parser.add_argument("--caption-size", type=float, default=12.0)
     parser.add_argument("--text-color", default="#FFFFFF")
     parser.add_argument("--text-stroke-color", default="#000000")
     parser.add_argument("--text-stroke-width", type=float, default=30.0)
@@ -152,15 +154,11 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     has_source = args.source is not None
     has_text = args.text is not None
-    has_transcript = args.transcript is not None
-    if has_text and has_transcript:
-        parser.error("--text 与 --transcript 不能同时使用")
-    has_text_pane = has_text or has_transcript
     media_count = int(args.first is not None) + int(args.second is not None)
     if has_source:
-        if has_text_pane or media_count:
-            parser.error("--source 不能与 --first / --second / --text / --transcript 同时使用")
-    elif has_text_pane:
+        if has_text or media_count:
+            parser.error("--source 不能与 --first / --second / --text 同时使用")
+    elif has_text:
         if media_count != 1:
             parser.error("文字模式必须只提供一个媒体分区：--first 或 --second")
     elif media_count != 2:
@@ -254,6 +252,25 @@ def build_text_style(args: argparse.Namespace) -> TextStyle:
 
 
 def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
+    captions = None
+    if args.transcript is not None:
+        media_paths = [args.source] if args.source is not None else [
+            path for path in (args.first, args.second) if path is not None
+        ]
+        if not any(
+            path.suffix.lower() not in IMAGE_SUFFIXES for path in media_paths
+        ):
+            raise ValueError("口播字幕需要至少一个视频素材")
+        captions = SpeechCaptions(
+            cues=load_transcript(args.transcript, duration),
+            style=replace(
+                build_text_style(args),
+                size=args.caption_size,
+                transform_x=0.0,
+                transform_y=0.0,
+            ),
+        )
+
     if args.source is not None:
         if (
             args.first_crop is not None
@@ -262,7 +279,7 @@ def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
         ):
             raise ValueError("同源模式的两个分区必须使用同一裁剪区域")
         crop = args.first_crop or args.second_crop or default_crop(args.direction)
-        return SplitScreen.same_source_50_50(
+        component = SplitScreen.same_source_50_50(
             str(args.source),
             direction=args.direction,
             duration=duration,
@@ -272,6 +289,12 @@ def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
             first_track_name=args.first_track_name,
             second_track_name=args.second_track_name,
         )
+        if captions is not None:
+            component = replace(
+                component,
+                first=replace(component.first, captions=captions),
+            )
+        return component
 
     first_name, second_name = (
         ("上方素材", "下方素材")
@@ -280,39 +303,27 @@ def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
     )
     first_transform, second_transform = default_transforms(args.direction)
 
-    if args.text is not None or args.transcript is not None:
+    if args.text is not None:
         style = build_text_style(args)
         background_source = (
             str(args.text_background)
             if args.text_background is not None
             else None
         )
-        if args.transcript is not None:
-            text_pane = TranscriptPane(
-                cues=load_transcript(args.transcript, duration),
-                style=style,
-                duration=duration,
-                background_source=background_source,
-                background_color=Color(args.text_background_color),
-                background_crop=args.text_background_crop,
-                track_prefix=args.text_pane_prefix,
-                track_name="口播文字",
-            )
-        else:
-            text_pane = TextPane(
-                blocks=(
-                    TextBlock(
-                        id=args.text_block_id,
-                        text=args.text,
-                        style=style,
-                    ),
+        text_pane = TextPane(
+            blocks=(
+                TextBlock(
+                    id=args.text_block_id,
+                    text=args.text,
+                    style=style,
                 ),
-                duration=duration,
-                background_source=background_source,
-                background_color=Color(args.text_background_color),
-                background_crop=args.text_background_crop,
-                track_prefix=args.text_pane_prefix,
-            )
+            ),
+            duration=duration,
+            background_source=background_source,
+            background_color=Color(args.text_background_color),
+            background_crop=args.text_background_crop,
+            track_prefix=args.text_pane_prefix,
+        )
         if args.first is not None:
             media_pane = SplitPane(
                 src=str(args.first),
@@ -322,6 +333,7 @@ def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
                 transform=first_transform,
                 volume=args.first_volume,
                 duration=duration,
+                captions=captions,
             )
             return SplitScreen(
                 direction=args.direction,
@@ -337,6 +349,7 @@ def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
             transform=second_transform,
             volume=args.second_volume,
             duration=duration,
+            captions=captions,
         )
         return SplitScreen(
             direction=args.direction,
@@ -354,6 +367,7 @@ def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
             transform=first_transform,
             volume=args.first_volume,
             duration=duration,
+            captions=captions,
         ),
         second=SplitPane(
             src=str(args.second),
@@ -363,6 +377,7 @@ def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
             transform=second_transform,
             volume=args.second_volume,
             duration=duration,
+            captions=None,
         ),
     )
 
