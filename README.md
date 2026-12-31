@@ -9,6 +9,16 @@
 - 剪映草稿操作计划
 - 未来的输出版本或其它 NLE 适配器
 
+## 在线预览
+
+[打开 AI剪辑组件展厅](https://fubaoer.github.io/ai-jianji/)
+
+![AI剪辑组件展厅](docs/assets/catalog-preview.png)
+
+| 关注引导片尾 | 上下二分屏 | 烟波宋三色双轨字幕 |
+| --- | --- | --- |
+| ![关注引导片尾](catalog/assets/follow-end-card/contact_sheet.png) | ![上下二分屏](catalog/assets/stack-split/5x5-native-crop.png) | ![烟波宋三色双轨字幕](catalog/assets/yanbo-three-color/contact_sheet.png) |
+
 ## 设计思路
 
 它更接近 React/Vue 的 Headless 组件库：
@@ -69,7 +79,14 @@
 python scripts\build_catalog.py
 ```
 
-生成后直接打开 `catalog/index.html`，可查看当前已有能力的效果预览、参数表、支持变体和给 AI 的使用描述。
+生成后启动本地静态服务：
+
+```powershell
+python -m http.server 8000 --directory catalog
+```
+
+然后打开 `http://localhost:8000/`，可查看当前已有能力的效果预览、参数表、支持变体和给 AI 的使用描述。
+浏览器可能会拦截直接以 `file://` 打开页面时的脚本和资源，因此本地预览统一使用 HTTP 服务。
 
 - 人看：`catalog/index.html`
 - AI 读：`catalog/index.json` 与 `catalog/components/*/manifest.json`
