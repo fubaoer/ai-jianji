@@ -24,6 +24,7 @@
 
   const statusText = {
     ready: "可用",
+    partial: "部分可用",
     prototype: "已实测原型",
   };
 
@@ -46,12 +47,12 @@
 
   function renderStats() {
     const readyCount = components.filter((item) => item.status === "ready").length;
-    const prototypeCount = components.length - readyCount;
+    const partialCount = components.length - readyCount;
     const categories = new Set(components.map((item) => item.category)).size;
     const values = [
       [components.length, "全部能力"],
       [readyCount, "已可用"],
-      [prototypeCount, "实测原型"],
+      [partialCount, "待补全"],
       [categories, "分类"],
     ];
     stats.replaceChildren(

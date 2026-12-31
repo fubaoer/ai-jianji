@@ -16,8 +16,9 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
 
 ## 组件 Skill 路由
 
-- 用户要求同源视频上下 5:5 分屏：读取
-  [../stack-split/SKILL.md](../stack-split/SKILL.md)。
+- 用户只说“上下二分屏”时先检查素材：只有一条视频且没有其他内容素材，才读取
+  [../stack-split/SKILL.md](../stack-split/SKILL.md) 做同源 5:5；如果还提供图片、第二视频或文字，
+  不得套用同源 Skill，应说明对应变体尚未接入。
 - 用户要求烟波宋三色双轨字幕：当前读取
   [references/components.md](references/components.md) 中的 `Caption / KeywordEmphasis`；
   后续独立 Skill 尚未建立。

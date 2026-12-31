@@ -2,8 +2,8 @@
   "id": "stack-split",
   "name": "上下二分屏",
   "category": "布局",
-  "status": "ready",
-  "summary": "把两个视频、图片或文字区上下排列。已实测 5:5 视频对视频方案：原视频保留完整素材，用剪映原生裁剪和位置精确分成上下两块。",
+  "status": "partial",
+  "summary": "上下二分屏是一类布局，可组合视频、图片或文字。当前真正接入组件库并可自动写入剪映的是“同源视频对视频 5:5”变体；其他素材组合尚未接入。",
   "tags": ["上下分屏", "5:5", "原生裁剪", "可编辑"],
   "native_first": true,
   "skill": "../skills/stack-split/SKILL.md",
@@ -17,7 +17,7 @@
   "variants": [
     { "id": "video-video-same-source", "name": "同源视频对视频", "status": "tested", "description": "同一原视频放两轨，用原生裁剪和位置形成上下 5:5。" },
     { "id": "video-video", "name": "双视频对视频", "status": "planned", "description": "上方人物视频、下方屏幕或第二人物视频。" },
-    { "id": "video-text", "name": "视频对文字", "status": "tested", "description": "上方人物，下方内容底板与独立文字层。" },
+    { "id": "video-text", "name": "视频对文字", "status": "prototype", "description": "已有独立验证原型，但尚未接入正式组件与共享执行层。" },
     { "id": "image-text", "name": "图片对文字", "status": "planned", "description": "上方图片，下方说明内容。" }
   ],
   "props": [
@@ -27,14 +27,17 @@
     { "name": "audio_source", "type": "enum", "default": "top", "description": "仅保留上方原声，下方视频静音。" },
     { "name": "crop_mode", "type": "enum", "default": "native-crop", "description": "优先写剪映原生 crop，不生成预裁代理。" }
   ],
-  "ai_usage": "用 StackSplit 做上下 5:5 视频对视频：两条轨直接引用同一条完整原视频，使用剪映原生裁剪和位置分别放到上半屏和下半屏，只保留上方原声，不预设裁代理视频。用于公开预览或演示时，所有可识别人脸必须分别在每个出现位置打码。",
+  "ai_usage": "先检查用户素材：如果只有一条视频且没有提供图片、第二视频或文字内容，默认用 StackSplit.same_source_5x5 做同源上下 5:5 分屏；如果用户还提供了图片、第二视频或文字，就不能套用同源方案，而应选择对应分屏变体；当前尚未实现的变体必须明确说明，不得偷偷重复第一条视频。公开演示中所有可识别人脸必须分别在每个出现位置打码。",
   "examples": [
+    "用户只给一条视频并说“做二分屏”：默认上下 5:5，两条轨使用同一条视频。",
+    "用户给一条视频和一张图片：这是视频与图片的分屏，不能按同源视频处理。",
     "人物类分屏要让内容铺满区域，不用模糊侧边，除非完整显示比铺满更重要。",
     "公开演示中的分屏人像必须打码；同一原视频在上下两块各出现一次时，两处都要处理。",
     "测试时复用同一个组件测试草稿，不每次新建。"
   ],
   "notes": [
     "已整理为 StackSplit.same_source_5x5，并通过 LocalJianyingBackend 写入真实剪映草稿。",
+    "当前只有同源视频对视频变体完成组件化；不能把它描述成所有上下二分屏都已支持。",
     "剪映原生裁剪、位置和音量是默认实现路径。",
     "公开预览不得提交未打码的人物素材，详见 docs/PUBLIC_MEDIA_PRIVACY.md。"
   ],

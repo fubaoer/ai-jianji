@@ -15,7 +15,7 @@
 
 ![AI剪辑组件展厅](docs/assets/catalog-preview.png)
 
-| 关注引导片尾 | 上下二分屏 | 烟波宋三色双轨字幕 |
+| 关注引导片尾 | 上下二分屏（当前：同源视频 5:5） | 烟波宋三色双轨字幕 |
 | --- | --- | --- |
 | ![关注引导片尾](catalog/assets/follow-end-card/contact_sheet.png) | ![上下二分屏](catalog/assets/stack-split/5x5-native-crop.png) | ![烟波宋三色双轨字幕](catalog/assets/yanbo-three-color/contact_sheet.png) |
 
@@ -29,6 +29,10 @@
 - `src/ai_jianji/jianying_local.py`：所有 Skill 共用的剪映执行层。
 
 组件 Skill 会声明适用条件、输入、执行命令、校验项和安全边界，不会各自重复写一套草稿操作代码。
+
+“上下二分屏”是布局类别，不代表所有素材组合都已实现。当前组件库只接入了
+“一条视频拆成上下两个同源视频区 5:5”变体；用户另外提供图片、第二视频或文字时，
+属于不同变体，不能直接套用同源视频方案。
 
 ## 公开素材与肖像权
 
