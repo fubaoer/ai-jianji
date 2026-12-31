@@ -18,12 +18,16 @@ description: 用 AI剪辑声明式组件库组合视频时间线、生成 FFmpeg
 1. 从时间线需求拆出画布、视频源、正文、强调词、标题和安全区。
 2. 用 `TimelineBuilder` 组合 `Video / Caption / KeywordEmphasis / Title / SafeZone`。
 3. 用 `TimelineValidator` 校验；有 error 不继续输出草稿。
-4. 把同一个 `Timeline` 输出为：
+4. 生成剪映草稿前先读 `docs/NATIVE_FIRST.md`：
+   - 优先使用剪映原生、零积分、非破坏性能力。
+   - 不先用预裁代理、烧录文字或合成图片替代原生功能。
+   - 只有原生确实不支持时才写回退方案。
+5. 把同一个 `Timeline` 输出为：
    - JSON 时间线计划
    - ASS 或 FFmpeg 本地预览
    - `to_jianying_plan(...)` 剪映操作计划
-5. 预览通过后，再由可用的 `JianyingBackend` 执行操作计划并创建新草稿。
-6. 不覆盖已有草稿；不使用付费剪辑 Agent，除非用户明确授权。
+6. 预览通过后，再由可用的 `JianyingBackend` 执行操作计划并创建新草稿。
+7. 不覆盖已有草稿；不使用付费剪辑 Agent，除非用户明确授权。
 
 ## 当前主题
 
