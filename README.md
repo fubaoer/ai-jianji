@@ -15,24 +15,24 @@
 
 ![AI剪辑组件展厅](docs/assets/catalog-preview.png)
 
-| 关注引导片尾 | 上下二分屏（当前：同源视频 5:5） | 烟波宋三色双轨字幕 |
+| 关注引导片尾 | 二分屏（上下/左右、双媒体） | 烟波宋三色双轨字幕 |
 | --- | --- | --- |
-| ![关注引导片尾](catalog/assets/follow-end-card/contact_sheet.png) | ![上下二分屏](catalog/assets/stack-split/5x5-native-crop.png) | ![烟波宋三色双轨字幕](catalog/assets/yanbo-three-color/contact_sheet.png) |
+| ![关注引导片尾](catalog/assets/follow-end-card/contact_sheet.png) | ![二分屏](catalog/assets/split-screen/5x5-native-crop.png) | ![烟波宋三色双轨字幕](catalog/assets/yanbo-three-color/contact_sheet.png) |
 
 ## 给 AI 的组件 Skill
 
 仓库采用“总入口 Skill + 操作 Skill + 共享执行层”的结构：
 
 - `skills/ai-jianji/SKILL.md`：识别需求并路由到具体操作 Skill。
-- `skills/stack-split/SKILL.md`：第一个独立操作 Skill，负责同源视频上下 5:5 分屏。
-- `catalog/components/stack-split/manifest.json`：AI 读取的参数与能力清单。
+- `skills/split-screen/SKILL.md`：通用二分屏 Skill，支持上下/左右与视频/图片双媒体组合。
+- `catalog/components/split-screen/manifest.json`：AI 读取的参数与能力清单。
 - `src/ai_jianji/jianying_local.py`：所有 Skill 共用的剪映执行层。
 
 组件 Skill 会声明适用条件、输入、执行命令、校验项和安全边界，不会各自重复写一套草稿操作代码。
 
-“上下二分屏”是布局类别，不代表所有素材组合都已实现。当前组件库只接入了
-“一条视频拆成上下两个同源视频区 5:5”变体；用户另外提供图片、第二视频或文字时，
-属于不同变体，不能直接套用同源视频方案。
+`SplitScreen` 是通用二分屏组件：两个 `SplitPane` 可以引用不同视频或图片，并支持
+`top-bottom` 和 `left-right` 两种方向。同一条视频复用只是其中一个预设；文字分区 Pane
+尚未实现，所以视频对文字、图片对文字仍标为待补全。
 
 ## 公开素材与肖像权
 
@@ -71,7 +71,7 @@
 ## 当前组件
 
 - `Video`：导入视频素材，保持原比例容纳到目标画布
-- `StackSplit` / `SplitPane`：声明上下原生分屏、裁剪、位置和独立音量
+- `SplitScreen` / `SplitPane`：声明上下或左右、同源或独立视频/图片分区
 - `Caption`：生成正文文字轨
 - `KeywordEmphasis`：生成独立强调词轨
 - `Title`：生成标题轨
@@ -113,7 +113,7 @@ python -m http.server 8000 --directory catalog
 
 - 人看：`catalog/index.html`
 - AI 读：`catalog/index.json` 与 `catalog/components/*/manifest.json`
-- 当前收录：烟波宋三色双轨字幕、关注引导片尾、上下二分屏实测原型、时间线与剪映适配基础
+- 当前收录：烟波宋三色双轨字幕、关注引导片尾、通用二分屏、时间线与剪映适配基础
 
 ## 快速开始
 
@@ -173,13 +173,14 @@ report = TimelineValidator().validate(timeline)
 assert report.ok
 ```
 
-## 原生分屏演示
+## 原生二分屏演示
 
-`StackSplit.same_source_5x5(...)` 会把同一条完整原视频放入上下两条剪映视频轨：
+`SplitScreen` 接受两个独立的 `SplitPane`，支持上下或左右排列，素材可以是视频或图片。
+一条视频复用时默认使用以下上下 50:50 预设：
 
 - 两条轨分别设置剪映原生 `crop`
-- 上方片段 `transform_y=0.5`、保留下方片段静音
-- 下方片段 `transform_y=-0.5`
+- 第一分区 `transform_y=0.5`、第二分区静音
+- 第二分区 `transform_y=-0.5`
 - 不生成预裁代理视频，打开剪映后仍可继续调整裁剪和位置
 
 首次安装剪映写入依赖：
@@ -189,16 +190,29 @@ uv venv .venv --python 3.11
 uv pip install --python .venv\Scripts\python.exe -e ".[jianying]"
 ```
 
-完全退出剪映后运行：
+先运行校验模式，不影响剪映：
 
 ```powershell
-.venv\Scripts\python.exe skills\stack-split\scripts\run.py `
+.venv\Scripts\python.exe skills\split-screen\scripts\run.py `
   --source "<原视频路径>" `
   --drafts-root "<JianyingPro Drafts 路径>" `
-  --project-name "<目标草稿名>"
+  --project-name "<目标草稿名>" `
+  --dry-run
 ```
 
-省略 `--duration` 时会自动读取原视频时长。先加 `--dry-run` 可只生成校验和操作计划，不写入草稿。
+不同素材也可以直接组合，例如视频和图片做左右二分：
+
+```powershell
+.venv\Scripts\python.exe skills\split-screen\scripts\run.py `
+  --first "<左方视频路径>" `
+  --second "<右方图片路径>" `
+  --direction left-right `
+  --drafts-root "<JianyingPro Drafts 路径>" `
+  --project-name "<目标草稿名>" `
+  --dry-run
+```
+
+确认计划后再完全退出剪映并执行真实写入。省略 `--duration` 时会自动读取原视频时长。
 脚本默认不覆盖已有草稿。只有更新明确指定的专用测试草稿时才加 `--replace-existing`；
 后端会在替换前自动备份，并在检测到剪映正在运行时拒绝写入。当前本地写入后端首版覆盖视频轨、
 原生裁剪和位置，音频轨与文字轨仍由后续适配器补齐。

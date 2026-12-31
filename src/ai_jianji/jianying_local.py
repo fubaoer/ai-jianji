@@ -68,6 +68,8 @@ def probe_video_duration(source: str | Path) -> float:
         raise FileNotFoundError(f"视频素材不存在：{path}")
     draft = _load_pyjianyingdraft()
     material = draft.VideoMaterial(str(path))
+    if getattr(material, "material_type", None) == "photo":
+        raise ValueError(f"这是图片素材，不是视频：{path}")
     duration_us = int(getattr(material, "duration", 0))
     if duration_us <= 0:
         raise JianyingBackendError(f"无法读取视频时长：{path}")

@@ -42,19 +42,43 @@ ClipTransform(x=0.0, y=0.5, scale_x=1.0, scale_y=1.0)
 
 表示剪映片段的原生位置、缩放、旋转、透明度和翻转。
 
-## StackSplit
+## SplitScreen
 
 ```python
-StackSplit.same_source_5x5(
+SplitScreen.same_source_50_50(
     "input.mp4",
+    direction="top-bottom",
     duration=49.386,
-    top_volume=1.0,
-    bottom_volume=0.0,
+    first_volume=1.0,
+    second_volume=0.0,
 )
 ```
 
-生成两条引用同一原始素材的视频轨：上方轨 `transform_y=0.5`，下方轨
-`transform_y=-0.5`，两轨共享原生裁剪区域。公开预览中的人物必须逐处打码。
+通用 50:50 二分屏组件。两个 `SplitPane` 可以引用同一条视频，也可以分别引用不同视频
+或图片；`direction` 支持 `top-bottom` 和 `left-right`。同源上下预设使用
+`transform_y=0.5/-0.5`；左右预设使用 `transform_x=-0.5/0.5`。
+
+```python
+SplitScreen(
+    first=SplitPane(
+        "left.mp4",
+        "左方视频",
+        "left",
+        VideoCrop.vertical(left=0.25, right=0.75),
+        ClipTransform(x=-0.5),
+    ),
+    second=SplitPane(
+        "right.png",
+        "右方图片",
+        "right",
+        VideoCrop.vertical(left=0.25, right=0.75),
+        ClipTransform(x=0.5),
+    ),
+    direction="left-right",
+)
+```
+
+旧接口 `StackSplit.same_source_5x5(...)` 仍保留为上下同源兼容入口。公开预览中的人物必须逐处打码。
 
 ## Cue
 

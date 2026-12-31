@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Iterable
+from typing import Iterable, Literal
 
 from .core import (
     Canvas,
@@ -91,9 +91,96 @@ class SplitPane:
         )
 
 
+SplitDirection = Literal["top-bottom", "left-right"]
+
+
+@dataclass(frozen=True)
+class SplitScreen:
+    """两个媒体分区的通用二分屏组件。"""
+
+    first: SplitPane
+    second: SplitPane
+    direction: SplitDirection = "top-bottom"
+    ratio: tuple[float, float] = (0.5, 0.5)
+
+    def __post_init__(self) -> None:
+        if self.direction not in {"top-bottom", "left-right"}:
+            raise ValueError(f"Unsupported split direction: {self.direction}")
+        if len(self.ratio) != 2 or self.ratio != (0.5, 0.5):
+            raise ValueError("当前 SplitScreen 只支持 50:50 等分")
+
+    @classmethod
+    def same_source_50_50(
+        cls,
+        src: str,
+        *,
+        direction: SplitDirection = "top-bottom",
+        duration: float | None = None,
+        crop: VideoCrop | None = None,
+        first_volume: float = 1.0,
+        second_volume: float = 0.0,
+        first_clip_id: str = "split_first",
+        second_clip_id: str = "split_second",
+        first_track_name: str | None = None,
+        second_track_name: str | None = None,
+    ) -> "SplitScreen":
+        if direction == "top-bottom":
+            shared_crop = crop or VideoCrop.vertical(top=0.04, bottom=0.54)
+            first_transform = ClipTransform(y=0.5)
+            second_transform = ClipTransform(y=-0.5)
+            default_first_name = "上方素材"
+            default_second_name = "下方素材"
+        else:
+            shared_crop = crop or VideoCrop.vertical(
+                left=0.25,
+                right=0.75,
+                top=0.0,
+                bottom=1.0,
+            )
+            first_transform = ClipTransform(x=-0.5)
+            second_transform = ClipTransform(x=0.5)
+            default_first_name = "左方素材"
+            default_second_name = "右方素材"
+
+        return cls(
+            direction=direction,
+            first=SplitPane(
+                src=src,
+                track_name=first_track_name or default_first_name,
+                clip_id=first_clip_id,
+                crop=shared_crop,
+                transform=first_transform,
+                volume=first_volume,
+                duration=duration,
+            ),
+            second=SplitPane(
+                src=src,
+                track_name=second_track_name or default_second_name,
+                clip_id=second_clip_id,
+                crop=shared_crop,
+                transform=second_transform,
+                volume=second_volume,
+                duration=duration,
+            ),
+        )
+
+    def build(self) -> tuple[Track, Track]:
+        if self.direction == "top-bottom":
+            first_role = "split_top"
+            second_role = "split_bottom"
+        else:
+            first_role = "split_left"
+            second_role = "split_right"
+        # 与已验证的剪映草稿保持一致：第二分区先写入，第一分区位于上层。
+        return (
+            self.second.build_track(role=second_role),
+            self.first.build_track(role=first_role),
+        )
+
+
 @dataclass(frozen=True)
 class StackSplit:
-    """上下两个视频分区的声明式组件。"""
+    """兼容旧接口的上下分屏组件；新代码优先使用 SplitScreen。"""
 
     top: SplitPane
     bottom: SplitPane
@@ -112,34 +199,29 @@ class StackSplit:
         top_track_name: str = "上方人物-裁剪",
         bottom_track_name: str = "下方人物-裁剪",
     ) -> "StackSplit":
-        shared_crop = crop or VideoCrop.vertical(top=0.04, bottom=0.54)
+        split = SplitScreen.same_source_50_50(
+            src,
+            direction="top-bottom",
+            duration=duration,
+            crop=crop,
+            first_volume=top_volume,
+            second_volume=bottom_volume,
+            first_clip_id=top_clip_id,
+            second_clip_id=bottom_clip_id,
+            first_track_name=top_track_name,
+            second_track_name=bottom_track_name,
+        )
         return cls(
-            top=SplitPane(
-                src=src,
-                track_name=top_track_name,
-                clip_id=top_clip_id,
-                crop=shared_crop,
-                transform=ClipTransform(y=0.5),
-                volume=top_volume,
-                duration=duration,
-            ),
-            bottom=SplitPane(
-                src=src,
-                track_name=bottom_track_name,
-                clip_id=bottom_clip_id,
-                crop=shared_crop,
-                transform=ClipTransform(y=-0.5),
-                volume=bottom_volume,
-                duration=duration,
-            ),
+            top=split.first,
+            bottom=split.second,
         )
 
     def build(self) -> tuple[Track, Track]:
-        # 与已验证的剪映草稿保持一致：下方轨先写入，上方轨位于上层。
-        return (
-            self.bottom.build_track(role="split_bottom"),
-            self.top.build_track(role="split_top"),
-        )
+        return SplitScreen(
+            first=self.top,
+            second=self.bottom,
+            direction="top-bottom",
+        ).build()
 
 
 @dataclass(frozen=True)

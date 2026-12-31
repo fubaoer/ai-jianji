@@ -5,7 +5,7 @@ from runpy import run_path
 SKILL_RUNNER = (
     Path(__file__).resolve().parents[1]
     / "skills"
-    / "stack-split"
+    / "split-screen"
     / "scripts"
     / "run.py"
 )

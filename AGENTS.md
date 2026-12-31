@@ -44,12 +44,12 @@
 - `templates/`：模板 manifest、资源和预览
 - `catalog/`：ElementUI 风格静态组件展厅、预览资源和 AI manifest
 - `scripts/build_catalog.py`：从组件 manifest 生成 `catalog/index.json` 与页面数据
-- `examples/stack_split_demo.py`：生成原生上下 5:5 分屏演示草稿
+- `examples/split_screen_demo.py`：调用二分屏 Skill 的兼容演示入口
 - `docs/NATIVE_FIRST.md`：原生优先与回退决策规则
 - `docs/TEST_DRAFT_POLICY.md`：测试草稿复用和新建条件
 - `docs/PUBLIC_MEDIA_PRIVACY.md`：公开预览中的人脸打码和肖像权规则
 - `skills/ai-jianji/`：供 Codex 读取的项目 Skill
-- `skills/stack-split/`：同源视频上下 5:5 分屏操作 Skill 与执行入口
+- `skills/split-screen/`：上下/左右、双媒体 50:50 二分屏操作 Skill 与执行入口
 
 ## 验证命令
 

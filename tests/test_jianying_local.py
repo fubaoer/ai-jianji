@@ -7,10 +7,14 @@ from pathlib import Path
 
 from ai_jianji import (
     Canvas,
+    ClipTransform,
     JianyingProcessRunningError,
     LocalJianyingBackend,
+    SplitPane,
+    SplitScreen,
     StackSplit,
     TimelineBuilder,
+    VideoCrop,
     execute_jianying_plan,
     to_jianying_plan,
 )
@@ -38,6 +42,15 @@ def make_sample_video(path: Path) -> bool:
         text=True,
     )
     return result.returncode == 0 and path.is_file()
+
+
+def make_sample_image(path: Path) -> bool:
+    try:
+        from PIL import Image
+    except ImportError:
+        return False
+    Image.new("RGB", (360, 640), (40, 100, 200)).save(path)
+    return path.is_file()
 
 
 class LocalJianyingBackendTests(unittest.TestCase):
@@ -137,6 +150,83 @@ class LocalJianyingBackendTests(unittest.TestCase):
             self.assertEqual(
                 replaced["tracks"][0]["segments"][0]["volume"],
                 0.25,
+            )
+
+    def test_writes_left_right_video_image_split(self) -> None:
+        try:
+            import pyJianYingDraft  # noqa: F401
+        except ImportError:
+            self.skipTest("未安装 pyJianYingDraft，跳过本地草稿集成测试")
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root_path = Path(temp_dir)
+            source = root_path / "source.mp4"
+            image = root_path / "bottom.png"
+            if not make_sample_video(source) or not make_sample_image(image):
+                self.skipTest("需要 ffmpeg 和 Pillow 才能生成测试素材")
+
+            drafts_root = root_path / "drafts"
+            drafts_root.mkdir()
+            crop = VideoCrop.vertical(
+                left=0.25,
+                right=0.75,
+                top=0.0,
+                bottom=1.0,
+            )
+            component = SplitScreen(
+                direction="left-right",
+                first=SplitPane(
+                    str(source),
+                    "左方视频",
+                    "split_left",
+                    crop,
+                    ClipTransform(x=-0.5),
+                    duration=0.4,
+                ),
+                second=SplitPane(
+                    str(image),
+                    "右方图片",
+                    "split_right",
+                    crop,
+                    ClipTransform(x=0.5),
+                    volume=0.0,
+                    duration=0.4,
+                ),
+            )
+            timeline = (
+                TimelineBuilder("左右视频图片测试", Canvas(1080, 1920, 30))
+                .add(component)
+                .build(duration=0.4)
+            )
+            backend = LocalJianyingBackend(
+                drafts_root,
+                process_checker=lambda: False,
+            )
+            saved = execute_jianying_plan(
+                to_jianying_plan(
+                    timeline,
+                    project_name="左右视频图片测试",
+                ),
+                backend,
+            )["saved"]
+            content = json.loads(
+                (Path(saved["draft_path"]) / "draft_content.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+
+            self.assertEqual(
+                [track["name"] for track in content["tracks"]],
+                ["右方图片", "左方视频"],
+            )
+            right, left = [
+                track["segments"][0] for track in content["tracks"]
+            ]
+            self.assertEqual(right["clip"]["transform"]["x"], 0.5)
+            self.assertEqual(left["clip"]["transform"]["x"], -0.5)
+            self.assertEqual(
+                sorted(material.get("type") for material in content["materials"]["videos"]),
+                ["photo", "video"],
             )
 
 
