@@ -1,0 +1,162 @@
+# AI剪辑
+
+**给 AI 用的剪辑库。**
+
+`AI剪辑` 是一个面向 AI Agent 的声明式剪辑组件库。AI 不需要每次手写完整剪映草稿 JSON，而是组合
+`Video`、`Caption`、`KeywordEmphasis`、`Title` 等基础组件，生成统一的时间线计划，再交给适配器输出：
+
+- FFmpeg 本地预览
+- 剪映草稿操作计划
+- 未来的输出版本或其它 NLE 适配器
+
+## 设计思路
+
+它更接近 React/Vue 的 Headless 组件库：
+
+| 前端组件库 | AI剪辑 |
+|---|---|
+| 组件 | Video、Caption、KeywordEmphasis、Title、SafeZone |
+| Props | 视频路径、字幕、关键词、颜色、字号、位置 |
+| Slots | 视频轨、正文轨、强调轨、标题轨 |
+| Design Tokens | 字体、颜色、描边、位置、安全区 |
+| Theme | 烟波宋三色口播、后续更多主题 |
+| Renderer | FFmpeg 预览适配器、剪映适配器 |
+| Snapshot | 时间线 JSON、剪映操作计划和校验报告 |
+
+基础组件和核心时间线不绑定剪映格式；剪映版本变化时，只需修改适配器。
+
+## 当前组件
+
+- `Video`：导入视频素材，保持原比例容纳到目标画布
+- `Caption`：生成正文文字轨
+- `KeywordEmphasis`：生成独立强调词轨
+- `Title`：生成标题轨
+- `SafeZone`：定义安全区
+- `TimelineBuilder`：组合组件并生成 `Timeline`
+
+当前主题：
+
+- `YANBO_THREE_COLOR`
+  - 字体：烟波宋
+  - 正文：size 12，白字黑边，`y=-0.82`
+  - 强调词：size 14，无动画，`y=-0.58`
+  - 强调色：亮蓝 `#4DA3FF`、朱红 `#FF5A4A`、暖黄 `#FFD400`
+
+## 快速开始
+
+```powershell
+$env:PYTHONPATH = "src"
+python examples\yanbo_dual_track.py
+```
+
+示例会输出：
+
+```text
+build/yanbo_timeline.json
+build/yanbo_preview.ass
+build/yanbo_jianying_plan.json
+```
+
+## 组件组合
+
+```python
+from ai_jianji import (
+    Canvas,
+    Caption,
+    Cue,
+    KeywordCue,
+    KeywordEmphasis,
+    SafeZone,
+    TimelineBuilder,
+    TimelineValidator,
+    Video,
+)
+
+timeline = (
+    TimelineBuilder(
+        "示例视频",
+        Canvas(width=1080, height=1440, fps=30),
+        safe_zone=SafeZone(),
+    )
+    .add(Video("input.mp4"))
+    .add(Caption((Cue("c1", "有一位老师，整整努力了三年。", 0.0, 3.1),)))
+    .add(
+        KeywordEmphasis(
+            (
+                KeywordCue("k1", "整整努力了三年", 0.4, 3.1, "blue"),
+            )
+        )
+    )
+    .build(duration=63.7)
+)
+
+report = TimelineValidator().validate(timeline)
+assert report.ok
+```
+
+## 输出适配器
+
+### FFmpeg 预览
+
+```python
+from ai_jianji import write_ass, render_preview
+
+write_ass(timeline, "build/preview.ass")
+render_preview(
+    timeline,
+    "build/preview.mp4",
+    duration=10,
+)
+```
+
+`render_preview` 支持指定预览字体目录和字体映射。预览与正式剪映草稿应使用同一个
+`Timeline`。
+
+### 剪映操作计划
+
+```python
+from ai_jianji import to_jianying_plan
+
+plan = to_jianying_plan(timeline, project_name="新剪映草稿")
+payload = plan.to_dict()
+```
+
+`to_jianying_plan` 输出与剪映实现无关的操作序列。后续由 `JianyingBackend` 执行：
+
+```text
+create_project
+add_video / add_audio
+add_text
+save
+```
+
+剪映本地库、`pyJianYingDraft` 或未来兼容层都只需实现这四个后端方法。
+
+## 校验
+
+`TimelineValidator` 当前检查：
+
+- 时间线时长
+- 安全区是否有效
+- 轨道名称重复
+- 单个轨道时间重叠
+- 时间越界或负时长
+- 文字位置是否超出归一化范围
+- 强调色是否超过 3 种
+- 正文与强调轨是否在垂直方向有效分开
+
+## 测试
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m unittest discover -s tests -v
+```
+
+## 仓库定位
+
+当前阶段只做基础组件和适配器，不急着堆积整套模板。组件 API、主题 token、预览和剪映操作计划稳定后，
+再在 `compositions/` 或独立模板包中组合完整模板。
+
+## License
+
+MIT

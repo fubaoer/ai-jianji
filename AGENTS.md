@@ -1,0 +1,39 @@
+# AI剪辑 Agent 指南
+
+项目定位：给 AI 使用的声明式剪辑组件库。
+
+## 工作原则
+
+1. 先组件、后模板。不要为了做一个成片，把整套视觉样式硬编码进草稿 JSON。
+2. 核心时间线保持工具无关；FFmpeg、剪映等差异放在适配器中。
+3. 新草稿不得覆盖已有剪映草稿。
+4. 预览和剪映草稿必须从同一个 `Timeline` 生成，避免预览与工程不一致。
+5. 字体缺失、正文字体回退和可选动画必须显式记录，不能假装已生效。
+6. 默认不调用付费剪辑 Agent 或外部云服务。
+7. 任何删除源素材、旧版本或用户文档的操作都需要明确授权。
+
+## 目录
+
+- `src/ai_jianji/core.py`：Canvas、Track、Timeline、TextCue 等核心模型
+- `src/ai_jianji/components.py`：基础组件和 TimelineBuilder
+- `src/ai_jianji/themes.py`：设计 token 与主题
+- `src/ai_jianji/validator.py`：时间线和样式校验
+- `src/ai_jianji/preview.py`：FFmpeg / ASS 预览适配器
+- `src/ai_jianji/jianying.py`：剪映操作计划与后端协议
+- `schemas/`：JSON Schema
+- `examples/`：最小可运行示例
+- `skills/ai-jianji/`：供 Codex 读取的项目 Skill
+
+## 验证命令
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m unittest discover -s tests -v
+python examples\yanbo_dual_track.py
+```
+
+## 当前边界
+
+- 当前不包含完整模板集合。
+- 当前剪映适配器负责生成通用操作计划，不直接依赖剪映运行中的窗口。
+- 预览适配器不把预览文件冒充剪映正式导出。

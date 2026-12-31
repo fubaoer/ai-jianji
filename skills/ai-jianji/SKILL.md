@@ -1,0 +1,50 @@
+---
+name: ai-jianji
+description: 用 AI剪辑声明式组件库组合视频时间线、生成 FFmpeg 预览和剪映操作计划。用户要求用组件方式构建剪映适配剪辑、复用字幕/强调轨/标题样式、校验时间线或扩展 AI剪辑仓库时使用；当前阶段不用于直接挑选成品模板。
+---
+
+# AI剪辑组件库
+
+项目定位：给 AI 用的剪辑库。优先组合基础组件和主题 token，不直接手写大段剪映草稿 JSON。
+
+## 先读什么
+
+1. 仓库根目录 `AGENTS.md`。
+2. `README.md` 的当前组件与适配器说明。
+3. 需要具体 props 时读 [references/components.md](references/components.md)。
+
+## 工作流
+
+1. 从时间线需求拆出画布、视频源、正文、强调词、标题和安全区。
+2. 用 `TimelineBuilder` 组合 `Video / Caption / KeywordEmphasis / Title / SafeZone`。
+3. 用 `TimelineValidator` 校验；有 error 不继续输出草稿。
+4. 把同一个 `Timeline` 输出为：
+   - JSON 时间线计划
+   - ASS 或 FFmpeg 本地预览
+   - `to_jianying_plan(...)` 剪映操作计划
+5. 预览通过后，再由可用的 `JianyingBackend` 执行操作计划并创建新草稿。
+6. 不覆盖已有草稿；不使用付费剪辑 Agent，除非用户明确授权。
+
+## 当前主题
+
+- `YANBO_THREE_COLOR`
+- 烟波宋；正文 size 12、白字黑边、`y=-0.82`
+- 强调词 size 14、无动画、`y=-0.58`
+- 强调色最多三种：`#4DA3FF`、`#FF5A4A`、`#FFD400`
+
+## 扩展规则
+
+- 新视觉能力先做基础组件或主题 token，再做完整模板。
+- 核心 `Timeline` 不依赖剪映；剪映、FFmpeg、未来的网页预览分别写适配器。
+- 修改组件后运行：
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m unittest discover -s tests -v
+```
+
+## 边界
+
+- 当前只做基础组件，不包含完整成品模板集合。
+- 预览文件不能冒充剪映正式导出。
+- 剪映打开后会迁移或加密草稿；此时不尝试本地热改，修订时从同一 `Timeline` 创建新草稿。
