@@ -101,11 +101,31 @@ def _read_json(path: Path) -> dict[str, Any]:
     return data
 
 
-class LocalJianyingBackend:
-    """通过本机明文草稿写入剪映原生视频轨的本地后端。
+def _hex_to_rgb(value: str) -> tuple[float, float, float]:
+    raw = value.lstrip("#")
+    if len(raw) != 6:
+        raise ValueError(f"Invalid RGB hex color: {value!r}")
+    return tuple(int(raw[index:index + 2], 16) / 255.0 for index in (0, 2, 4))
 
-    首版聚焦视频轨、原生裁剪与位置。写入前必须关闭剪映；替换专用测试草稿时
-    会先保留备份，再以同盘改名的方式提交，避免留下半成品。
+
+def _rewrite_paths(value: Any, source: str, target: str) -> Any:
+    if isinstance(value, str):
+        return value.replace(source, target)
+    if isinstance(value, list):
+        return [_rewrite_paths(item, source, target) for item in value]
+    if isinstance(value, dict):
+        return {
+            key: _rewrite_paths(item, source, target)
+            for key, item in value.items()
+        }
+    return value
+
+
+class LocalJianyingBackend:
+    """通过本机明文草稿写入剪映原生视频、图片和文字轨的本地后端。
+
+    写入前必须关闭剪映；替换专用测试草稿时会先保留备份，再以同盘改名的方式
+    提交，避免留下半成品。
     """
 
     def __init__(
@@ -134,6 +154,9 @@ class LocalJianyingBackend:
         self._project_name: str | None = None
         self._existing_target_meta: dict[str, Any] | None = None
         self._video_tracks: set[str] = set()
+        self._text_tracks: set[str] = set()
+        self._canvas_width = 0
+        self._canvas_height = 0
         self._written_operations: list[dict[str, Any]] = []
 
     def _assert_can_write(self) -> None:
@@ -200,6 +223,9 @@ class LocalJianyingBackend:
         self._project_name = project_name
         self._existing_target_meta = existing_target_meta
         self._video_tracks = set()
+        self._text_tracks = set()
+        self._canvas_width = int(payload["width"])
+        self._canvas_height = int(payload["height"])
         self._written_operations = []
         return {
             "project_name": project_name,
@@ -207,13 +233,53 @@ class LocalJianyingBackend:
             "staging_path": str(self._staging_project),
         }
 
+    def _materialize_solid_background(
+        self,
+        payload: dict[str, Any],
+    ) -> Path:
+        assert self._staging_project is not None
+        try:
+            from PIL import Image
+        except ImportError as exc:
+            raise JianyingDependencyError(
+                "生成纯色背景板需要 Pillow：pip install -e \".[jianying]\""
+            ) from exc
+
+        metadata = payload.get("metadata") or {}
+        color = str(metadata.get("solid_color") or "#000000")
+        role = str(payload.get("track_role") or "")
+        if role in {"split_top", "split_bottom"}:
+            width = self._canvas_width
+            height = max(1, self._canvas_height // 2)
+        elif role in {"split_left", "split_right"}:
+            width = max(1, self._canvas_width // 2)
+            height = self._canvas_height
+        else:
+            width = self._canvas_width
+            height = self._canvas_height
+
+        raw_id = str(payload.get("clip_id") or uuid.uuid4().hex)
+        safe_id = "".join(
+            character if character.isalnum() or character in "-_" else "_"
+            for character in raw_id
+        )
+        target_dir = self._staging_project / "Resources" / "ai_jianji"
+        target_dir.mkdir(parents=True, exist_ok=True)
+        path = target_dir / f"solid_{safe_id}.png"
+        Image.new("RGB", (width, height), color).save(path)
+        return path
+
     def add_video(self, payload: dict[str, Any]) -> dict[str, Any]:
         self._require_script()
         draft = _load_pyjianyingdraft()
 
-        source = Path(str(payload["src"])).expanduser().resolve()
-        if not source.is_file():
-            raise FileNotFoundError(f"视频素材不存在：{source}")
+        raw_source = str(payload["src"])
+        if raw_source.startswith("solid:"):
+            source = self._materialize_solid_background(payload)
+        else:
+            source = Path(raw_source).expanduser().resolve()
+            if not source.is_file():
+                raise FileNotFoundError(f"视频或图片素材不存在：{source}")
 
         track_name = str(payload["track_name"])
         start_us = int(payload.get("start_time_us") or 0)
@@ -283,10 +349,92 @@ class LocalJianyingBackend:
         return operation
 
     def add_audio(self, payload: dict[str, Any]) -> Any:
-        raise NotImplementedError("本地剪映后端首版暂只写入视频轨")
+        raise NotImplementedError("本地剪映后端暂未实现独立音频轨")
 
-    def add_text(self, payload: dict[str, Any]) -> Any:
-        raise NotImplementedError("本地剪映后端首版暂只写入视频轨")
+    def _resolve_font(self, draft: Any, font_name: str) -> Any:
+        font = draft.FontType.__members__.get(font_name)
+        if font is None:
+            lowered = font_name.casefold()
+            for name, member in draft.FontType.__members__.items():
+                if name.casefold() == lowered:
+                    font = member
+                    break
+        if font is None:
+            raise JianyingBackendError(
+                f"剪映内置字体中没有找到：{font_name!r}"
+            )
+        return font
+
+    def add_text(self, payload: dict[str, Any]) -> dict[str, Any]:
+        self._require_script()
+        draft = _load_pyjianyingdraft()
+
+        track_name = str(payload["track_name"])
+        start_us = int(payload.get("start_time_us") or 0)
+        duration_us = int(payload.get("duration_us") or 0)
+        if start_us < 0:
+            raise ValueError("Text start time cannot be negative")
+        if duration_us <= 0:
+            raise ValueError("Text duration must be positive")
+
+        style_payload = payload.get("style") or {}
+        stroke_payload = style_payload.get("stroke") or {}
+        font = self._resolve_font(
+            draft,
+            str(style_payload.get("font") or "烟波宋"),
+        )
+        style = draft.TextStyle(
+            size=float(style_payload.get("size", 12.0)),
+            bold=bool(style_payload.get("bold", False)),
+            italic=bool(style_payload.get("italic", False)),
+            color=_hex_to_rgb(str(style_payload.get("color") or "#FFFFFF")),
+            align=int(style_payload.get("align", 1)),
+            letter_spacing=int(
+                round(float(style_payload.get("letter_spacing", 0.0)))
+            ),
+            line_spacing=int(
+                round(float(style_payload.get("line_spacing", 0.0)))
+            ),
+            auto_wrapping=bool(style_payload.get("auto_wrapping", True)),
+            max_line_width=float(style_payload.get("max_line_width", 0.86)),
+        )
+        border = draft.TextBorder(
+            alpha=1.0,
+            color=_hex_to_rgb(str(stroke_payload.get("color") or "#000000")),
+            width=float(stroke_payload.get("width", 40.0)),
+        )
+        clip_settings = draft.ClipSettings(
+            transform_x=float(style_payload.get("transform_x", 0.0)),
+            transform_y=float(style_payload.get("transform_y", 0.0)),
+        )
+
+        if track_name not in self._text_tracks:
+            self._script.append_track(
+                draft.TrackSpec(draft.TrackType.text, name=track_name)
+            )
+            self._text_tracks.add(track_name)
+
+        segment = draft.TextSegment(
+            str(payload["text"]),
+            draft.Timerange(start_us, duration_us),
+            font=font,
+            style=style,
+            clip_settings=clip_settings,
+            border=border,
+        )
+        self._script.add_segment(segment, track_name)
+
+        operation = {
+            "kind": "add_text",
+            "track_name": track_name,
+            "track_role": payload.get("track_role"),
+            "text": str(payload["text"]),
+            "duration_us": duration_us,
+            "font": style_payload.get("font"),
+            "segment_id": segment.segment_id,
+        }
+        self._written_operations.append(operation)
+        return operation
 
     def _patch_draft_meta(
         self,
@@ -329,6 +477,28 @@ class LocalJianyingBackend:
 
         content_path = self._staging_project / "draft_content.json"
         content = _read_json(content_path)
+        staging_project = str(self._staging_project)
+        target_project = str(self._target_path)
+        content = _rewrite_paths(content, staging_project, target_project)
+        content = _rewrite_paths(
+            content,
+            self._staging_project.as_posix(),
+            self._target_path.as_posix(),
+        )
+        content_path.write_text(
+            json.dumps(content, ensure_ascii=False, indent=4),
+            encoding="utf-8",
+        )
+        self._written_operations = _rewrite_paths(
+            self._written_operations,
+            staging_project,
+            target_project,
+        )
+        self._written_operations = _rewrite_paths(
+            self._written_operations,
+            self._staging_project.as_posix(),
+            self._target_path.as_posix(),
+        )
         self._patch_draft_meta(
             content,
             existing_meta=self._existing_target_meta,
@@ -363,4 +533,5 @@ class LocalJianyingBackend:
         self._script = None
         self._staging_root = None
         self._staging_project = None
+        self._text_tracks = set()
         return result

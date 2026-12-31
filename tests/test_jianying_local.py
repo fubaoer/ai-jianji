@@ -8,11 +8,16 @@ from pathlib import Path
 from ai_jianji import (
     Canvas,
     ClipTransform,
+    Color,
     JianyingProcessRunningError,
     LocalJianyingBackend,
     SplitPane,
     SplitScreen,
     StackSplit,
+    Stroke,
+    TextBlock,
+    TextPane,
+    TextStyle,
     TimelineBuilder,
     VideoCrop,
     execute_jianying_plan,
@@ -227,6 +232,85 @@ class LocalJianyingBackendTests(unittest.TestCase):
             self.assertEqual(
                 sorted(material.get("type") for material in content["materials"]["videos"]),
                 ["photo", "video"],
+            )
+
+    def test_writes_video_text_split_with_black_board(self) -> None:
+        try:
+            import pyJianYingDraft  # noqa: F401
+        except ImportError:
+            self.skipTest("未安装 pyJianYingDraft，跳过本地草稿集成测试")
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root_path = Path(temp_dir)
+            source = root_path / "source.mp4"
+            if not make_sample_video(source):
+                self.skipTest("需要 ffmpeg 才能生成测试视频")
+
+            drafts_root = root_path / "drafts"
+            drafts_root.mkdir()
+            style = TextStyle(
+                font="烟波宋",
+                size=10.0,
+                color=Color("#FFFFFF"),
+                stroke=Stroke(Color("#000000"), 24.0),
+                transform_y=0.0,
+            )
+            text_pane = TextPane(
+                blocks=(TextBlock("main", "黑色背景板上的文字", style),),
+                duration=0.4,
+            )
+            component = SplitScreen(
+                direction="top-bottom",
+                first=SplitPane(
+                    str(source),
+                    "上方视频",
+                    "split_top",
+                    VideoCrop.vertical(top=0.04, bottom=0.54),
+                    ClipTransform(y=0.5),
+                    duration=0.4,
+                ),
+                second=text_pane,
+            )
+            timeline = (
+                TimelineBuilder("视频文字测试", Canvas(1080, 1920, 30))
+                .add(component)
+                .build(duration=0.4)
+            )
+            backend = LocalJianyingBackend(
+                drafts_root,
+                process_checker=lambda: False,
+            )
+            saved = execute_jianying_plan(
+                to_jianying_plan(timeline, project_name="视频文字测试"),
+                backend,
+            )["saved"]
+            draft_path = Path(saved["draft_path"])
+            content_text = (draft_path / "draft_content.json").read_text(
+                encoding="utf-8"
+            )
+            content = json.loads(content_text)
+
+            self.assertEqual(
+                [track["name"] for track in content["tracks"]],
+                ["文字背景板", "text_pane-main", "上方视频"],
+            )
+            self.assertEqual(len(content["materials"]["texts"]), 1)
+            self.assertIn("黑色背景板上的文字", content_text)
+            self.assertEqual(
+                sorted(m.get("type") for m in content["materials"]["videos"]),
+                ["photo", "video"],
+            )
+
+            background_materials = [
+                material
+                for material in content["materials"]["videos"]
+                if material.get("type") == "photo"
+            ]
+            self.assertEqual(len(background_materials), 1)
+            background_path = Path(background_materials[0]["path"])
+            self.assertTrue(background_path.is_file())
+            self.assertTrue(
+                str(draft_path).lower() in str(background_path).lower()
             )
 
 

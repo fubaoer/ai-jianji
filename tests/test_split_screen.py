@@ -3,9 +3,14 @@ import unittest
 from ai_jianji import (
     Canvas,
     ClipTransform,
+    Color,
     SplitPane,
     SplitScreen,
     StackSplit,
+    Stroke,
+    TextBlock,
+    TextPane,
+    TextStyle,
     TimelineBuilder,
     TimelineValidator,
     VideoCrop,
@@ -122,6 +127,81 @@ class SplitScreenTests(unittest.TestCase):
         self.assertEqual(operations[0].payload["volume"], 0.0)
         self.assertEqual(operations[1].payload["volume"], 1.0)
         self.assertTrue(plan.operations[0].payload["overwrite"])
+
+    def test_text_pane_builds_black_board_and_native_text_tracks(self) -> None:
+        style = TextStyle(
+            font="烟波宋",
+            size=10.0,
+            color=Color("#FFFFFF"),
+            stroke=Stroke(Color("#000000"), 20.0),
+            transform_y=0.1,
+        )
+        text_pane = TextPane(
+            blocks=(
+                TextBlock("title", "标题", style),
+                TextBlock("body", "正文", style),
+            ),
+            duration=10.0,
+        )
+        component = SplitScreen(
+            direction="top-bottom",
+            first=SplitPane(
+                "video.mp4",
+                "上方视频",
+                "video",
+                VideoCrop.vertical(top=0.04, bottom=0.54),
+                ClipTransform(y=0.5),
+                duration=10.0,
+            ),
+            second=text_pane,
+        )
+        timeline = (
+            TimelineBuilder("视频文字分屏", Canvas(1080, 1920, 30))
+            .add(component)
+            .build(duration=10.0)
+        )
+
+        self.assertEqual(len(timeline.tracks), 4)
+        board, title, body, video = timeline.tracks
+        self.assertEqual(board.name, "文字背景板")
+        self.assertEqual(board.role, "split_bottom")
+        self.assertEqual(board.clips[0].src, "solid:#000000")
+        self.assertEqual(board.clips[0].transform.y, -0.5)
+        self.assertEqual(board.clips[0].metadata["solid_color"], "#000000")
+        self.assertEqual(title.kind, "text")
+        self.assertEqual(body.kind, "text")
+        self.assertEqual(title.clips[0].style.transform_y, -0.4)
+        self.assertEqual(video.role, "split_top")
+
+        report = TimelineValidator().validate(timeline)
+        self.assertTrue(report.ok, report.to_dict())
+
+    def test_text_pane_can_use_image_as_background_board(self) -> None:
+        style = TextStyle(
+            font="烟波宋",
+            size=10.0,
+            color=Color("#FFFFFF"),
+            stroke=Stroke(Color("#000000")),
+        )
+        pane = TextPane(
+            blocks=(TextBlock("caption", "背景文字", style),),
+            duration=5.0,
+            background_source="background.jpg",
+            background_crop=VideoCrop.vertical(
+                top=0.0555556,
+                bottom=0.9444444,
+            ),
+        )
+        tracks = pane.build_tracks(
+            role="split_bottom",
+            placement=ClipTransform(y=-0.5),
+        )
+
+        background = tracks[0].clips[0]
+        self.assertEqual(background.src, "background.jpg")
+        self.assertEqual(background.crop.upper_left_y, 0.0555556)
+        self.assertEqual(background.transform.y, -0.5)
+        self.assertEqual(tracks[1].clips[0].text, "背景文字")
 
     def test_rejects_invalid_crop_and_ratio(self) -> None:
         with self.assertRaises(ValueError):

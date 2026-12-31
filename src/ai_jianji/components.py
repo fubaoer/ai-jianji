@@ -1,16 +1,18 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Iterable, Literal
 
 from .core import (
     Canvas,
     ClipTransform,
+    Color,
     Cue,
     KeywordCue,
     MediaClip,
     SafeArea,
     TextCue,
+    TextStyle,
     Timeline,
     Track,
     VideoCrop,
@@ -91,6 +93,102 @@ class SplitPane:
         )
 
 
+@dataclass(frozen=True)
+class TextBlock:
+    id: str
+    text: str
+    style: TextStyle
+
+    def __post_init__(self) -> None:
+        if not self.id:
+            raise ValueError("Text block id is required")
+        if not self.text:
+            raise ValueError("Text block text is required")
+
+
+@dataclass(frozen=True)
+class TextPane:
+    """文字分区：背景板 + 一个或多个独立剪映原生文字轨。"""
+
+    blocks: tuple[TextBlock, ...]
+    duration: float
+    background_source: str | None = None
+    background_color: Color = Color("#000000")
+    background_crop: VideoCrop | None = None
+    background_track_name: str = "文字背景板"
+    track_prefix: str = "text_pane"
+
+    def __post_init__(self) -> None:
+        if isinstance(self.background_color, str):
+            object.__setattr__(self, "background_color", Color(self.background_color))
+        if not self.blocks:
+            raise ValueError("TextPane 至少需要一个 TextBlock")
+        if self.duration <= 0:
+            raise ValueError("TextPane duration must be positive")
+        if not self.track_prefix:
+            raise ValueError("TextPane track_prefix is required")
+
+    def build_tracks(
+        self,
+        *,
+        role: str,
+        placement: ClipTransform,
+    ) -> tuple[Track, ...]:
+        if self.background_source:
+            background_src = self.background_source
+            metadata: dict[str, object] = {"pane_role": role}
+        else:
+            background_src = f"solid:{self.background_color.value}"
+            metadata = {
+                "pane_role": role,
+                "solid_color": self.background_color.value,
+            }
+
+        background = Track(
+            name=self.background_track_name,
+            kind="video",
+            role=role,
+            clips=(
+                MediaClip(
+                    id=f"{self.track_prefix}_background",
+                    src=background_src,
+                    duration=self.duration,
+                    volume=0.0,
+                    fit="contain",
+                    crop=self.background_crop,
+                    transform=placement,
+                    metadata=metadata,
+                ),
+            ),
+        )
+
+        text_tracks = []
+        for index, block in enumerate(self.blocks, start=1):
+            style = replace(
+                block.style,
+                transform_x=placement.x + block.style.transform_x,
+                transform_y=placement.y + block.style.transform_y,
+            )
+            text_tracks.append(
+                Track(
+                    name=f"{self.track_prefix}-{block.id or index}",
+                    kind="text",
+                    role=f"{role}_text",
+                    clips=(
+                        TextCue(
+                            id=f"{self.track_prefix}:{block.id or index}",
+                            text=block.text,
+                            start=0.0,
+                            end=self.duration,
+                            style=style,
+                            role=role,
+                        ),
+                    ),
+                )
+            )
+        return (background, *text_tracks)
+
+
 SplitDirection = Literal["top-bottom", "left-right"]
 
 
@@ -98,8 +196,8 @@ SplitDirection = Literal["top-bottom", "left-right"]
 class SplitScreen:
     """两个媒体分区的通用二分屏组件。"""
 
-    first: SplitPane
-    second: SplitPane
+    first: SplitPane | TextPane
+    second: SplitPane | TextPane
     direction: SplitDirection = "top-bottom"
     ratio: tuple[float, float] = (0.5, 0.5)
 
@@ -108,6 +206,10 @@ class SplitScreen:
             raise ValueError(f"Unsupported split direction: {self.direction}")
         if len(self.ratio) != 2 or self.ratio != (0.5, 0.5):
             raise ValueError("当前 SplitScreen 只支持 50:50 等分")
+        if not isinstance(self.first, (SplitPane, TextPane)):
+            raise TypeError("SplitScreen.first 必须是 SplitPane 或 TextPane")
+        if not isinstance(self.second, (SplitPane, TextPane)):
+            raise TypeError("SplitScreen.second 必须是 SplitPane 或 TextPane")
 
     @classmethod
     def same_source_50_50(
@@ -164,18 +266,40 @@ class SplitScreen:
             ),
         )
 
-    def build(self) -> tuple[Track, Track]:
+    def _build_pane(
+        self,
+        pane: SplitPane | TextPane,
+        *,
+        role: str,
+        placement: ClipTransform,
+    ) -> tuple[Track, ...]:
+        if isinstance(pane, SplitPane):
+            return (pane.build_track(role=role),)
+        return pane.build_tracks(role=role, placement=placement)
+
+    def build(self) -> tuple[Track, ...]:
         if self.direction == "top-bottom":
             first_role = "split_top"
             second_role = "split_bottom"
+            first_placement = ClipTransform(y=0.5)
+            second_placement = ClipTransform(y=-0.5)
         else:
             first_role = "split_left"
             second_role = "split_right"
-        # 与已验证的剪映草稿保持一致：第二分区先写入，第一分区位于上层。
-        return (
-            self.second.build_track(role=second_role),
-            self.first.build_track(role=first_role),
+            first_placement = ClipTransform(x=-0.5)
+            second_placement = ClipTransform(x=0.5)
+        second_tracks = self._build_pane(
+            self.second,
+            role=second_role,
+            placement=second_placement,
         )
+        first_tracks = self._build_pane(
+            self.first,
+            role=first_role,
+            placement=first_placement,
+        )
+        # 第二分区先写入底层，第一分区后写入上层。
+        return (*second_tracks, *first_tracks)
 
 
 @dataclass(frozen=True)

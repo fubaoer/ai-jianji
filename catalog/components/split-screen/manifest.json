@@ -2,9 +2,9 @@
   "id": "split-screen",
   "name": "二分屏",
   "category": "布局",
-  "status": "partial",
-  "summary": "通用 50:50 二分屏组件，支持上下或左右排列，两个分区可分别使用视频或图片；同一条视频复用只是默认预设之一。文字内容区尚未接入 SplitPane。",
-  "tags": ["二分屏", "上下", "左右", "50:50", "视频", "图片", "原生裁剪"],
+  "status": "ready",
+  "summary": "通用 50:50 二分屏组件，支持上下或左右排列。两个分区可分别使用视频、图片或文字；文字分区默认生成黑色背景板和独立原生文字轨，同一条视频复用只是预设之一。",
+  "tags": ["二分屏", "上下", "左右", "50:50", "视频", "图片", "文字", "原生裁剪"],
   "native_first": true,
   "skill": "../skills/split-screen/SKILL.md",
   "preview": {
@@ -19,21 +19,24 @@
     { "id": "video-video", "name": "两个独立视频", "status": "implemented", "description": "两个视频分别进入第一、第二分区，可各自设置裁剪、位置和音量。" },
     { "id": "video-image", "name": "视频对图片", "status": "implemented", "description": "一个分区放视频，另一个分区放图片；图片作为剪映图片素材保留。" },
     { "id": "image-image", "name": "图片对图片", "status": "implemented", "description": "两个分区分别放图片，共用同一时长。" },
-    { "id": "video-text", "name": "视频对文字", "status": "prototype", "description": "已有独立验证原型，但尚未接入正式组件与共享执行层。" },
-    { "id": "image-text", "name": "图片对文字", "status": "planned", "description": "上方图片，下方说明内容。" }
+    { "id": "video-text", "name": "视频对文字", "status": "implemented", "description": "视频作为一个分区，TextPane 使用黑色背景板或指定背景图片，并生成独立原生文字轨。" },
+    { "id": "image-text", "name": "图片对文字", "status": "implemented", "description": "图片作为一个分区，另一个分区使用 TextPane 背景板与原生文字轨。" }
   ],
   "props": [
     { "name": "direction", "type": "enum", "default": "top-bottom", "description": "布局方向：top-bottom 或 left-right。" },
     { "name": "ratio", "type": "tuple", "default": "50:50", "description": "当前只支持两个等面积分区。" },
-    { "name": "first / second", "type": "SplitPane", "default": "必填", "description": "默认有视频时视频放 first（上/左）、图片或文字放 second（下/右）；无视频时图片放 first、文字放 second。" },
+    { "name": "first / second", "type": "SplitPane | TextPane", "default": "必填", "description": "默认有视频时视频放 first（上/左）、图片或文字放 second（下/右）；无视频时图片放 first、文字放 second。" },
     { "name": "audio_source", "type": "enum", "default": "first", "description": "默认保留第一分区原声，第二分区静音。" },
-    { "name": "crop_mode", "type": "enum", "default": "native-crop", "description": "优先写剪映原生 crop，不生成预裁代理。" }
+    { "name": "crop_mode", "type": "enum", "default": "native-crop", "description": "优先写剪映原生 crop，不生成预裁代理。" },
+    { "name": "background", "type": "color | image path", "default": "#000000", "description": "TextPane 默认纯黑背景板，也可以用图片作为文字背景板。" },
+    { "name": "blocks", "type": "TextBlock[]", "default": "必填", "description": "文字分区中的独立原生文字轨；背景板与文字保持分层。" }
   ],
-  "ai_usage": "用 SplitScreen 做 50:50 二分屏。默认素材顺序：有视频时，视频固定放 first（上/左），图片或文字放 second（下/右）；没有视频但有图片时，图片放 first、文字放 second；只有用户明确要求时才反转。只有一条视频且没有其他素材时，默认同源上下二分；如果有两个独立视频、视频加图片或其他组合，就用两个 SplitPane 分别引用各自素材，不要复制第一条视频。direction 可设为 top-bottom 或 left-right。若用户要把文字作为其中一个分区，当前必须说明文字 Pane 尚未接入。公开演示中所有可识别人脸必须分别在每个出现位置打码。",
+  "ai_usage": "用 SplitScreen 做 50:50 二分屏。默认素材顺序：有视频时，视频固定放 first（上/左），图片或文字放 second（下/右）；没有视频但有图片时，图片放 first、文字放 second；只有用户明确要求时才反转。只有一条视频且没有其他素材时，默认同源上下二分；独立素材用 SplitPane，文字分区用 TextPane：默认生成黑色背景板，也可把用户图片作为文字背景板，文字必须保持独立原生文字轨，不能烧进图片。direction 可设为 top-bottom 或 left-right。公开演示中所有可识别人脸必须分别在每个出现位置打码。",
   "examples": [
     "用户只给一条视频并说“做二分屏”：默认上下 50:50，两条轨使用同一条视频。",
     "用户给一条视频和一张图片：视频默认在上/左，图片默认在下/右，不按传入顺序颠倒。",
-    "用户给一张图片和一段文字：图片作为第一分区，文字作为第二分区；但当前文字 Pane 尚未实现。",
+    "用户给一张图片和一段文字：图片作为第一分区，文字作为第二分区，文字 Pane 默认使用黑色背景板。",
+    "用户给视频、图片和文字并说明图片只是背景板：使用视频分区 + 带图片背景的 TextPane，而不是拆成三个分区。",
     "用户要给两条视频做左右二分：direction=left-right，第一条放左侧，第二条放右侧。",
     "人物类分屏要让内容铺满区域，不用模糊侧边，除非完整显示比铺满更重要。",
     "公开演示中的分屏人像必须打码；同一原视频在上下两块各出现一次时，两处都要处理。",
@@ -42,7 +45,7 @@
   "notes": [
     "SplitScreen 接受两个独立 SplitPane，素材可以是视频或图片；同源视频只是一个便捷预设。",
     "上下同源方案已在真实剪映中验收；左右与视频对图片已通过本地草稿写入测试。",
-    "文字分区 Pane 尚未实现，因此视频对文字和图片对文字不能标为可用。",
+    "TextPane 已经接入：默认纯黑背景板，也可使用图片背景，文字始终是单独的原生文字轨。",
     "剪映原生裁剪、位置和音量是默认实现路径。",
     "公开预览不得提交未打码的人物素材，详见 docs/PUBLIC_MEDIA_PRIVACY.md。"
   ],

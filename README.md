@@ -24,15 +24,15 @@
 仓库采用“总入口 Skill + 操作 Skill + 共享执行层”的结构：
 
 - `skills/ai-jianji/SKILL.md`：识别需求并路由到具体操作 Skill。
-- `skills/split-screen/SKILL.md`：通用二分屏 Skill，支持上下/左右与视频/图片双媒体组合。
+- `skills/split-screen/SKILL.md`：通用二分屏 Skill，支持上下/左右与视频、图片、文字组合。
 - `catalog/components/split-screen/manifest.json`：AI 读取的参数与能力清单。
 - `src/ai_jianji/jianying_local.py`：所有 Skill 共用的剪映执行层。
 
 组件 Skill 会声明适用条件、输入、执行命令、校验项和安全边界，不会各自重复写一套草稿操作代码。
 
-`SplitScreen` 是通用二分屏组件：两个 `SplitPane` 可以引用不同视频或图片，并支持
-`top-bottom` 和 `left-right` 两种方向。同一条视频复用只是其中一个预设；文字分区 Pane
-尚未实现，所以视频对文字、图片对文字仍标为待补全。
+`SplitScreen` 是通用二分屏组件：`SplitPane` 承载视频或图片，`TextPane` 承载背景板与
+原生文字轨，并支持 `top-bottom` 和 `left-right` 两种方向。文字分区默认生成黑色背景板，
+也可以把用户图片作为背景板；文字始终是独立可编辑的剪映原生文字轨。
 
 ## 公开素材与肖像权
 
@@ -71,7 +71,7 @@
 ## 当前组件
 
 - `Video`：导入视频素材，保持原比例容纳到目标画布
-- `SplitScreen` / `SplitPane`：声明上下或左右、同源或独立视频/图片分区
+- `SplitScreen` / `SplitPane` / `TextPane`：声明视频、图片或文字二分屏分区
 - `Caption`：生成正文文字轨
 - `KeywordEmphasis`：生成独立强调词轨
 - `Title`：生成标题轨
@@ -175,7 +175,7 @@ assert report.ok
 
 ## 原生二分屏演示
 
-`SplitScreen` 接受两个独立的 `SplitPane`，支持上下或左右排列，素材可以是视频或图片。
+`SplitScreen` 接受 `SplitPane` 或 `TextPane`，支持上下或左右排列，素材可以是视频、图片或文字。
 一条视频复用时默认使用以下上下 50:50 预设：
 
 - 两条轨分别设置剪映原生 `crop`
@@ -212,10 +212,13 @@ uv pip install --python .venv\Scripts\python.exe -e ".[jianying]"
   --dry-run
 ```
 
+把文字放到第二分区时使用 `--text "<文字>"`；默认生成黑色背景板和独立原生文字轨。
+传入 `--text-background "<图片路径>"` 时，该图片只作为文字背景板，不会多出第三个分区。
+
 确认计划后再完全退出剪映并执行真实写入。省略 `--duration` 时会自动读取原视频时长。
 脚本默认不覆盖已有草稿。只有更新明确指定的专用测试草稿时才加 `--replace-existing`；
 后端会在替换前自动备份，并在检测到剪映正在运行时拒绝写入。当前本地写入后端首版覆盖视频轨、
-原生裁剪和位置，音频轨与文字轨仍由后续适配器补齐。
+图片轨、原生文字轨、裁剪和位置；独立音频轨仍由后续适配器补齐。
 
 如果专用测试草稿已经被新版剪映加密，可额外传入 `--replace-encrypted-test-draft`。
 后端会先完整备份旧草稿目录，再用同一 `Timeline` 重新生成的明文草稿替换；该开关只用于

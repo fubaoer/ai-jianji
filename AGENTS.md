@@ -53,7 +53,7 @@
 - `docs/TEST_DRAFT_POLICY.md`：测试草稿复用和新建条件
 - `docs/PUBLIC_MEDIA_PRIVACY.md`：公开预览中的人脸打码和肖像权规则
 - `skills/ai-jianji/`：供 Codex 读取的项目 Skill
-- `skills/split-screen/`：上下/左右、双媒体 50:50 二分屏操作 Skill 与执行入口
+- `skills/split-screen/`：上下/左右、视频/图片/文字 50:50 二分屏操作 Skill 与执行入口
 
 ## 验证命令
 

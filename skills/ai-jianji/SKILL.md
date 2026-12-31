@@ -16,9 +16,8 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
 
 ## 组件 Skill 路由
 
-- 用户要求上下或左右二分屏，素材为两条视频、视频加图片、两个图片或一条同源视频：
+- 用户要求上下或左右二分屏，素材包含视频、图片或文字：
   读取 [../split-screen/SKILL.md](../split-screen/SKILL.md)。
-- 用户要求视频对文字或图片对文字：当前文字 Pane 尚未接入，明确说明缺失能力。
 - 用户要求烟波宋三色双轨字幕：当前读取
   [references/components.md](references/components.md) 中的 `Caption / KeywordEmphasis`；
   后续独立 Skill 尚未建立。
@@ -57,7 +56,7 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
 
 ## 现有模板与组合
 
-- `skills/split-screen`：通用 50:50 二分屏 Skill，支持上下/左右与视频/图片双媒体组合
+- `skills/split-screen`：通用 50:50 二分屏 Skill，支持上下/左右与视频、图片、文字组合
 - `templates/follow-end-card`：模板展示视频的标准关注片尾
 - 默认文案：`关注我` / `学剪辑超简单`
 - 默认效果：黑底、圆形头像、白圈、红色加号切对勾、黄色两行文字、1.3 秒

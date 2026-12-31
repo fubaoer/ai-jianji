@@ -14,9 +14,14 @@ if str(SRC_ROOT) not in sys.path:
 from ai_jianji import (  # noqa: E402
     Canvas,
     ClipTransform,
+    Color,
     LocalJianyingBackend,
     SplitPane,
     SplitScreen,
+    Stroke,
+    TextBlock,
+    TextPane,
+    TextStyle,
     TimelineBuilder,
     TimelineValidator,
     VideoCrop,
@@ -100,6 +105,27 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--first-track-name", "--top-track-name", dest="first_track_name")
     parser.add_argument("--second-track-name", "--bottom-track-name", dest="second_track_name")
     parser.add_argument(
+        "--text",
+        help="在另一个分区创建文字 Pane；默认放在第二分区（下/右）",
+    )
+    parser.add_argument("--text-font", default="烟波宋")
+    parser.add_argument("--text-size", type=float, default=10.0)
+    parser.add_argument("--text-color", default="#FFFFFF")
+    parser.add_argument("--text-stroke-color", default="#000000")
+    parser.add_argument("--text-stroke-width", type=float, default=30.0)
+    parser.add_argument("--text-align", type=int, choices=(0, 1, 2), default=1)
+    parser.add_argument("--text-x", type=float, default=0.0)
+    parser.add_argument("--text-y", type=float, default=0.0)
+    parser.add_argument(
+        "--text-background",
+        type=Path,
+        help="文字 Pane 的背景图片；省略时使用纯黑背景板",
+    )
+    parser.add_argument("--text-background-crop", type=parse_vertical_crop)
+    parser.add_argument("--text-background-color", default="#000000")
+    parser.add_argument("--text-block-id", default="main")
+    parser.add_argument("--text-pane-prefix", default="text_pane")
+    parser.add_argument(
         "--replace-existing",
         action="store_true",
         help="仅用于更新已明确指定的专用测试草稿",
@@ -118,11 +144,18 @@ def parse_args() -> argparse.Namespace:
     )
     args = parser.parse_args()
     has_source = args.source is not None
-    has_independent = args.first is not None or args.second is not None
-    if has_source == has_independent:
-        parser.error("二选一：提供 --source，或同时提供 --first 和 --second")
-    if has_independent and (args.first is None or args.second is None):
-        parser.error("独立素材模式必须同时提供 --first 和 --second")
+    has_text = args.text is not None
+    media_count = int(args.first is not None) + int(args.second is not None)
+    if has_source:
+        if has_text or media_count:
+            parser.error("--source 不能与 --first / --second / --text 同时使用")
+    elif has_text:
+        if media_count != 1:
+            parser.error("文字模式必须只提供一个媒体分区：--first 或 --second")
+    elif media_count != 2:
+        parser.error("双媒体模式必须同时提供 --first 和 --second")
+    if args.text_background_crop is not None and args.text_background is None:
+        parser.error("--text-background-crop 需要同时提供 --text-background")
     if args.duration is not None and args.duration <= 0:
         parser.error("--duration 必须大于 0")
     if args.replace_encrypted_test_draft and not args.replace_existing:
@@ -136,13 +169,16 @@ def resolve_duration(args: argparse.Namespace) -> float:
     if args.source is not None:
         return probe_video_duration(args.source)
 
+    media_paths = [args.source] if args.source is not None else [
+        path for path in (args.first, args.second) if path is not None
+    ]
     video_paths = [
         path
-        for path in (args.first, args.second)
+        for path in media_paths
         if path.suffix.lower() not in IMAGE_SUFFIXES
     ]
     if not video_paths:
-        raise ValueError("上下都是图片时必须显式提供 --duration")
+        raise ValueError("没有视频素材时必须显式提供 --duration")
     return min(probe_video_duration(path) for path in video_paths)
 
 
@@ -178,12 +214,77 @@ def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
             second_track_name=args.second_track_name,
         )
 
-    first_transform, second_transform = default_transforms(args.direction)
     first_name, second_name = (
         ("上方素材", "下方素材")
         if args.direction == "top-bottom"
         else ("左方素材", "右方素材")
     )
+    first_transform, second_transform = default_transforms(args.direction)
+
+    if args.text is not None:
+        style = TextStyle(
+            font=args.text_font,
+            size=args.text_size,
+            color=Color(args.text_color),
+            stroke=Stroke(
+                Color(args.text_stroke_color),
+                args.text_stroke_width,
+            ),
+            transform_x=args.text_x,
+            transform_y=args.text_y,
+            align=args.text_align,
+            auto_wrapping=True,
+            max_line_width=0.82,
+        )
+        text_pane = TextPane(
+            blocks=(
+                TextBlock(
+                    id=args.text_block_id,
+                    text=args.text,
+                    style=style,
+                ),
+            ),
+            duration=duration,
+            background_source=(
+                str(args.text_background)
+                if args.text_background is not None
+                else None
+            ),
+            background_color=Color(args.text_background_color),
+            background_crop=args.text_background_crop,
+            track_prefix=args.text_pane_prefix,
+        )
+        if args.first is not None:
+            media_pane = SplitPane(
+                src=str(args.first),
+                track_name=args.first_track_name or first_name,
+                clip_id="split_first",
+                crop=args.first_crop or default_crop(args.direction),
+                transform=first_transform,
+                volume=args.first_volume,
+                duration=duration,
+            )
+            return SplitScreen(
+                direction=args.direction,
+                first=media_pane,
+                second=text_pane,
+            )
+
+        media_pane = SplitPane(
+            src=str(args.second),
+            track_name=args.second_track_name or second_name,
+            clip_id="split_second",
+            crop=args.second_crop or default_crop(args.direction),
+            transform=second_transform,
+            volume=args.second_volume,
+            duration=duration,
+        )
+        return SplitScreen(
+            direction=args.direction,
+            first=text_pane,
+            second=media_pane,
+        )
+
     return SplitScreen(
         direction=args.direction,
         first=SplitPane(
@@ -209,7 +310,13 @@ def build_component(args: argparse.Namespace, duration: float) -> SplitScreen:
 
 def main() -> int:
     args = parse_args()
-    inputs = [args.source] if args.source is not None else [args.first, args.second]
+    inputs = (
+        [args.source]
+        if args.source is not None
+        else [path for path in (args.first, args.second) if path is not None]
+    )
+    if args.text_background is not None:
+        inputs.append(args.text_background)
     for path in inputs:
         path = path.expanduser().resolve()
         if not path.is_file():
@@ -217,8 +324,12 @@ def main() -> int:
     if args.source is not None:
         args.source = args.source.expanduser().resolve()
     else:
-        args.first = args.first.expanduser().resolve()
-        args.second = args.second.expanduser().resolve()
+        if args.first is not None:
+            args.first = args.first.expanduser().resolve()
+        if args.second is not None:
+            args.second = args.second.expanduser().resolve()
+    if args.text_background is not None:
+        args.text_background = args.text_background.expanduser().resolve()
 
     duration = resolve_duration(args)
     component = build_component(args, duration)

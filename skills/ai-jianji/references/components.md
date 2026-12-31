@@ -54,8 +54,8 @@ SplitScreen.same_source_50_50(
 )
 ```
 
-通用 50:50 二分屏组件。两个 `SplitPane` 可以引用同一条视频，也可以分别引用不同视频
-或图片；`direction` 支持 `top-bottom` 和 `left-right`。同源上下预设使用
+通用 50:50 二分屏组件。两个分区可以是 `SplitPane` 或 `TextPane`；`direction` 支持
+`top-bottom` 和 `left-right`。同源上下预设使用
 `transform_y=0.5/-0.5`；左右预设使用 `transform_x=-0.5/0.5`。
 
 ```python
@@ -77,6 +77,32 @@ SplitScreen(
     direction="left-right",
 )
 ```
+
+## TextBlock 与 TextPane
+
+```python
+TextPane(
+    blocks=(
+        TextBlock(
+            id="title",
+            text="标题",
+            style=TextStyle(
+                font="烟波宋",
+                size=12,
+                color=Color("#FFFFFF"),
+                stroke=Stroke(Color("#000000"), 30),
+                transform_y=0.0,
+            ),
+        ),
+    ),
+    duration=49.85,
+    background_source=None,       # 省略时使用纯黑板
+    background_color=Color("#000000"),
+)
+```
+
+`TextPane` 默认创建一个黑色背景板和一个或多个独立文字轨。设置 `background_source`
+可把用户图片作为文字背景板；文字仍是单独的原生文字轨，不会被烘焙进背景图片。
 
 旧接口 `StackSplit.same_source_5x5(...)` 仍保留为上下同源兼容入口。公开预览中的人物必须逐处打码。
 
@@ -218,4 +244,5 @@ result = execute_jianying_plan(plan, backend)
 
 默认在新草稿目录中生成，不覆盖已有草稿；只更新专用测试草稿时显式设置
 `allow_replace=True` 并让计划携带 `overwrite=True`。检测到剪映正在运行时后端会拒绝写入。
-当前首版实现 `create_project / add_video / save`，音频轨和文字轨暂未接入。
+当前已实现 `create_project / add_video / add_text / save`；`add_video` 同时支持视频和图片，
+`add_text` 写入剪映原生文字轨；独立音频轨尚未接入。

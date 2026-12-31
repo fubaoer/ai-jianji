@@ -1,11 +1,11 @@
 ---
 name: split-screen
-description: 用剪映原生媒体轨生成 50:50 二分屏草稿，支持上下或左右排列、同一条视频复用、两个独立视频或视频与图片组合。用户要把两个媒体素材并排展示时使用；当前不用于文字内容区或非 50:50 比例。
+description: 用剪映原生轨道生成 50:50 二分屏草稿，支持上下或左右排列，视频、图片、文字分区可以自由组合；文字分区默认使用黑色背景板，也可以用图片做背景板。当前不用于非 50:50 比例。
 ---
 
 # 二分屏
 
-`SplitScreen` 用一个通用组件描述两个媒体分区。`direction=top-bottom` 表示上下，`left-right` 表示左右。两个 `SplitPane` 可以引用同一条视频，也可以分别引用不同视频或图片。
+`SplitScreen` 用一个通用组件描述两个分区。`direction=top-bottom` 表示上下，`left-right` 表示左右。`SplitPane` 承载视频或图片，`TextPane` 承载背景板与原生文字轨。
 
 ## 素材判断
 
@@ -15,9 +15,11 @@ description: 用剪映原生媒体轨生成 50:50 二分屏草稿，支持上下
 - 只提供一条视频，没有图片、第二视频或文字：默认同源、上下 50:50。
 - 提供两个独立视频：第一条视频作为 `first`，第二条作为 `second`，不能复制第一条视频。
 - 提供视频和图片：视频固定作为 `first`，图片固定作为 `second`。
-- 提供图片和文字：图片固定作为 `first`，文字固定作为 `second`；当前文字 Pane 尚未接入。
+- 提供图片和文字：图片固定作为 `first`，文字固定作为 `second`。
 - 提供两个图片：先提供的图片作为 `first`，另一张作为 `second`，并显式确定统一时长。
-- 用户要求视频对文字或图片对文字：当前文字 Pane 尚未接入，停止并说明，不伪造实现。
+- 提供视频或图片与文字：文字使用 `TextPane`，默认创建纯黑背景板和一个或多个原生文字轨。
+- 用户说明“图片只是背景板”：把该图片作为 `TextPane` 的背景图片，不要再增加第三个分区。
+- 文字必须保持独立原生文字轨，不能直接烧录到黑色背景板或背景图片里。
 
 ## 执行前读取
 
@@ -29,6 +31,8 @@ description: 用剪映原生媒体轨生成 50:50 二分屏草稿，支持上下
 
 - 第一分区素材的本地绝对路径
 - 第二分区素材的本地绝对路径；同源模式只给一条视频
+- 文字内容、字号、颜色、描边和字体；当前 CLI 支持的默认字体为剪映内置“烟波宋”
+- 文字背景：默认纯黑，也可以提供背景图片和裁剪范围
 - 布局方向：`top-bottom` 或 `left-right`
 - 剪映 `JianyingPro Drafts` 根目录
 - 目标草稿名
@@ -65,12 +69,43 @@ description: 用剪映原生媒体轨生成 50:50 二分屏草稿，支持上下
   --dry-run
 ```
 
+视频 + 黑色背景文字：
+
+```powershell
+.venv\Scripts\python.exe skills\split-screen\scripts\run.py `
+  --first "<视频绝对路径>" `
+  --text "<文字内容>" `
+  --direction top-bottom `
+  --text-size 10 `
+  --text-color "#FFFFFF" `
+  --drafts-root "<JianyingPro Drafts>" `
+  --project-name "<目标草稿名>" `
+  --dry-run
+```
+
+文字背景使用用户图片：
+
+```powershell
+.venv\Scripts\python.exe skills\split-screen\scripts\run.py `
+  --first "<视频或图片路径>" `
+  --text "<文字内容>" `
+  --text-background "<背景图片绝对路径>" `
+  --text-background-crop "0,0.0555556,1,0.9444444" `
+  --direction top-bottom `
+  --drafts-root "<JianyingPro Drafts>" `
+  --project-name "<目标草稿名>" `
+  --dry-run
+```
+
 3. 检查 dry-run 报告：
 
    - 上下模式：第一分区 `y=0.5`，第二分区 `y=-0.5`
    - 左右模式：第一分区 `x=-0.5`，第二分区 `x=0.5`
    - 默认第一分区保留声音、第二分区静音，可在确认后调整音量参数
    - 两轨均有原生裁剪
+   - 文字模式包含 `文字背景板` 和一个或多个独立文字轨
+   - 黑色背景板由后端写入草稿 `Resources`，不是临时外部文件
+   - 用户图片作为背景板时，图片仍在独立背景层，文字不烘焙进图片
    - 校验器没有 error
    - 两个来源路径符合用户实际提供的素材
 
@@ -78,7 +113,8 @@ description: 用剪映原生媒体轨生成 50:50 二分屏草稿，支持上下
    `--replace-existing`；后端会先备份。
 5. 如果目标专用测试草稿已被新版剪映加密，先向用户说明，获得确认后才加
    `--replace-encrypted-test-draft`。不要尝试解密。
-6. 写入后重新打开剪映，确认两条轨可以分别选中，并能继续调整裁剪、位置和缩放。
+6. 如果用户允许界面验证，再重新打开剪映检查背景板、文字轨和媒体分区；默认由用户在方便时打开，
+   不主动抢占前台。
 7. 新建草稿如果未出现在剪映首页，按剪映正常机制重启刷新，不直接改
    `root_meta_info.json`。
 
@@ -93,3 +129,6 @@ description: 用剪映原生媒体轨生成 50:50 二分屏草稿，支持上下
 ```
 
 必须通过 `tests/test_split_screen.py` 和 `tests/test_jianying_local.py`。
+
+当前限制：只支持 50:50；CLI 每个 `TextPane` 创建一个文字块，Python 的
+`TextPane(blocks=(...))` 可以创建多个独立文字轨。
