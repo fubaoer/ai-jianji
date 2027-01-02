@@ -1,0 +1,11 @@
+{
+  "name": "ai-jianji-preview-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:previews": "node scripts/build_previews.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.55.0"
+  }
+}

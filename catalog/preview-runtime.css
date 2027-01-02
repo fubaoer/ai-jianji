@@ -1,0 +1,361 @@
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #080d17;
+  color: #f8fafc;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.preview-stage {
+  position: relative;
+  width: var(--preview-w, 540px);
+  height: var(--preview-h, 960px);
+  overflow: hidden;
+  background: #0b1220;
+  color: #fff;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.demo-badge,
+.demo-note {
+  position: absolute;
+  z-index: 20;
+  border-radius: 999px;
+  background: rgba(7, 11, 20, 0.76);
+  color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.demo-badge {
+  top: 20px;
+  left: 20px;
+  padding: 8px 14px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.demo-note {
+  right: 20px;
+  bottom: 18px;
+  padding: 7px 12px;
+  font-size: 14px;
+}
+
+.split-scene {
+  background: #0b1220;
+}
+
+.split-pane {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+}
+
+.split-top {
+  top: 0;
+}
+
+.split-bottom {
+  top: 50%;
+}
+
+.video-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 68% 35%, rgba(122, 172, 255, 0.24), transparent 34%),
+    linear-gradient(145deg, #1f2937 0%, #334155 48%, #111827 100%);
+}
+
+.video-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.person {
+  position: absolute;
+  left: 50%;
+  bottom: -40px;
+  width: 270px;
+  height: 360px;
+  transform: translateX(-50%);
+}
+
+.person-head {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 132px;
+  height: 154px;
+  border-radius: 48% 48% 44% 44%;
+  background: linear-gradient(145deg, #f2c6a8, #d99b7a);
+  transform: translateX(-50%);
+  box-shadow: inset 0 -18px 0 rgba(63, 35, 26, 0.08);
+}
+
+.person-hair {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 148px;
+  height: 80px;
+  border-radius: 72px 72px 32px 32px;
+  background: #20242c;
+  transform: translateX(-50%);
+}
+
+.person-body {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 250px;
+  height: 230px;
+  border-radius: 120px 120px 24px 24px;
+  background: linear-gradient(160deg, #d1d5db, #6b7280);
+  transform: translateX(-50%);
+}
+
+.pane-label {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.72);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.video-caption {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  left: 24px;
+  z-index: 4;
+  text-align: center;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #fff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 5px #000;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+}
+
+.photo-card {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, #f4d7b0 0%, #e7b780 48%, #8ac7c3 100%);
+}
+
+.photo-sun {
+  position: absolute;
+  top: 58px;
+  right: 66px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #ffd400;
+  box-shadow: 0 0 0 18px rgba(255, 212, 0, 0.16);
+}
+
+.photo-mountain {
+  position: absolute;
+  right: -30px;
+  bottom: 0;
+  left: -30px;
+  height: 56%;
+  background: #2f6f63;
+  clip-path: polygon(0 100%, 0 72%, 24% 24%, 45% 67%, 67% 12%, 100% 72%, 100% 100%);
+}
+
+.photo-mountain.back {
+  bottom: 10%;
+  height: 44%;
+  background: rgba(52, 91, 109, 0.62);
+  clip-path: polygon(0 100%, 15% 34%, 37% 72%, 60% 30%, 82% 62%, 100% 22%, 100% 100%);
+}
+
+.summary-board {
+  position: absolute;
+  inset: 0;
+  padding: 70px 42px 46px;
+  background: #000;
+}
+
+.summary-board h2 {
+  margin: 0 0 30px;
+  font-size: 36px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 22px 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #111827;
+  font-size: 26px;
+  font-weight: 650;
+}
+
+.summary-dot {
+  width: 12px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: #4da3ff;
+}
+
+.summary-row:nth-of-type(3) .summary-dot {
+  background: #ffd400;
+}
+
+.summary-row:nth-of-type(4) .summary-dot {
+  background: #ff5a4a;
+}
+
+.split-divider {
+  position: absolute;
+  z-index: 8;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+  transform: translateY(-50%);
+}
+
+.keyword-scene {
+  background:
+    radial-gradient(circle at 72% 24%, rgba(77, 163, 255, 0.18), transparent 30%),
+    linear-gradient(155deg, #26344a 0%, #111827 64%, #090d16 100%);
+}
+
+.keyword-person {
+  position: absolute;
+  right: -12px;
+  bottom: 0;
+  width: 390px;
+  height: 680px;
+  opacity: 0.9;
+}
+
+.keyword-person .person-head {
+  top: 80px;
+  width: 210px;
+  height: 238px;
+}
+
+.keyword-person .person-hair {
+  top: 72px;
+  width: 228px;
+  height: 124px;
+}
+
+.keyword-person .person-body {
+  width: 370px;
+  height: 360px;
+}
+
+.track-badges {
+  position: absolute;
+  top: 78px;
+  left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.track-badge {
+  width: fit-content;
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.72);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.track-badge.accent {
+  color: #ffd400;
+}
+
+.emphasis-text {
+  position: absolute;
+  z-index: 5;
+  top: 30%;
+  right: 36px;
+  left: 36px;
+  text-align: center;
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1.18;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 6px #000;
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.52);
+}
+
+.keyword-caption {
+  position: absolute;
+  z-index: 6;
+  right: 26px;
+  bottom: 96px;
+  left: 26px;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #fff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 5px #000;
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+
+.palette-dots {
+  position: absolute;
+  right: 24px;
+  bottom: 26px;
+  display: flex;
+  gap: 9px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.72);
+}
+
+.palette-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}

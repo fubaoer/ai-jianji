@@ -17,7 +17,15 @@
 
 | 关注引导片尾 | 二分屏（上下/左右、双媒体） | 烟波宋三色双轨字幕 |
 | --- | --- | --- |
-| ![关注引导片尾](catalog/assets/follow-end-card/contact_sheet.png) | ![二分屏](catalog/assets/split-screen/5x5-native-crop.png) | ![烟波宋三色双轨字幕](catalog/assets/yanbo-three-color/contact_sheet.png) |
+| ![关注引导片尾](catalog/assets/follow-end-card/contact_sheet.png) | ![二分屏动态预览](catalog/assets/split-screen/preview.gif) | ![关键词字幕动态预览](catalog/assets/keyword-captions/preview.gif) |
+
+组件动态预览由 `catalog/preview.html` 和 `catalog/preview-specs/*.json` 中的 HTML/CSS/JS 动画生成，
+再通过 Playwright 逐帧截图和 FFmpeg 编码为 MP4、WebM、GIF 与封面图。重新生成：
+
+```powershell
+npm install
+npm run build:previews
+```
 
 ## 给 AI 的组件 Skill
 
@@ -390,6 +398,22 @@ save
 - 文字位置是否超出归一化范围
 - 强调色是否超过 3 种
 - 正文与强调轨是否在垂直方向有效分开
+
+## 效果预览
+
+项目包含一个浏览器实时示意预览页：
+
+```powershell
+cd build/demo_showcase
+python -m http.server 8765 --directory . --bind 127.0.0.1
+# 浏览器打开 http://127.0.0.1:8765
+```
+
+- 共 24 个组件场景，每个场景自动播放。
+- 画面由浏览器按 `Timeline` 数据实时生成，不是真实剪映成片；人物为剪影图形，无真实人脸。
+- 标注「实验性」的组件已写入剪映原生字段，真实观感仍需在剪映中确认。
+
+静态长截图：`build/demo_showcase/showcase-preview.png`（前 9 个场景示意）。
 
 ## 测试
 

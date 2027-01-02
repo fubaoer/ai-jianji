@@ -55,3 +55,14 @@
 2. `bgm-sfx` 的音量关键帧自动压低听感与淡入淡出。
 3. `fuying-captions` 字体回退到经典雅黑后的观感（剪映内置无 Arial/微软雅黑）。
 4. `follow-end-card` 渲染 mp4 的观感（Pillow 模板渲染，非原生草稿）。
+5. `privacy-mask` 的 mosaic 像素化范围与 box 遮挡位置。
+
+## 新增浏览器效果预览
+
+- 动画舞台：`catalog/preview.html`、`preview-runtime.js`、`preview-runtime.css`
+- 动画规格：`catalog/preview-specs/split-screen.json`、`keyword-captions.json`
+- 生成脚本：`scripts/build_previews.mjs`（Playwright 逐帧截图 + FFmpeg 编码）
+- 生成产物：每个组件的 MP4、WebM、GIF 和封面图
+- 命令：`npm install`、`npm run build:previews`
+- 已接入：`split-screen`、`keyword-captions` 的展厅卡片、详情 GIF 与实时 HTML 入口
+- 限制：示意动画不是真实剪映成片；实验性组件的真实观感仍需在剪映中确认。

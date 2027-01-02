@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI剪辑 · 24 个组件效果预览</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #121c30;
+    --line: #23314d;
+    --text: #e6edf7;
+    --muted: #93a4bf;
+    --accent: #4da3ff;
+    --ok: #34d399;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    padding: 28px 32px 12px;
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 980px; }
+  .filters {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 16px 32px; max-width: 1320px; margin: 0 auto;
+  }
+  .chip {
+    border: 1px solid var(--line); background: var(--panel); color: var(--text);
+    border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer;
+  }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #04111f; font-weight: 700; }
+  .notice {
+    margin: 0 32px 8px; max-width: 1256px; font-size: 12.5px; color: var(--muted);
+    background: #101a2c; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; line-height: 1.7;
+  }
+  main {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px; padding: 20px 32px 56px; max-width: 1320px; margin: 0 auto;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .stage-wrap { position: relative; background: #050a14; aspect-ratio: 9 / 16; overflow: hidden; }
+  .stage-wrap canvas { width: 100%; height: 100%; display: block; }
+  .meta { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .meta h2 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill { font-size: 11px; border-radius: 999px; padding: 2px 8px; font-weight: 700; }
+  .pill.ready { background: rgba(52,211,153,.15); color: var(--ok); border: 1px solid rgba(52,211,153,.35); }
+  .pill.partial { background: rgba(251,191,36,.13); color: var(--warn); border: 1px solid rgba(251,191,36,.35); }
+  .meta p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+  .meta ul { margin: 0; padding-left: 16px; font-size: 12px; color: #b4c2d8; line-height: 1.65; }
+  .time { font-variant-numeric: tabular-nums; color: var(--text); font-size: 12px; display: flex; justify-content: space-between; }
+  .scrub { width: 100%; accent-color: var(--accent); }
+  .draw-note { font-size: 11.5px; color: #f0b6a0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI剪辑 · 组件效果预览</h1>
+  <p class="sub" id="subtitle"></p>
+</header>
+<div class="filters" id="filters"></div>
+<div class="notice" id="notice"></div>
+<main id="grid"></main>
+<script src="scenes.js"></script>
+<script>
+(function () {
+  "use strict";
+  const scenes = window.DEMO_SCENES || [];
+  const grid = document.getElementById("grid");
+  const filters = document.getElementById("filters");
+  const notice = document.getElementById("notice");
+  const state = { filter: "all" };
+
+  const fontNames = {
+    "烟波宋": '"SimHei","Microsoft YaHei","PingFang SC","Songti SC",sans-serif',
+    "Arial": "Arial, sans-serif",
+  };
+
+  function parseColor(value) {
+    if (!value) return [0, 0, 0];
+    const hex = String(value).replace("#", "");
+    return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+  }
+
+  const DEMO_KINDS = {
+    "demo://main": "main",
+    "demo://overlay": "overlay",
+    "demo://broll1": "broll1",
+    "demo://broll2": "broll2",
+  };
+
+  function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  function demoFrame(w, h, kind, time, opts) {
+    opts = opts || {};
+    const out = document.createElement("canvas");
+    out.width = w; out.height = h;
+    const ctx = out.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    if (kind === "main") {
+      g.addColorStop(0, "#0f2a4a");
+      g.addColorStop(0.55, "#1e4e8c");
+      g.addColorStop(1, "#0a1a2e");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      // 场景随速度变化：每 1.5 秒换一个主色，表现“切镜”
+      const sceneIdx = Math.floor(time / 1.5);
+      const tints = ["rgba(77,163,255,.20)", "rgba(255,212,0,.16)", "rgba(255,90,74,.18)", "rgba(52,211,153,.16)"];
+      ctx.fillStyle = tints[sceneIdx % tints.length];
+      ctx.fillRect(0, 0, w, h);
+      // 网格
+      ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1;
+      for (let i = 1; i < 12; i++) { ctx.beginPath(); ctx.moveTo(w * i / 12, 0); ctx.lineTo(w * i / 12, h); ctx.stroke(); }
+      for (let i = 1; i < 16; i++) { ctx.beginPath(); ctx.moveTo(0, h * i / 16); ctx.lineTo(w, h * i / 16); ctx.stroke(); }
+      // 运动光斑
+      for (let i = 0; i < 5; i++) {
+        const cx = (hash(i * 3.1) * w + time * w * (0.05 + hash(i) * 0.06)) % w;
+        const cy = h * (0.18 + hash(i * 5.7) * 0.55) + Math.sin(time * 1.3 + i) * h * 0.03;
+        const r = w * (0.10 + hash(i * 7.3) * 0.08);
+        const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        rg.addColorStop(0, "rgba(255,255,255,.20)");
+        rg.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      }
+      // 示意人物剪影
+      const bob = Math.sin(time * 2.1) * h * 0.008;
+      ctx.fillStyle = "rgba(8,16,30,.72)";
+      ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.50 + bob, w * 0.15, h * 0.115, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.86 + bob, w * 0.33, h * 0.30, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.10)";
+      ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.47 + bob, w * 0.07, h * 0.055, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.font = `700 ${Math.round(w * 0.055)}px Arial`;
+      ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.textAlign = "center";
+      ctx.fillText("示意人物（非真实素材）", w * 0.5, h * 0.13);
+      ctx.fillText(`t=${time.toFixed(2)}s`, w * 0.5, h * 0.175);
+    } else if (kind === "overlay" || kind === "broll1" || kind === "broll2") {
+      const palettes = {
+        overlay: ["#3b0764", "#9333ea", "#f472b6"],
+        broll1: ["#064e3b", "#10b981", "#a7f3d0"],
+        broll2: ["#7c2d12", "#f97316", "#fde68a"],
+      }[kind];
+      g.addColorStop(0, palettes[0]); g.addColorStop(0.6, palettes[1]); g.addColorStop(1, palettes[2]);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = Math.max(1, w * 0.008);
+      for (let i = 0; i < 8; i++) {
+        const y = ((i / 8) * h + time * h * (0.05 + (i % 3) * 0.02)) % h;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.font = `700 ${Math.round(w * 0.11)}px "Microsoft YaHei", sans-serif`;
+      ctx.textAlign = "center";
+      const label = { overlay: "小窗", broll1: "B-roll 1", broll2: "B-roll 2" }[kind];
+      ctx.fillText(label, w * 0.5, h * 0.52);
+      ctx.font = `${Math.round(w * 0.055)}px "Microsoft YaHei", sans-serif`;
+      ctx.fillText(opts.timeLabel || "", w * 0.5, h * 0.62);
+    }
+    return out;
+  }
+
+  const solidCache = new Map();
+  function solidCanvas(color, w, h) {
+    const key = color + ":" + w + "x" + h;
+    if (!solidCache.has(key)) {
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const x = c.getContext("2d"); x.fillStyle = color; x.fillRect(0, 0, w, h);
+      solidCache.set(key, c);
+    }
+    return solidCache.get(key);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function keyframeValue(keys, t, base) {
+    const k = (keys || []).filter((x) => x.property === "uniform_scale" || x.property === "scale" || x.property === "volume");
+    if (!k.length) return base;
+    if (t <= k[0].time_offset) return k[0].value;
+    if (t >= k[k.length - 1].time_offset) return k[k.length - 1].value;
+    for (let i = 0; i < k.length - 1; i++) {
+      const a = k[i], b = k[i + 1];
+      if (t >= a.time_offset && t <= b.time_offset) {
+        const p = (t - a.time_offset) / Math.max(1e-6, b.time_offset - a.time_offset);
+        return a.value + (b.value - a.value) * p;
+      }
+    }
+    return base;
+  }
+
+  function volumeAt(keys, t, base) {
+    const k = (keys || []).filter((x) => x.property === "volume");
+    if (!k.length) return base;
+    if (t <= k[0].time_offset) return k[0].value;
+    if (t >= k[k.length - 1].time_offset) return k[k.length - 1].value;
+    for (let i = 0; i < k.length - 1; i++) {
+      const a = k[i], b = k[i + 1];
+      if (t >= a.time_offset && t <= b.time_offset) {
+        const p = (t - a.time_offset) / Math.max(1e-6, b.time_offset - a.time_offset);
+        return a.value + (b.value - a.value) * p;
+      }
+    }
+    return base;
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    const out = [];
+    for (const raw of String(text || "").split("\n")) {
+      let line = "";
+      for (const ch of raw) {
+        if (ctx.measureText(line + ch).width > maxWidth && line) { out.push(line); line = ch; }
+        else line += ch;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+
+  function drawText(ctx, cue, t, W, H) {
+    const st = cue.style;
+    let alpha = 1;
+    if (cue.fadeIn && cue.fadeOut) {
+      const local = t - cue.start;
+      const dur = cue.end - cue.start;
+      if (local < cue.fadeIn) alpha = local / cue.fadeIn;
+      if (local > dur - cue.fadeOut) alpha = Math.min(alpha, (dur - local) / cue.fadeOut);
+    }
+    if (alpha <= 0) return;
+    const px = st.size * (W / 1080) * 5.0;
+    const strokePx = (st.strokeWidth / 40) * (px * 0.115);
+    const cx = W / 2 + (st.x || 0) * W / 2;
+    const cy = H / 2 - (st.y || 0) * H / 2;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = `${st.bold ? "700 " : ""}${px}px ${fontNames[st.font] || st.font}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    const maxWidth = (st.maxLineWidth || 0.86) * W;
+    ctx.fillStyle = st.color;
+    ctx.strokeStyle = st.strokeColor;
+    const lines = wrapLines(ctx, cue.text, maxWidth);
+    const lh = px * 1.28;
+    const top = cy - (lines.length - 1) * lh / 2;
+    lines.forEach((line, i) => {
+      const y = top + i * lh;
+      if (strokePx > 0.2) { ctx.lineWidth = strokePx * 2; ctx.strokeText(line, cx, y); }
+      ctx.fillText(line, cx, y);
+    });
+    ctx.restore();
+  }
+
+  function canvasToPng(canvas) {
+    for (const c of canvas.getContext("2d").canvas.constructor.name ? [canvas] : []) {
+      const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] === 0) continue;
+        const luma = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) / 255;
+        const g = luma < 0.5 ? 0 : 255;
+        d[i] = g; d[i + 1] = g; d[i + 2] = g;
+      }
+      c.getContext("2d").putImageData(new ImageData(d, c.width, c.height), 0, 0);
+    }
+  }
+
+  function buildRenderer(scene, canvas) {
+    const W = canvas.width, H = canvas.height;
+    const ctx = canvas.getContext("2d");
+    const special = scene.kind === "special" ? scene.special : null;
+
+    if (special === "pause" || special === "speed" || special === "reframe" || special === "mask" || special === "privacy" || special === "cover") {
+      return null; // 特殊渲染器
+    }
+
+    const tracks = scene.tracks || [];
+    const videoTracks = tracks.filter((t) => t.kind === "video");
+    const textTracks = tracks.filter((t) => t.kind === "text");
+
+    return function render(time) {
+      ctx.clearRect(0, 0, W, H);
+      for (const track of videoTracks) {
+        for (const clip of track.clips) {
+          const start = clip.start || 0;
+          const dur = clip.duration == null ? scene.duration : clip.duration;
+          if (time < start || time >= start + dur) continue;
+          const local = time - start;
+          const tr = clip.transform || {};
+          const sx = tr.scale_x == null ? 1 : tr.scale_x;
+          const sy = tr.scale_y == null ? 1 : tr.scale_y;
+          const x = tr.x || 0, y = tr.y || 0, rot = tr.rotation || 0;
+          const alpha = tr.alpha == null ? 1 : tr.alpha;
+          if (alpha <= 0) continue;
+          const kfBase = 1.0;
+          let scale = kfBase;
+          let kx = 0, ky = 0;
+          const keys = clip.keyframes || [];
+          if (keys.length) {
+            const scaleKeys = keys.filter((k) => k.property === "uniform_scale");
+            if (scaleKeys.length) scale = keyframeValue(keys, local, 1.0);
+            for (const prop of ["position_x", "position_y"]) {
+              const pk = keys.filter((k) => k.property === prop);
+              if (pk.length) {
+                // position 关键帧在竖屏中的偏移量：0.04 ≈ 画面 4% 宽
+                const v = keyframeValue(keys, local, 0) ;
+                if (prop === "position_x") kx = v; else ky = v;
+              }
+            }
+          }
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          // 位置：x/y 归一化到画布中心；scale 是相对画布尺寸（1 = 满画布）
+          const cw = W * sx * scale, ch = H * sy * scale;
+          let cx = W / 2 + x * W / 2 + kx * W;
+          let cy = H / 2 - y * H / 2 - ky * H;
+          ctx.translate(cx, cy);
+          if (rot) ctx.rotate((rot * Math.PI) / 180);
+
+          let source;
+          let isSolid = clip.kind === "solid";
+          let isMedia = clip.kind === "media";
+          let crop = null;
+          const mask = clip.mask;
+          const filter = clip.filter;
+
+          if (isSolid) {
+            source = solidCanvas(clip.src.replace(/^solid:/, ""), W, H);
+          } else if (clip.src && DEMO_KINDS[clip.src]) {
+            let kind = DEMO_KINDS[clip.src];
+            if (kind === "overlay") kind = "overlay";
+            source = demoFrame(W, H, kind, local, { timeLabel: time.toFixed(2) + "s" });
+          } else {
+            source = demoFrame(W, H, "main", local);
+          }
+
+          // 速度：clip.speed > 1 时源时间推进更快（示意）
+          // 滤镜近似
+          let filterCss = "";
+          if (filter && filter.intensity) {
+            const p = Math.max(0, Math.min(1, filter.intensity / 100));
+            const map = {
+              "自然": `saturate(${1 + p * 0.15}) brightness(${1 + p * 0.04})`,
+              "清透": `saturate(${1 + p * 0.2}) brightness(${1 + p * 0.08}) contrast(${1 + p * 0.06})`,
+              "暖色": `sepia(${p * 0.35}) saturate(${1 + p * 0.25}) brightness(${1 + p * 0.04})`,
+              "对比增强": `contrast(${1 + p * 0.35}) saturate(${1 + p * 0.1})`,
+              "电影感": `contrast(${1 + p * 0.25}) saturate(${0.9 + p * 0.1}) brightness(${1 - p * 0.05})`,
+              "黑白": `grayscale(${p})`,
+            };
+            filterCss = map[filter.type] || `saturate(${1 + p * 0.15})`;
+          }
+          // 转场：与上一段叠化（示意：用前后两个源叠加）
+          let transitionAlpha = 1;
+          if (clip.transition && clip.transition.duration) {
+            const td = clip.transition.duration;
+            if (local < td) transitionAlpha = 0.55 + 0.45 * (local / td);
+          }
+          ctx.globalAlpha = alpha * transitionAlpha;
+
+          const drawSource = (dw, dh) => {
+            if (isSolid) {
+              if (mask && mask.type === "矩形") {
+                const rw = (mask.rect_width || 1) * dw * (mask.size || 1);
+                const rh = (mask.rect_width || 1) * dh * (mask.size || 1);
+                const r = (mask.round_corner || 0) * (W / 1080) * (1 / (sx * scale || 1)) * (sx * scale || 1);
+                // 蒙版圆角在素材坐标系内：按素材像素宽 1080 换算
+                const radius = (mask.round_corner || 0) * (Math.min(dw, dh) / (mask.rect_width || 1)) / 100;
+                ctx.save();
+                ctx.beginPath();
+                roundRect(ctx, -rw / 2, -rh / 2, rw, rh, Math.min(radius, rw / 2, rh / 2));
+                ctx.clip();
+                ctx.drawImage(source, -dw / 2, -dh / 2, dw, dh);
+                ctx.restore();
+              } else {
+                ctx.drawImage(source, -dw / 2, -dh / 2, dw, dh);
+              }
+              return;
+            }
+            ctx.save();
+            if (filterCss && "filter" in ctx) ctx.filter = filterCss;
+            // 圆形蒙版（mask-shape 场景）
+            const st = scene._maskStyle;
+            if (st) {
+              ctx.beginPath();
+              const rx = dw * st.rx, ry = dh * st.ry;
+              if (st.linear) {
+                ctx.rect(-dw / 2, -dh / 2, dw, dh);
+                const grd = ctx.createLinearGradient(-dw / 2, 0, -dw / 2 + dw * st.rx * 1.6, 0);
+                grd.addColorStop(0, "rgba(0,0,0,1)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+                // 线性蒙版：左侧显示，向右渐隐
+                ctx.beginPath();
+                ctx.rect(-dw / 2, -dh / 2, dw, dh);
+                ctx.save(); ctx.clip();
+                ctx.drawImage(source, -dw / 2, -dh / 2, dw, dh);
+                ctx.globalCompositeOperation = "destination-in";
+                ctx.fillStyle = grd; ctx.fillRect(-dw / 2, -dh / 2, dw, dh);
+                ctx.restore();
+                ctx.restore();
+                return;
+              }
+              ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+              ctx.clip();
+            } else {
+              ctx.beginPath(); ctx.rect(-dw / 2, -dh / 2, dw, dh); ctx.clip();
+            }
+            ctx.drawImage(source, -dw / 2, -dh / 2, dw, dh);
+            // 转场：叠化时叠加前一段画面（offset 源时间）
+            if (clip.transition && clip.transition.duration) {
+              const td = clip.transition.duration;
+              if (local < td) {
+                const p = local / td;
+                const prev = demoFrame(W, H, "main", Math.max(0, (clip.sourceStart || 0) - td + local));
+                ctx.globalAlpha = (1 - p) * 0.85;
+                ctx.drawImage(prev, -dw / 2, -dh / 2, dw, dh);
+                ctx.globalAlpha = 1;
+              }
+            }
+            ctx.restore();
+            if (mask && mask.type === "矩形" && (mask.round_corner || 0) > 0) {
+              // 圆角包边：用蒙版矩形裁切
+              ctx.save();
+              ctx.beginPath();
+              const mw = dw * (mask.rect_width || 1) * (mask.size || 1);
+              const mh = dh * (mask.rect_width || 1) * (mask.size || 1);
+              const radius = (mask.round_corner || 0) * (Math.min(dw, dh) * (mask.rect_width || 1)) / 100;
+              roundRect(ctx, -mw / 2, -mh / 2, mw, mh, Math.min(radius, mw / 2, mh / 2));
+              ctx.clip();
+              ctx.drawImage(source, -dw / 2, -dh / 2, dw, dh);
+              ctx.restore();
+            }
+          };
+          drawSource(cw, ch);
+          ctx.restore();
+        }
+      }
+      for (const track of textTracks) {
+        for (const cue of track.clips) {
+          if (cue.start != null && time < cue.start) continue;
+          if (cue.end != null && time > cue.end) continue;
+          drawText(ctx, cue, time, W, H);
+        }
+      }
+      if (special === "color") {
+        // 已在滤镜中处理
+      }
+      if (scene._post) scene._post(ctx, time, W, H);
+    };
+  }
+
+  // ---------- 特殊场景渲染器 ----------
+  function drawPause(ctx, scene, time, W, H) {
+    const plan = scene.plan;
+    const total = scene.duration;
+    ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#e6edf7"; ctx.font = `700 ${Math.round(W * 0.06)}px "Microsoft YaHei"`;
+    ctx.textAlign = "left"; ctx.fillText("口播停顿收紧 · source range plan", W * 0.06, H * 0.075);
+    ctx.font = `${Math.round(W * 0.032)}px "Microsoft YaHei"`; ctx.fillStyle = "#93a4bf";
+    ctx.fillText(`原 ${plan.source_duration}s → 收紧后 ${plan.total_duration}s（每处保留约 ${plan.keep_pause}s）`, W * 0.06, H * 0.115);
+
+    const x0 = W * 0.08, x1 = W * 0.92, span = x1 - x0;
+    const y = H * 0.17;
+    ctx.fillStyle = "#1e293b"; roundRect(ctx, x0, y, span, H * 0.035, 8); ctx.fill();
+    // 删除区间
+    for (const cut of plan.cuts) {
+      const a = x0 + (cut.start / plan.source_duration) * span;
+      const b = x0 + (cut.end / plan.source_duration) * span;
+      const color = { filler: "#f59e0b", repeat_start: "#ef4444", pause: "#64748b", breath: "#64748b" }[cut.reason] || "#64748b";
+      ctx.fillStyle = color; roundRect(ctx, a, y, Math.max(2, b - a), H * 0.035, 4); ctx.fill();
+    }
+    // 字幕行（源时间）
+    const texts = [
+      ["今天讲三个剪辑技巧。", 0.0, 1.2],
+      ["嗯，那个。", 1.3, 1.6],
+      ["第一步", 1.8, 2.1],
+      ["第一步先收紧停顿。", 2.2, 3.6],
+      ["第二步，关键词单独强调。", 4.8, 6.0],
+      ["第三步，结尾加关注片尾。", 6.1, 7.0],
+    ];
+    const keep = (t) => plan.keep_ranges.some((r) => t >= r.start - 0.001 && t <= r.end + 0.001);
+    texts.forEach(([text, a, b], i) => {
+      const yy = y + H * 0.11 + i * H * 0.07;
+      const active = time >= a && time <= b;
+      const isKeep = keep(a) && keep(b);
+      ctx.font = `${active ? "700 " : ""}${Math.round(W * 0.032)}px "Microsoft YaHei"`;
+      ctx.fillStyle = active ? "#ffffff" : "#7f8da5";
+      if (!isKeep) { ctx.fillStyle = "#f59e0b"; }
+      ctx.textAlign = "left";
+      ctx.fillText(text, x0, yy);
+      ctx.fillStyle = "#64748b"; ctx.font = `${Math.round(W * 0.028)}px Arial`;
+      ctx.fillText(`${a.toFixed(1)}–${b.toFixed(1)}s`, x1 - W * 0.14, yy);
+    });
+    // 删除原因标签
+    const reasons = [{ label: "整句口癖：嗯，那个。", start: 1.3, end: 1.6, color: "#f59e0b" }, { label: "重复开头：第一步", start: 1.8, end: 2.1, color: "#ef4444" }, { label: "停顿 1.00s → 保留 0.20s", start: 3.7, end: 4.7, color: "#94a3b8" }];
+    reasons.forEach((r, i) => {
+      const yy = y + H * 0.055 + i * H * 0.055;
+      const xx = x0 + (r.start / plan.source_duration) * span;
+      ctx.fillStyle = r.color; ctx.textAlign = "left";
+      ctx.font = `${Math.round(W * 0.026)}px "Microsoft YaHei"`;
+    });
+    // 时间游标
+    const px = x0 + (time / total) * span;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(px - 1, y - H * 0.02, 2, H * 0.035 + H * 0.02);
+    ctx.beginPath(); ctx.arc(px, y - H * 0.02, W * 0.012, 0, Math.PI * 2); ctx.fill();
+    // 保留区间
+    const y2 = y + H * 0.035 + H * 0.035;
+    plan.keep_ranges.forEach((r, i) => {
+      const a = x0 + (r.start / plan.source_duration) * span, b = x0 + (r.end / plan.source_duration) * span;
+      ctx.fillStyle = `hsl(${200 + i * 28}, 70%, 55%)`;
+      roundRect(ctx, a, y2, Math.max(2, b - a), H * 0.035, 4); ctx.fill();
+    });
+    // 底部：收紧后时间线 + 当前区间
+    const y3 = H * 0.80;
+    ctx.fillStyle = "#1e293b"; roundRect(ctx, x0, y3, span, H * 0.05, 8); ctx.fill();
+    const tlX = x0 + (Math.min(time, plan.total_duration) / plan.total_duration) * span;
+    ctx.fillStyle = "#4da3ff"; roundRect(ctx, x0, y3, Math.max(4, tlX - x0), H * 0.05, 8); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.font = `700 ${Math.round(W * 0.03)}px "Microsoft YaHei"`;
+    ctx.fillText(`收紧后播放位置 ${Math.min(time, plan.total_duration).toFixed(2)}s / ${plan.total_duration}s`, x0, y3 - H * 0.015);
+    // 当前源时间对应的保留区间
+    const cur = plan.keep_ranges.find((r) => time >= r.start && time <= r.end);
+    ctx.fillStyle = "#93a4bf"; ctx.font = `${Math.round(W * 0.028)}px Arial`;
+    if (cur) ctx.fillText(`当前源区间 [${cur.start.toFixed(1)}, ${cur.end.toFixed(1)}] → 收紧后 [${cur.timeline_start.toFixed(1)}, ${cur.timeline_end.toFixed(1)}]`, x0, y3 + H * 0.075);
+  }
+
+  function drawSpeed(ctx, scene, time, W, H) {
+    ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#e6edf7"; ctx.textAlign = "left"; ctx.font = `700 ${Math.round(W * 0.06)}px "Microsoft YaHei"`;
+    ctx.fillText("原生变速 · 时间映射", W * 0.06, H * 0.075);
+    ctx.font = `${Math.round(W * 0.031)}px "Microsoft YaHei"`; ctx.fillStyle = "#93a4bf";
+    ctx.fillText(`源 ${scene.sourceDuration}s → 输出 ${scene.outputDuration}s（0.5x 慢放 / 2.0x 加速）`, W * 0.06, H * 0.115);
+    const x0 = W * 0.08, x1 = W * 0.92, span = x1 - x0;
+    const total = scene.sourceDuration;
+    const top = H * 0.17, rowH = H * 0.055, gap = H * 0.012;
+    const maxOut = scene.outputDuration;
+    // 源时间轴
+    ctx.fillStyle = "#1e293b"; roundRect(ctx, x0, top, span, rowH * 0.55, 6); ctx.fill();
+    ctx.fillStyle = "#94a3b8"; ctx.textAlign = "left"; ctx.font = `${Math.round(W * 0.028)}px "Microsoft YaHei"`;
+    ctx.fillText("源素材时间", x0, top - H * 0.012);
+    // 输出时间轴
+    const outTop = top + rowH * 0.55 + H * 0.035;
+    ctx.fillStyle = "#94a3b8"; ctx.fillText("输出时间（变速后）", x0, outTop - H * 0.012);
+    ctx.fillStyle = "#1e293b"; roundRect(ctx, x0, outTop, span, rowH * 0.55, 6); ctx.fill();
+    const colors = ["#64748b", "#34d399", "#f59e0b", "#64748b"];
+    scene.segments.forEach((seg, i) => {
+      // 源区间
+      const a = x0 + (seg.sourceStart / total) * span, b = x0 + (seg.sourceEnd / total) * span;
+      ctx.fillStyle = colors[i % colors.length]; roundRect(ctx, a, top, Math.max(2, b - a), rowH * 0.55, 4); ctx.fill();
+      // 输出区间
+      const oa = x0 + (seg.targetStart / maxOut) * span, ob = x0 + ((seg.targetStart + seg.targetDuration) / maxOut) * span;
+      roundRect(ctx, oa, outTop, Math.max(2, ob - oa), rowH * 0.55, 4); ctx.fill();
+      ctx.fillStyle = "#0b1220"; ctx.textAlign = "center"; ctx.font = `700 ${Math.round(W * 0.03)}px Arial`;
+      ctx.fillText(`${seg.speed}x`, oa + (ob - oa) / 2, outTop + rowH * 0.37);
+    });
+    // 映射曲线
+    const map = (outT) => {
+      for (const seg of scene.segments) {
+        if (outT >= seg.targetStart && outT <= seg.targetStart + seg.targetDuration) {
+          const p = (outT - seg.targetStart) / seg.targetDuration;
+          return seg.sourceStart + p * (seg.sourceEnd - seg.sourceStart);
+        }
+      }
+      return scene.sourceDuration;
+    };
+    const gx = x0, gy = H * 0.38, gw = span * 0.55 * 0.0;
+    // 当前输出时间
+    const outT = Math.min(time, maxOut);
+    const srcT = map(outT);
+    const oa = x0 + (outT / maxOut) * span;
+    const sa = x0 + (srcT / total) * span;
+    // 游标
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(oa - 1, outTop - H * 0.02, 2, rowH * 0.55 + H * 0.035);
+    ctx.fillRect(sa - 1, top - H * 0.02, 2, rowH * 0.55 + H * 0.035);
+    // 曲线
+    const cx0 = x0, cx1 = x1, cy0 = H * 0.48, cy1 = H * 0.70;
+    const cw = cx1 - cx0;
+    ctx.strokeStyle = "#2b3d5a"; ctx.lineWidth = 2; ctx.strokeRect(cx0, cy0, cw, cy1 - cy0);
+    ctx.fillStyle = "#93a4bf"; ctx.font = `${Math.round(W * 0.026)}px Arial`;
+    ctx.fillText(`source_t = f(output_t)  当前 out=${outT.toFixed(2)}s → src=${srcT.toFixed(2)}s`, cx0, cy0 - H * 0.012);
+    ctx.strokeStyle = "#4da3ff"; ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i <= 300; i++) {
+      const ot = (i / 300) * maxOut;
+      const st = map(ot);
+      const px = cx0 + (ot / maxOut) * cw;
+      const py = cy1 - (st / total) * (cy1 - cy0);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.fillStyle = "#ff5a4a"; ctx.beginPath(); ctx.arc(cx0 + (outT / maxOut) * cw, cy1 - (srcT / total) * (cy1 - cy0), W * 0.012, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawReframe(ctx, scene, time, W, H) {
+    ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#e6edf7"; ctx.textAlign = "left"; ctx.font = `700 ${Math.round(W * 0.06)}px "Microsoft YaHei"`;
+    ctx.fillText("原生裁剪聚焦", W * 0.06, H * 0.075);
+    ctx.font = `${Math.round(W * 0.031)}px "Microsoft YaHei"`; ctx.fillStyle = "#93a4bf";
+    ctx.fillText(`源 ${scene.sourceSize[0]}×${scene.sourceSize[1]} 横屏 → 竖屏 ${scene.canvasSize[0]}×${scene.canvasSize[1]}`, W * 0.06, H * 0.115);
+    // 源画布 16:9
+    const sw = W * 0.84, sh = sw * 9 / 16, sx0 = (W - sw) / 2, sy0 = H * 0.17;
+    // 源画面
+    const src = demoFrame(Math.round(sw), Math.round(sh), "main", time);
+    ctx.drawImage(src, sx0, sy0, sw, sh);
+    // 裁剪框（crop 为归一化坐标）
+    const c = scene.crop;
+    const cx0 = sx0 + c.upper_left_x * sw, cy0 = sy0 + c.upper_left_y * sh;
+    const cw = (c.upper_right_x - c.upper_left_x) * sw, ch = (c.lower_left_y - c.upper_left_y) * sh;
+    ctx.strokeStyle = "#ffd400"; ctx.lineWidth = 3; ctx.strokeRect(cx0, cy0, cw, ch);
+    ctx.fillStyle = "rgba(255,212,0,.16)"; ctx.fillRect(cx0, cy0, cw, ch);
+    ctx.fillStyle = "#ffd400"; ctx.font = `700 ${Math.round(W * 0.028)}px "Microsoft YaHei"`;
+    ctx.fillText("crop 保留区域", cx0 + 6, cy0 - 8);
+    // 焦点
+    const fx = sx0 + scene.focus[0] * sw, fy = sy0 + scene.focus[1] * sh;
+    ctx.fillStyle = "#ff5a4a"; ctx.beginPath(); ctx.arc(fx, fy, W * 0.014, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(fx, fy, W * 0.028, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.font = `${Math.round(W * 0.026)}px "Microsoft YaHei"`;
+    ctx.fillText(`焦点 (${scene.focus[0]}, ${scene.focus[1]})  zoom ${scene.zoom}`, fx + W * 0.04, fy + 6);
+    // 右侧：竖屏输出
+    const oh = H * 0.46, ow = oh * 9 / 16;
+    const ox = (W - ow) / 2, oy = H * 0.48;
+    ctx.fillStyle = "#050a14"; ctx.fillRect(ox, oy, ow, oh);
+    ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, ow, oh); ctx.clip();
+    const outSrc = demoFrame(Math.round(sw), Math.round(sh), "main", time);
+    ctx.drawImage(outSrc, cx0, cy0, cw, ch, ox, oy, ow, oh);
+    ctx.restore();
+    ctx.strokeStyle = "#4da3ff"; ctx.lineWidth = 2; ctx.strokeRect(ox, oy, ow, oh);
+    ctx.fillStyle = "#93a4bf"; ctx.font = `${Math.round(W * 0.026)}px "Microsoft YaHei"`; ctx.textAlign = "center";
+    ctx.fillText(`裁剪输出 ${ow.toFixed(0)}×${oh.toFixed(0)} 预览`, ox + ow / 2, oy + oh + H * 0.03);
+  }
+
+  function drawMask(ctx, scene, time, W, H) {
+    ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#e6edf7"; ctx.textAlign = "left"; ctx.font = `700 ${Math.round(W * 0.06)}px "Microsoft YaHei"`;
+    ctx.fillText(`原生蒙版 · ${scene.maskType}`, W * 0.06, H * 0.075);
+    ctx.font = `${Math.round(W * 0.031)}px "Microsoft YaHei"`; ctx.fillStyle = "#93a4bf";
+    const m = scene.mask;
+    ctx.fillText(`center_y=${m.center_y} size=${m.size} feather=${m.feather} invert=${m.invert}`, W * 0.06, H * 0.115);
+    const sw = W * 0.84, sh = sw * 16 / 9, sx0 = (W - sw) / 2, sy0 = H * 0.16;
+    const src = demoFrame(Math.round(sw), Math.round(sh), "main", time);
+    ctx.drawImage(src, sx0, sy0, sw, sh);
+    // 蒙版：圆形/矩形/线性（在素材坐标系内）
+    const cx = sx0 + sw / 2 + (m.center_x || 0) * sw / 2, cy = sy0 + sh / 2 - m.center_y * sh / 2;
+    ctx.save();
+    ctx.beginPath();
+    if (m.type === "圆形") ctx.ellipse(cx, cy, sw * m.size / 2, sw * m.size / 2 * (sh / sw) * 1.0, 0, 0, Math.PI * 2);
+    else if (m.type === "矩形") { const rw = sw * (m.rect_width || 1) * m.size, rh = sh * (m.rect_width || 1) * m.size; roundRect(ctx, cx - rw / 2, cy - rh / 2, rw, rh, (m.round_corner || 0) * Math.min(rw, rh) / 100); }
+    else { ctx.rect(sx0, sy0, sw * m.size, sh); }
+    ctx.strokeStyle = "#ffd400"; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+    // 遮罩效果：外部变暗
+    ctx.save();
+    ctx.beginPath(); ctx.rect(sx0, sy0, sw, sh);
+    if (m.type === "圆形") ctx.ellipse(cx, cy, sw * m.size / 2, sw * m.size / 2 * (sh / sw), 0, 0, Math.PI * 2, true);
+    else if (m.type === "矩形") { const rw = sw * (m.rect_width || 1) * m.size, rh = sh * (m.rect_width || 1) * m.size; roundRect(ctx, cx - rw / 2, cy - rh / 2, rw, rh, (m.round_corner || 0) * Math.min(rw, rh) / 100); }
+    ctx.fillStyle = "rgba(3,7,18,.72)"; ctx.fill("evenodd");
+    ctx.restore();
+    ctx.fillStyle = "#ffd400"; ctx.font = `700 ${Math.round(W * 0.028)}px "Microsoft YaHei"`;
+    ctx.fillText(`${m.type}蒙版显示区域（示意）`, sx0, sy0 - 10);
+  }
+
+  function drawPrivacy(ctx, scene, time, W, H) {
+    ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#e6edf7"; ctx.textAlign = "left"; ctx.font = `700 ${Math.round(W * 0.06)}px "Microsoft YaHei"`;
+    ctx.fillText("公开预览打码 · 回退能力", W * 0.06, H * 0.075);
+    ctx.font = `${Math.round(W * 0.031)}px "Microsoft YaHei"`; ctx.fillStyle = "#93a4bf";
+    ctx.fillText("mosaic：本地 FFmpeg 像素化（不可逆）；box：草稿内可编辑遮挡块", W * 0.06, H * 0.115);
+    const sw = W * 0.42, sh = sw * 16 / 9;
+    const positions = [W * 0.06, W * 0.52];
+    // 左：原图 + 框
+    const src1 = demoFrame(Math.round(sw), Math.round(sh), "main", time);
+    ctx.drawImage(src1, positions[0], H * 0.17, sw, sh);
+    ctx.fillStyle = "#93a4bf"; ctx.font = `${Math.round(W * 0.026)}px "Microsoft YaHei"`;
+    ctx.fillText("原始画面（示意无脸）", positions[0], H * 0.17 - 10);
+    // 右：像素化
+    const src2 = demoFrame(Math.round(sw), Math.round(sh), "main", time);
+    const box = scene.boxes[0];
+    ctx.drawImage(src2, positions[1], H * 0.17, sw, sh);
+    ctx.fillText("mosaic 像素化后", positions[1], H * 0.17 - 10);
+    // 在右侧画像素化效果（对框内区域采样并画大块）
+    const bx = positions[1] + box.x * sw, by = H * 0.17 + box.y * sh, bw = box.w * sw, bh = box.h * sh;
+    const block = Math.max(8, scene.blockSize);
+    const tmp = document.createElement("canvas"); tmp.width = Math.round(bw); tmp.height = Math.round(bh);
+    tmp.getContext("2d").drawImage(src2, Math.round(box.x * sw), Math.round(box.y * sh), Math.round(bw), Math.round(bh), 0, 0, tmp.width, tmp.height);
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(tmp, bx, by, bw, bh);
+    ctx.restore();
+    // 原图框
+    ctx.strokeStyle = "#ff5a4a"; ctx.lineWidth = 2; ctx.strokeRect(positions[0] + box.x * sw, H * 0.17 + box.y * sh, bw, bh);
+    // 回退原因
+    ctx.fillStyle = "#fbbf24"; ctx.font = `${Math.round(W * 0.026)}px "Microsoft YaHei"`;
+    wrapLines(ctx, scene.fallbackReason, W * 0.84).forEach((line, i) => ctx.fillText(line, W * 0.08, H * 0.72 + i * H * 0.028));
+    // box 草稿遮挡块示意
+    if (scene.boxTimeline) {
+      const bt = scene.boxTimeline.tracks[1].clips[0];
+      ctx.fillStyle = "#93a4bf"; ctx.fillText(`box 模式：${bt.metadata.solid_width}×${bt.metadata.solid_height} 纯色遮挡块 @ y=${bt.transform.y}`, W * 0.08, H * 0.86);
+    }
+  }
+
+  function drawCover(ctx, scene, time, W, H) {
+    ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#e6edf7"; ctx.textAlign = "left"; ctx.font = `700 ${Math.round(W * 0.06)}px "Microsoft YaHei"`;
+    ctx.fillText("自动封面 · 选帧", W * 0.06, H * 0.075);
+    ctx.font = `${Math.round(W * 0.031)}px "Microsoft YaHei"`; ctx.fillStyle = "#93a4bf";
+    ctx.fillText(`时长 ${scene.duration}s，场景切点 ${scene.sceneTimes.join(" / ")}s`, W * 0.06, H * 0.115);
+    const sw = W * 0.84, sh = sw * 9 / 16, sx0 = (W - sw) / 2;
+    // 三个切点缩略图
+    scene.sceneTimes.forEach((st, i) => {
+      const tw = sw / 3 - 8, th = tw * 9 / 16;
+      const tx = sx0 + i * (tw + 12), ty = H * 0.17;
+      const f = demoFrame(Math.round(tw), Math.round(th), "main", st);
+      const selected = scene.method === "scene" && Math.abs(st - scene.selectedTime) < 1e-6;
+      ctx.globalAlpha = selected ? 1 : 0.45;
+      ctx.drawImage(f, tx, ty, tw, th);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = selected ? "#ffd400" : "#334155"; ctx.lineWidth = selected ? 4 : 2; ctx.strokeRect(tx, ty, tw, th);
+      ctx.fillStyle = selected ? "#ffd400" : "#93a4bf"; ctx.font = `${selected ? "700 " : ""}${Math.round(W * 0.026)}px Arial`;
+      ctx.fillText(`${st.toFixed(1)}s${selected ? " ★选中" : ""}`, tx, ty + th + H * 0.022);
+    });
+    // 选帧时间轴
+    const y = H * 0.40, x0 = W * 0.08, x1 = W * 0.92, span = x1 - x0;
+    ctx.fillStyle = "#1e293b"; roundRect(ctx, x0, y, span, H * 0.03, 6); ctx.fill();
+    scene.sceneTimes.forEach((st) => { const px = x0 + (st / scene.duration) * span; ctx.fillStyle = "#94a3b8"; ctx.fillRect(px - 1, y - 6, 2, H * 0.03 + 12); });
+    const q = x0 + 0.25 * span; ctx.fillStyle = "#4da3ff"; ctx.fillRect(q - 1, y - H * 0.02, 2, H * 0.03 + H * 0.04);
+    ctx.fillStyle = "#4da3ff"; ctx.font = `${Math.round(W * 0.026)}px "Microsoft YaHei"`; ctx.fillText("25% 参考点", q - 30, y - H * 0.028);
+    const sel = x0 + (scene.selectedTime / scene.duration) * span;
+    ctx.fillStyle = "#ffd400"; ctx.beginPath(); ctx.arc(sel, y + H * 0.015, W * 0.014, 0, Math.PI * 2); ctx.fill();
+    // 主预览
+    const ph = H * 0.42, pw = ph * 9 / 16, px0 = (W - pw) / 2, py0 = H * 0.47;
+    const big = demoFrame(Math.round(pw), Math.round(ph), "main", scene.selectedTime);
+    ctx.drawImage(big, px0, py0, pw, ph);
+    ctx.strokeStyle = "#ffd400"; ctx.lineWidth = 4; ctx.strokeRect(px0, py0, pw, ph);
+    ctx.fillStyle = "#ffd400"; ctx.font = `700 ${Math.round(W * 0.03)}px "Microsoft YaHei"`; ctx.textAlign = "center";
+    ctx.fillText(`封面帧 ${scene.selectedTime}s（method=${scene.method}）`, W / 2, py0 + ph + H * 0.032);
+  }
+
+  function drawEndCard(ctx, scene, time, W, H) {
+    ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#e6edf7"; ctx.textAlign = "left"; ctx.font = `700 ${Math.round(W * 0.06)}px "Microsoft YaHei"`;
+    ctx.fillText("关注引导片尾", W * 0.06, H * 0.075);
+    ctx.font = `${Math.round(W * 0.031)}px "Microsoft YaHei"`; ctx.fillStyle = "#93a4bf";
+    ctx.fillText(`头像 + 两行文案 + 配色 + 时长可参数化 · 720×1280 · ${scene.card.duration}s`, W * 0.06, H * 0.115);
+    const card = scene.card;
+    const cw = W * 0.62, ch = cw * 16 / 9, cx0 = (W - cw) / 2, cy0 = H * 0.16;
+    ctx.fillStyle = card.style.background; roundRect(ctx, cx0, cy0, cw, ch, 14); ctx.fill();
+    ctx.save(); ctx.beginPath(); roundRect(ctx, cx0, cy0, cw, ch, 14); ctx.clip();
+    const k = cw / card.canvas.width;
+    const c = card.canvas;
+    const local = Math.min(time, card.duration);
+    // 头像圆环
+    const g = card.geometry;
+    const ax = cx0 + cw / 2, ay = cy0 + g.avatar_center_y * k;
+    ctx.strokeStyle = card.style.ring_color; ctx.lineWidth = g.avatar_ring_width * k;
+    ctx.beginPath(); ctx.arc(ax, ay, g.avatar_diameter * k / 2, 0, Math.PI * 2); ctx.stroke();
+    const ag = ctx.createLinearGradient(ax - 60 * k, ay - 60 * k, ax + 60 * k, ay + 60 * k);
+    ag.addColorStop(0, "#4da3ff"); ag.addColorStop(1, "#9333ea");
+    ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(ax, ay, g.avatar_diameter * k / 2, 0, Math.PI * 2); ctx.fill();
+    // 占位人像（示意，无真实人脸）
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.beginPath(); ctx.arc(ax, ay - 18 * k, 30 * k, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(ax, ay + 52 * k, 52 * k, 38 * k, 0, Math.PI, 2 * Math.PI); ctx.fill();
+    // 加号徽章
+    const bx = ax + g.avatar_diameter * k / 2 * 0.72, by = ay + g.avatar_diameter * k / 2 * 0.78;
+    ctx.fillStyle = card.style.accent; ctx.beginPath(); ctx.arc(bx, by, g.badge_diameter * k / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(bx - 3 * k, by - 16 * k, 6 * k, 32 * k); ctx.fillRect(bx - 16 * k, by - 3 * k, 32 * k, 6 * k);
+    // 文案
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = card.style.text_color; ctx.font = `700 ${card.style.headline_font_size * k}px "Microsoft YaHei"`;
+    ctx.fillText(card.line1, cx0 + cw / 2, cy0 + g.line1_y * k);
+    ctx.fillStyle = "#ffffff"; ctx.font = `600 ${Math.round(card.style.headline_font_size * k * 0.56)}px "Microsoft YaHei"`;
+    ctx.fillText(card.line2, cx0 + cw / 2, cy0 + g.line2_y * k);
+    ctx.restore();
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 2; roundRect(ctx, cx0, cy0, cw, ch, 14); ctx.stroke();
+    // 进度
+    const p = local / card.duration;
+    ctx.fillStyle = "#334155"; roundRect(ctx, cx0, cy0 + ch + H * 0.025, cw, 8, 4); ctx.fill();
+    ctx.fillStyle = "#ffd400"; roundRect(ctx, cx0, cy0 + ch + H * 0.025, cw * p, 8, 4); ctx.fill();
+    ctx.textAlign = "left"; ctx.fillStyle = "#93a4bf"; ctx.font = `${Math.round(W * 0.026)}px "Microsoft YaHei"`;
+    ctx.fillText(`播放进度 ${local.toFixed(2)}s / ${card.duration}s · 渲染由 Pillow + ffmpeg 完成`, cx0, cy0 + ch + H * 0.06);
+  }
+
+  function buildSpecialRenderer(scene, canvas, settings) {
+    const W = canvas.width, H = canvas.height, ctx = canvas.getContext("2d");
+    if (scene.special === "pause") return (t) => drawPause(ctx, scene, t, W, H);
+    if (scene.special === "speed") return (t) => drawSpeed(ctx, scene, t, W, H);
+    if (scene.special === "reframe") return (t) => drawReframe(ctx, scene, t, W, H);
+    if (scene.special === "mask") return (t) => drawMask(ctx, scene, t, W, H);
+    if (scene.special === "privacy") return (t) => drawPrivacy(ctx, scene, t, W, H);
+    if (scene.special === "cover") return (t) => drawCover(ctx, scene, t, W, H);
+    if (scene.special === "endcard") return (t) => drawEndCard(ctx, scene, t, W, H);
+    if (scene.special === "audio") return (t) => {
+      // 音频：波形 + 音量包络 + 音效块
+      ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#e6edf7"; ctx.textAlign = "left"; ctx.font = `700 ${Math.round(W * 0.06)}px "Microsoft YaHei"`;
+      ctx.fillText("BGM 与音效", W * 0.06, H * 0.075);
+      ctx.font = `${Math.round(W * 0.031)}px "Microsoft YaHei"`; ctx.fillStyle = "#93a4bf";
+      ctx.fillText(`BGM ${scene.bgmVolume} 音量 · 口播区间自动压低到 ${(scene.duckLevel * scene.bgmVolume).toFixed(4)}`, W * 0.06, H * 0.115);
+      const x0 = W * 0.07, x1 = W * 0.93, span = x1 - x0, dur = scene.duration;
+      // 口播区间（主轨）
+      const yMain = H * 0.20;
+      ctx.fillStyle = "#94a3b8"; ctx.font = `${Math.round(W * 0.028)}px "Microsoft YaHei"`;
+      ctx.fillText("主口播（保持原声）", x0, yMain - H * 0.018);
+      ctx.fillStyle = "#1e293b"; roundRect(ctx, x0, yMain, span, H * 0.06, 8); ctx.fill();
+      scene.duckRanges.forEach((r) => {
+        const a = x0 + (r.start / dur) * span, b = x0 + (r.end / dur) * span;
+        ctx.fillStyle = "#34d399"; roundRect(ctx, a, yMain, b - a, H * 0.06, 6); ctx.fill();
+      });
+      // BGM 轨道 + 音量包络
+      const yBgm = H * 0.34;
+      ctx.fillStyle = "#94a3b8"; ctx.fillText("背景音乐（独立音频轨）", x0, yBgm - H * 0.018);
+      const bgmH = H * 0.20;
+      ctx.fillStyle = "#111c30"; roundRect(ctx, x0, yBgm, span, bgmH, 8); ctx.fill();
+      // 波形
+      ctx.strokeStyle = "rgba(77,163,255,.55)"; ctx.lineWidth = 1.5;
+      for (let i = 0; i <= 260; i++) {
+        const tt = (i / 260) * dur;
+        const v = volumeAt(scene.keyframes, tt, scene.bgmVolume);
+        const px = x0 + (tt / dur) * span;
+        const amp = (0.25 + 0.75 * Math.abs(Math.sin(tt * 9.1 + i * 0.37))) * bgmH * 0.42;
+        ctx.beginPath(); ctx.moveTo(px, yBgm + bgmH / 2 - amp); ctx.lineTo(px, yBgm + bgmH / 2 + amp); ctx.stroke();
+      }
+      // 音量包络线
+      ctx.strokeStyle = "#ffd400"; ctx.lineWidth = 4; ctx.beginPath();
+      for (let i = 0; i <= 300; i++) {
+        const tt = (i / 300) * dur;
+        const v = volumeAt(scene.keyframes, tt, scene.bgmVolume);
+        const px = x0 + (tt / dur) * span, py = yBgm + bgmH - (v / scene.bgmVolume) * bgmH * 0.9;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      // 淡入淡出
+      ctx.fillStyle = "rgba(255,212,0,.10)";
+      ctx.fillRect(x0, yBgm, (scene.fadeIn / dur) * span, bgmH);
+      ctx.fillRect(x1 - (scene.fadeOut / dur) * span, yBgm, (scene.fadeOut / dur) * span, bgmH);
+      // 音效块
+      const ySfx = H * 0.60;
+      ctx.fillStyle = "#94a3b8"; ctx.fillText("音效（各自独立轨道）", x0, ySfx - H * 0.018);
+      scene.sfx.forEach((s, i) => {
+        const a = x0 + (s.start / dur) * span, b = x0 + ((s.start + s.duration) / dur) * span;
+        ctx.fillStyle = i === 0 ? "#f472b6" : "#fb923c";
+        roundRect(ctx, a, ySfx + i * H * 0.055, Math.max(4, b - a), H * 0.04, 6); ctx.fill();
+        ctx.fillStyle = "#0b1220"; ctx.font = `700 ${Math.round(W * 0.024)}px Arial`;
+        ctx.fillText(`SFX ${s.volume}`, a + 6, ySfx + i * H * 0.055 + H * 0.027);
+      });
+      // 游标
+      const px = x0 + (Math.min(t, dur) / dur) * span;
+      ctx.fillStyle = "#fff"; ctx.fillRect(px - 1, yBgm - 8, 2, bgmH + 16);
+      ctx.fillStyle = "#ffd400"; ctx.font = `700 ${Math.round(W * 0.03)}px Arial`; ctx.textAlign = "left";
+      ctx.fillText(`t=${Math.min(t, dur).toFixed(2)}s  BGM 音量=${volumeAt(scene.keyframes, t, scene.bgmVolume).toFixed(4)}`, x0, H * 0.74);
+    };
+    // 普通时间线但带滤镜（color）
+    if (scene.special === "color") return null;
+    return null;
+  }
+
+  // 普通时间线渲染器（color 滤镜场景需要这个）
+  function buildTimelineRendererWithColor(scene, canvas) {
+    const W = canvas.width, H = canvas.height;
+    const ctx = canvas.getContext("2d");
+    const clip = scene.tracks[0].clips[0];
+    const map = {
+      "自然": (p) => `saturate(${1 + p * 0.15}) brightness(${1 + p * 0.04})`,
+      "清透": (p) => `saturate(${1 + p * 0.2}) brightness(${1 + p * 0.08}) contrast(${1 + p * 0.06})`,
+      "暖色": (p) => `sepia(${p * 0.35}) saturate(${1 + p * 0.25}) brightness(${1 + p * 0.04})`,
+      "对比增强": (p) => `contrast(${1 + p * 0.35}) saturate(${1 + p * 0.1})`,
+      "电影感": (p) => `contrast(${1 + p * 0.25}) saturate(${0.9 + p * 0.1}) brightness(${1 - p * 0.05})`,
+      "黑白": (p) => `grayscale(${p})`,
+    };
+    const filter = clip.filter || {};
+    const p = Math.max(0, Math.min(1, (filter.intensity || 0) / 100));
+    const css = (map[filter.type] || ((q) => `saturate(${1 + q * 0.15})`))(p);
+    return function render(time) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      if ("filter" in ctx) ctx.filter = css;
+      const src = demoFrame(W, H, "main", time);
+      ctx.drawImage(src, 0, 0, W, H);
+      ctx.restore();
+      ctx.fillStyle = "rgba(11,18,32,.55)"; roundRect(ctx, W * 0.06, H * 0.055, W * 0.58, H * 0.075, 10); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.font = `700 ${Math.round(W * 0.042)}px "Microsoft YaHei"`;
+      ctx.fillText(`${scene.presetName} · 滤镜 ${scene.filterType} · ${scene.intensity}%`, W * 0.085, H * 0.105);
+    };
+  }
+
+  function buildCard(scene) {
+    const card = document.createElement("article");
+    card.className = "card";
+    const wrap = document.createElement("div"); wrap.className = "stage-wrap";
+    const canvas = document.createElement("canvas");
+    canvas.width = 540; canvas.height = 960;
+    wrap.append(canvas);
+    const meta = document.createElement("div"); meta.className = "meta";
+    const h2 = document.createElement("h2");
+    h2.append(document.createTextNode(scene.title));
+    const pill = document.createElement("span"); pill.className = "pill " + scene.statusClass; pill.textContent = scene.status;
+    h2.append(pill);
+    const p = document.createElement("p"); p.textContent = scene.summary;
+    meta.append(h2, p);
+    if (scene.notes && scene.notes.length) {
+      const ul = document.createElement("ul");
+      scene.notes.forEach((n) => { const li = document.createElement("li"); li.textContent = n; ul.append(li); });
+      meta.append(ul);
+    }
+    const timeRow = document.createElement("div"); timeRow.className = "time";
+    const tLabel = document.createElement("span");
+    const sLabel = document.createElement("span");
+    timeRow.append(tLabel, sLabel);
+    const scrub = document.createElement("input"); scrub.type = "range"; scrub.className = "scrub";
+    scrub.min = "0"; scrub.step = "0.02";
+    const dur = scene.duration || 6.0;
+    scrub.max = String(dur);
+    meta.append(timeRow, scrub);
+    card.append(wrap, meta);
+
+    let render = null;
+    if (scene.kind === "special") {
+      render = buildSpecialRenderer(scene, canvas, state);
+    } else if (scene.special === "color") {
+      render = buildTimelineRendererWithColor(scene, canvas);
+    } else {
+      // 处理 mask-shape 场景（画布坐标覆盖）
+      if (scene._maskStyle) { /* set by caller */ }
+      render = buildRenderer(scene, canvas);
+    }
+    const entry = { scene, card, canvas, render, dur, scrub, tLabel, sLabel, time: 0, playing: true };
+    return entry;
+  }
+
+  // ---------- 选择演示场景、准备数据 ----------
+  const PREPARED = scenes.map((s) => {
+    const copy = Object.assign({}, s);
+    if (s.kind === "timeline" && s.id === "mask-shape") {
+      copy._maskStyle = { rx: 0.3, ry: 0.3 * 0.5 };
+    }
+    return copy;
+  });
+
+  function labelFor(scene) {
+    if (scene.kind === "timeline") {
+      const tl = (scene.tracks || []).filter((t) => t.kind !== "audio");
+      return `${tl.length} 条轨道`;
+    }
+    if (scene.special === "pause") {
+      const p = scene.plan;
+      return `切点 ${p.cuts.length} 处 · ${p.source_duration}s → ${p.total_duration}s`;
+    }
+    if (scene.special === "speed") return `变速段 ${scene.segments.filter((x) => x.speed !== 1).length} 段`;
+    if (scene.special === "audio") return `关键帧 ${scene.keyframes.length} 个 · 音效 ${scene.sfx.length} 个`;
+    if (scene.special === "privacy") return `像素块 ${scene.blockSize}px`;
+    if (scene.special === "cover") return `选中 ${scene.selectedTime}s`;
+    if (scene.special === "endcard") return `${scene.card.duration}s · ${scene.card.canvas.width}×${scene.card.canvas.height}`;
+    if (scene.special === "reframe") return `crop ${scene.crop.upper_left_x.toFixed(2)},${scene.crop.upper_left_y.toFixed(2)}`;
+    if (scene.special === "mask") return scene.maskType;
+    return scene.special || "";
+  }
+
+  const entries = [];
+  function renderGrid() {
+    grid.replaceChildren();
+    entries.length = 0;
+    const list = PREPARED.filter((s) => state.filter === "all" || (state.filter === "ready" ? s.statusClass === "ready" : s.statusClass === "partial"));
+    list.forEach((scene) => {
+      const entry = buildCard(scene);
+      entry.tLabel.textContent = labelFor(scene);
+      entry.sLabel.textContent = `0.00s / ${entry.dur.toFixed(1)}s`;
+      entries.push(entry);
+      grid.append(entry.card);
+      entry.scrub.addEventListener("input", () => {
+        entry.time = parseFloat(entry.scrub.value);
+        entry.playing = false;
+        drawEntry(entry);
+      });
+      entry.scrub.addEventListener("change", () => { entry.playing = true; });
+    });
+  }
+
+  function drawEntry(entry) {
+    entry.time = Math.max(0, Math.min(entry.dur, entry.time));
+    entry.render(entry.time);
+    entry.sLabel.textContent = `${entry.time.toFixed(2)}s / ${entry.dur.toFixed(1)}s`;
+    entry.scrub.value = String(entry.time);
+  }
+
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    for (const entry of entries) {
+      if (!entry.playing) continue;
+      entry.time += dt;
+      if (entry.time > entry.dur) entry.time = 0;
+      drawEntry(entry);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // 筛选按钮
+  const filtersDef = [
+    ["all", "全部 24 个"],
+    ["ready", "已实现"],
+    ["partial", "实验性 / 回退"],
+  ];
+  filtersDef.forEach(([key, label]) => {
+    const b = document.createElement("button"); b.className = "chip" + (key === "all" ? " active" : ""); b.textContent = label;
+    b.addEventListener("click", () => {
+      state.filter = key;
+      filters.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === b));
+      renderGrid();
+    });
+    filters.append(b);
+  });
+
+  notice.textContent = "说明：所有画面均为浏览器按 Timeline 数据实时示意，不是剪映成片。示意人物为剪影图形，无真实人脸；真实观感请在剪映草稿中确认。标注「实验性」的组件写在原生字段中，效果需真实剪映确认。";
+  document.getElementById("subtitle").textContent = `共 ${scenes.length} 个组件场景。每个卡片会自动播放，也可拖动进度条逐帧查看；示意视频源为生成图形，不是真实素材。`;
+  renderGrid();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

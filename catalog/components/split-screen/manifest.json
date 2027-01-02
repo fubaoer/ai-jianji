@@ -8,10 +8,14 @@
   "native_first": true,
   "skill": "../skills/split-screen/SKILL.md",
   "preview": {
-    "type": "image",
-    "src": "assets/split-screen/5x5-native-crop.png"
+    "type": "video",
+    "src": "assets/split-screen/preview.mp4",
+    "webm": "assets/split-screen/preview.webm",
+    "poster": "assets/split-screen/preview.png",
+    "live": "preview.html?spec=split-screen"
   },
   "gallery": [
+    { "src": "assets/split-screen/preview.gif", "caption": "示意动画：主视频内口播字幕 + 另一侧静态摘要板" },
     { "src": "assets/split-screen/variants.png", "caption": "视频对视频、视频对文字、图片对文字" }
   ],
   "variants": [

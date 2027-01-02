@@ -94,23 +94,29 @@
     }
 
     if (preview.type === "video") {
-      if (!detailed && preview.poster) {
-        const poster = document.createElement("img");
-        poster.className = "preview-media";
-        poster.src = preview.poster;
-        poster.alt = "";
-        poster.loading = "lazy";
-        return poster;
-      }
       const video = document.createElement("video");
       video.className = detailed ? "" : "preview-media";
       video.muted = true;
       video.autoplay = true;
       video.loop = true;
       video.playsInline = true;
-      video.preload = "metadata";
+      video.preload = detailed ? "metadata" : "auto";
       if (preview.poster) video.poster = preview.poster;
       if (detailed) video.controls = true;
+      video.addEventListener(
+        "canplay",
+        () => {
+          const playback = video.play();
+          if (playback) playback.catch(() => {});
+        },
+        { once: true }
+      );
+      if (preview.webm) {
+        const webm = document.createElement("source");
+        webm.src = preview.webm;
+        webm.type = "video/webm";
+        video.append(webm);
+      }
       const source = document.createElement("source");
       source.src = preview.src;
       source.type = "video/mp4";
@@ -290,8 +296,15 @@
       dialogContent.append(makeSection("说明", list));
     }
 
-    if (item.docs || item.skill) {
+    if (item.docs || item.skill || item.preview?.live) {
       const links = el("div", "detail-link-row");
+      if (item.preview?.live) {
+        const live = el("a", "docs-link", "打开实时 HTML 动画");
+        live.href = item.preview.live;
+        live.target = "_blank";
+        live.rel = "noreferrer";
+        links.append(live);
+      }
       if (item.docs) {
         const docs = el("a", "docs-link", "查看完整文档");
         docs.href = repositoryFileUrl(item.docs);

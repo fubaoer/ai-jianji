@@ -1,0 +1,19 @@
+{
+  "id": "split-screen",
+  "kind": "split-screen",
+  "title": "二分屏",
+  "width": 540,
+  "height": 960,
+  "fps": 24,
+  "duration": 3.4,
+  "posterTime": 1.36,
+  "captions": [
+    { "start": 0.0, "end": 1.15, "text": "30秒，带你感受新版上海英语" },
+    { "start": 1.15, "end": 2.15, "text": "口播字幕贴在主视频内部底部" },
+    { "start": 2.15, "end": 3.4, "text": "另一侧黑板保持静态摘要" }
+  ],
+  "summary": {
+    "title": "新版上海小学英语有多难",
+    "items": ["主视频 + 口播字幕", "图片或文字在第二分区", "静态摘要，不逐句跳动"]
+  }
+}

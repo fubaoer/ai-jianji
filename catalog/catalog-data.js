@@ -894,9 +894,18 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/keyword-captions/SKILL.md",
       "preview": {
-        "type": "image",
-        "src": "assets/yanbo-three-color/contact_sheet.png"
+        "type": "video",
+        "src": "assets/keyword-captions/preview.mp4",
+        "webm": "assets/keyword-captions/preview.webm",
+        "poster": "assets/keyword-captions/preview.png",
+        "live": "preview.html?spec=keyword-captions"
       },
+      "gallery": [
+        {
+          "src": "assets/keyword-captions/preview.gif",
+          "caption": "示意动画：正文轨与关键词强调轨分开，三色语义切换"
+        }
+      ],
       "variants": [
         {
           "id": "transcript-json",
@@ -1006,7 +1015,7 @@ window.AI_JIANJI_CATALOG = {
         "每句正文只支持一个强调关键词；多关键词需求先拆句。",
         "自动分句按字符占比估算时间，不做逐字强制对齐；单句超长硬切可能切断词语。",
         "自动提取与语义分类是确定性规则和词典，结果标记 keyword_source=auto 与 semantic_category，重要成片建议人工核对。",
-        "预览沿用烟波宋三色双轨字幕接触表；本 Skill 复用同一主题参数。",
+        "动态预览由 catalog/preview.html 代码生成，再编码为 MP4/WebM/GIF；仅作组件示意，不是剪映导出成片。",
         "剪映原生文字轨写入，不烧录进视频，不调用付费剪映 MCP 或云端能力。",
         "公开预览不得提交未打码的人物素材，详见 docs/PUBLIC_MEDIA_PRIVACY.md。"
       ],
@@ -1693,10 +1702,17 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/split-screen/SKILL.md",
       "preview": {
-        "type": "image",
-        "src": "assets/split-screen/5x5-native-crop.png"
+        "type": "video",
+        "src": "assets/split-screen/preview.mp4",
+        "webm": "assets/split-screen/preview.webm",
+        "poster": "assets/split-screen/preview.png",
+        "live": "preview.html?spec=split-screen"
       },
       "gallery": [
+        {
+          "src": "assets/split-screen/preview.gif",
+          "caption": "示意动画：主视频内口播字幕 + 另一侧静态摘要板"
+        },
         {
           "src": "assets/split-screen/variants.png",
           "caption": "视频对视频、视频对文字、图片对文字"

@@ -1,0 +1,33 @@
+{
+  "id": "keyword-captions",
+  "kind": "keyword-captions",
+  "title": "关键词字幕",
+  "width": 540,
+  "height": 960,
+  "fps": 24,
+  "duration": 3.6,
+  "posterTime": 1.72,
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 1.2,
+      "body": "整整努力了三年",
+      "keyword": "整整努力了三年",
+      "color": "#4DA3FF"
+    },
+    {
+      "start": 1.2,
+      "end": 2.4,
+      "body": "三年的时间，他成为辅导老师",
+      "keyword": "辅导老师",
+      "color": "#FFD400"
+    },
+    {
+      "start": 2.4,
+      "end": 3.6,
+      "body": "失败不是终点，方法才是关键",
+      "keyword": "失败",
+      "color": "#FF5A4A"
+    }
+  ]
+}

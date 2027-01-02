@@ -6,6 +6,7 @@ dist/
 build/
 output/
 .playwright-cli/
+node_modules/
 *.egg-info/
 .DS_Store
 Thumbs.db

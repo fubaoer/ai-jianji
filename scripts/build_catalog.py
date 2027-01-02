@@ -18,7 +18,11 @@ def main() -> int:
     for manifest_path in manifests:
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
         preview = data.get("preview", {})
-        candidates = [preview.get("src"), preview.get("poster")]
+        candidates = [
+            preview.get("src"),
+            preview.get("webm"),
+            preview.get("poster"),
+        ]
         candidates += [item.get("src") for item in data.get("gallery", [])]
         for relative in filter(None, candidates):
             if not (root / relative).exists():
