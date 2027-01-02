@@ -13,6 +13,8 @@
 
 [打开 AI剪辑组件展厅](https://fubaoer.github.io/ai-jianji/)
 
+[打开 24 个组件动态场景页](https://fubaoer.github.io/ai-jianji/showcase/index.html)
+
 ![AI剪辑组件展厅](docs/assets/catalog-preview.png)
 
 | 关注引导片尾 | 二分屏（上下/左右、双媒体） | 烟波宋三色双轨字幕 |

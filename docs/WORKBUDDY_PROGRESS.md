@@ -61,6 +61,7 @@
 
 - 动画舞台：`catalog/preview.html`、`preview-runtime.js`、`preview-runtime.css`
 - 动画规格：`catalog/preview-specs/split-screen.json`、`keyword-captions.json`
+- 全量动态场景页：`catalog/showcase/index.html`（24 个 Canvas 场景，可自动播放和拖动时间轴）
 - 生成脚本：`scripts/build_previews.mjs`（Playwright 逐帧截图 + FFmpeg 编码）
 - 生成产物：每个组件的 MP4、WebM、GIF 和封面图
 - 命令：`npm install`、`npm run build:previews`
