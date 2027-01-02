@@ -49,6 +49,21 @@ class ComponentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             component.build()
 
+    def test_video_passes_native_trim_speed_and_fade_fields(self) -> None:
+        track = Video(
+            "source.mp4",
+            duration=2.0,
+            source_start=1.5,
+            speed=0.5,
+            fade_in=0.2,
+            fade_out=0.3,
+        ).build()
+        clip = track.clips[0]
+        self.assertEqual(clip.source_start, 1.5)
+        self.assertEqual(clip.speed, 0.5)
+        self.assertEqual(clip.fade_in, 0.2)
+        self.assertEqual(clip.fade_out, 0.3)
+
 
 if __name__ == "__main__":
     unittest.main()

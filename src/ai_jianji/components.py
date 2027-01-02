@@ -37,6 +37,8 @@ class Video:
     transform: ClipTransform | None = None
     source_start: float = 0.0
     speed: float = 1.0
+    fade_in: float = 0.0
+    fade_out: float = 0.0
     keyframes: tuple[Keyframe, ...] = ()
     mask: MaskSpec | None = None
     transition: TransitionSpec | None = None
@@ -55,6 +57,8 @@ class Video:
                     duration=self.duration,
                     source_start=self.source_start,
                     speed=self.speed,
+                    fade_in=self.fade_in,
+                    fade_out=self.fade_out,
                     keyframes=self.keyframes,
                     mask=self.mask,
                     transition=self.transition,

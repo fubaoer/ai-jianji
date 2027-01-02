@@ -113,7 +113,7 @@
   - 强调词：size 14，无动画，`y=-0.58`
   - 强调色：亮蓝 `#4DA3FF`、朱红 `#FF5A4A`、暖黄 `#FFD400`
 
-当前已有第一份组合模板：
+当前已有组合模板：
 
 - `templates/follow-end-card`
   - 模板展示视频的标准关注引导片尾
@@ -400,8 +400,8 @@ python -m unittest discover -s tests -v
 
 ## 仓库定位
 
-先稳定基础组件和适配器，再由基础组件组合模板。当前已完成第一份组合模板
-`FollowEndCard`；后续模板都应放在 `templates/<id>/`，并附带真实预览与 manifest。
+先稳定基础组件和适配器，再由基础组件组合模板。当前已完成 `FollowEndCard`
+以及多个操作 Skill；后续模板都应放在 `templates/<id>/`，并附带真实预览与 manifest。
 
 ## License
 

@@ -58,8 +58,6 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
 - 用户要求公开预览人脸打码/遮挡：读取 [../privacy-mask/SKILL.md](../privacy-mask/SKILL.md)。
 - 用户要求双人对话按说话人/分区显示字幕：读取 [../dialogue-captions/SKILL.md](../dialogue-captions/SKILL.md)。
 - 用户要求从视频选帧生成封面：读取 [../auto-cover/SKILL.md](../auto-cover/SKILL.md)。
-- 用户要求关注片尾：当前使用 `templates/follow-end-card` 与 `FollowEndCard`；
-  后续独立 Skill 尚未建立。
 
 ## 工作流
 
@@ -135,6 +133,6 @@ python -m unittest discover -s tests -v
 
 ## 边界
 
-- 当前只包含第一份组合模板 `FollowEndCard`，不包含大量成品模板集合。
+- 当前包含 `FollowEndCard` 关注片尾模板，以及上方路由中的各类操作 Skill；不包含大量成品模板集合。
 - 预览文件不能冒充剪映正式导出。
 - 剪映打开后会迁移或加密草稿；此时不尝试本地热改，修订时从同一 `Timeline` 创建新草稿。
