@@ -395,19 +395,29 @@
 
           ctx.save();
           ctx.globalAlpha = alpha;
+          const isSolid = clip.kind === "solid";
+          const isMedia = clip.kind === "media";
+          let source;
+          let crop = null;
+          const mask = clip.mask;
+          const filter = clip.filter;
           // 位置：x/y 归一化到画布中心；scale 是相对画布尺寸（1 = 满画布）
-          const cw = W * sx * scale, ch = H * sy * scale;
+          let baseW = W, baseH = H;
+          if (
+            isSolid &&
+            clip.metadata &&
+            clip.metadata.solid_width &&
+            clip.metadata.solid_height &&
+            scene.canvas
+          ) {
+            baseW = W * (clip.metadata.solid_width / scene.canvas.width);
+            baseH = H * (clip.metadata.solid_height / scene.canvas.height);
+          }
+          const cw = baseW * sx * scale, ch = baseH * sy * scale;
           let cx = W / 2 + x * W / 2 + kx * W;
           let cy = H / 2 - y * H / 2 - ky * H;
           ctx.translate(cx, cy);
           if (rot) ctx.rotate((rot * Math.PI) / 180);
-
-          let source;
-          let isSolid = clip.kind === "solid";
-          let isMedia = clip.kind === "media";
-          let crop = null;
-          const mask = clip.mask;
-          const filter = clip.filter;
 
           if (isSolid) {
             source = solidCanvas(clip.src.replace(/^solid:/, ""), W, H);
