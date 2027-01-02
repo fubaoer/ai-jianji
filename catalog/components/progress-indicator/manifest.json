@@ -1,0 +1,25 @@
+{
+  "id": "progress-indicator",
+  "name": "进度指示条",
+  "category": "文字包装",
+  "status": "ready",
+  "summary": "进度条、章节进度和步骤进度：底条加填充条（原生纯色图层）与可选进度标签文字轨；支持静态进度和按章节分段进度。",
+  "tags": ["进度条", "章节进度", "步骤进度", "进度"],
+  "native_first": true,
+  "skill": "../skills/progress-indicator/SKILL.md",
+  "preview": { "type": "flow", "steps": ["进度值或章节表", "底条 + 填充条", "进度标签文字轨", "dry-run 校验"] },
+  "variants": [
+    { "id": "static", "name": "静态进度", "status": "implemented", "description": "--progress 0-1 计算填充宽度与左对齐位置。" },
+    { "id": "chapters", "name": "章节/步骤进度", "status": "implemented", "description": "--chapters 按章节分段填充并显示“标题（i/N）”标签。" }
+  ],
+  "props": [
+    { "name": "progress", "type": "number", "default": "0.5", "description": "0-1 的进度值。" },
+    { "name": "chapters", "type": "Chapter[]", "default": "无", "description": "章节表，传入时按章节分段进度。" },
+    { "name": "position_y", "type": "number", "default": "0.86", "description": "进度条垂直位置。" },
+    { "name": "color", "type": "color", "default": "#4DA3FF", "description": "填充条颜色。" }
+  ],
+  "ai_usage": "给这条视频加进度指示条：静态进度或章节分段进度，底条与填充条为原生纯色图层，标签为原生文字轨。先 --dry-run 检查填充宽度、位置与校验报告，确认后写入专用测试草稿。",
+  "examples": ["--progress 0.65 --label \"已完成 65%\"。", "--chapters 章节表 生成章节进度与标签。"],
+  "notes": ["没有连续增长关键帧；静态进度或按章节分段跳变。", "底条/填充条为纯色图片图层。"],
+  "docs": "../skills/progress-indicator/SKILL.md"
+}

@@ -27,6 +27,15 @@
 - `skills/split-screen/SKILL.md`：通用二分屏 Skill，支持上下/左右与视频、图片、文字组合。
 - `skills/keyword-captions/SKILL.md`：关键词字幕 Skill，把口播转写或带时间戳口播稿整理成正文轨 + 强调轨，使用烟波宋三色主题。
 - `skills/pause-tightening/SKILL.md`：口播停顿收紧 Skill，输出切点清单和 source range plan，用原生多段视频轨收紧节奏。
+- `skills/fuying-captions/SKILL.md`：扶鹰字幕主题（Arial 回退微软雅黑，三色双轨关键词字幕）。
+- `skills/summary-card/SKILL.md`：静态摘要卡片（黑板/图片底板 + 原生标题、摘要、要点轨）。
+- `skills/opening-hook/SKILL.md`：开头钩子包装（不改原视频节奏与原声）。
+- `skills/chapter-title/SKILL.md`：章节标题与栏目条。
+- `skills/quote-card/SKILL.md`：金句/引用卡片。
+- `skills/key-point-popup/SKILL.md`：重点弹窗（原生蒙版 + 缩放关键帧，实验性）。
+- `skills/comparison-card/SKILL.md`：A/B 对比卡片。
+- `skills/step-card/SKILL.md`：编号步骤/清单卡片。
+- `skills/progress-indicator/SKILL.md`：进度条/章节进度。
 - `catalog/components/split-screen/manifest.json`：AI 读取的参数与能力清单。
 - `catalog/components/keyword-captions/manifest.json`：关键词字幕的参数与能力清单。
 - `catalog/components/pause-tightening/manifest.json`：口播停顿收紧的参数与能力清单。
@@ -118,7 +127,7 @@ python -m http.server 8000 --directory catalog
 
 - 人看：`catalog/index.html`
 - AI 读：`catalog/index.json` 与 `catalog/components/*/manifest.json`
-- 当前收录：烟波宋三色双轨字幕、关键词字幕、口播停顿收紧、关注引导片尾、通用二分屏、时间线与剪映适配基础
+- 当前收录：烟波宋三色双轨字幕、关键词字幕、扶鹰字幕、静态摘要卡片、开头钩子、章节标题、金句卡片、重点弹窗、A/B 对比卡片、步骤卡片、进度条、口播停顿收紧、关注引导片尾、通用二分屏、时间线与剪映适配基础
 
 ## 快速开始
 
@@ -282,6 +291,19 @@ uv pip install --python .venv\Scripts\python.exe -e ".[jianying]"
 本地后端已支持 `source_start`（剪映原生 `source_timerange`）与同一素材的多段切分；转写模式默认把
 保留句子重映射为原生 `口播字幕` 轨（`--no-captions` 关闭）。完整说明见
 `skills/pause-tightening/SKILL.md`。
+
+## 文字包装类 Skill（第一组）
+
+以下 Skill 共用 `src/ai_jianji/compositions/cards.py` 的原生文字轨 + 纯色/图片底板组合，
+全部支持 `--dry-run`，默认只做后台文件操作，不修改原视频内容：
+
+- `fuying-captions`：扶鹰字幕主题，Arial 优先、缺失回退微软雅黑（实际回退到剪映内置经典雅黑并记录），正文白字黑边、强调词独立轨三色。
+- `summary-card`：静态摘要卡片，支持显式文案或从口播转写确定性提炼标题、摘要与 2–4 条要点。
+- `opening-hook`：开头钩子/标题/标签 + 半透明遮罩，基础视频轨保持完整时长与原声。
+- `chapter-title`：顶部栏目条 + 按章节切换的原生章节标题/副标题轨。
+- `quote-card`：金句底板 + 强调线 + 金句/出处文字轨。
+- `key-point-popup`：圆角底板（原生矩形蒙版）+ 文字轨 + 可选缩放关键帧（实验性，需真实剪映确认）。
+- `comparison-card` / `step-card` / `progress-indicator`：A/B 对比、编号步骤清单、进度条与章节进度。
 
 ## 输出适配器
 

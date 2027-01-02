@@ -43,10 +43,12 @@ class Theme:
     title_size: float = 16.0
     title_transform_y: float = 0.45
     max_emphasis_colors: int = 3
+    font_fallbacks: tuple[str, ...] = ()
 
     def body_style(self) -> TextStyle:
         return TextStyle(
             font=self.font,
+            font_fallbacks=self.font_fallbacks,
             size=self.body_size,
             color=Color(self.body_color),
             stroke=Stroke(Color(self.body_stroke_color), self.stroke_width),
@@ -58,6 +60,7 @@ class Theme:
     def emphasis_style(self, color_role: str) -> TextStyle:
         return TextStyle(
             font=self.font,
+            font_fallbacks=self.font_fallbacks,
             size=self.emphasis_size,
             color=Color(self.palette.role(color_role)),
             stroke=Stroke(Color(self.body_stroke_color), self.stroke_width),
@@ -69,6 +72,7 @@ class Theme:
     def title_style(self) -> TextStyle:
         return TextStyle(
             font=self.font,
+            font_fallbacks=self.font_fallbacks,
             size=self.title_size,
             color=Color(self.body_color),
             stroke=Stroke(Color(self.body_stroke_color), self.stroke_width),
@@ -81,6 +85,7 @@ class Theme:
         return {
             "name": self.name,
             "font": self.font,
+            "font_fallbacks": list(self.font_fallbacks),
             "body_size": self.body_size,
             "body_color": self.body_color,
             "body_stroke_color": self.body_stroke_color,
@@ -107,6 +112,36 @@ YANBO_THREE_COLOR = Theme(
     emphasis_transform_y=-0.58,
     palette=EmphasisPalette(),
 )
+
+# 扶鹰字幕主题：Arial 优先，缺失时回退微软雅黑（再回退剪映内置经典雅黑）；
+# 回退链会显式写入文字样式与后端操作记录，不假装 Arial 已生效。
+FUYING = Theme(
+    name="fuying",
+    font="Arial",
+    font_fallbacks=("微软雅黑", "经典雅黑"),
+    body_size=12.0,
+    body_color="#FFFFFF",
+    body_stroke_color="#000000",
+    stroke_width=40.0,
+    body_transform_y=-0.82,
+    emphasis_size=14.0,
+    emphasis_transform_y=-0.58,
+    palette=EmphasisPalette(),
+)
+
+THEMES = {
+    YANBO_THREE_COLOR.name: YANBO_THREE_COLOR,
+    FUYING.name: FUYING,
+}
+
+
+def get_theme(name: str) -> Theme:
+    try:
+        return THEMES[name]
+    except KeyError as exc:
+        raise ValueError(
+            f"Unknown theme {name!r}; use one of: {', '.join(THEMES)}"
+        ) from exc
 
 
 SAFE_VERTICAL_3X4 = SafeArea(top=0, bottom=120, left=60, right=60)

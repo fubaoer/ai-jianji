@@ -1,0 +1,25 @@
+{
+  "id": "fuying-captions",
+  "name": "扶鹰字幕主题",
+  "category": "主题与字幕",
+  "status": "ready",
+  "summary": "扶鹰字幕主题：Arial 优先、缺失回退微软雅黑的双轨关键词字幕，正文白字黑边在底部，强调词在独立轨道重复展示并使用亮蓝、朱红、暖黄三色。",
+  "tags": ["扶鹰", "Arial", "微软雅黑", "双轨字幕", "三色", "关键词"],
+  "native_first": true,
+  "skill": "../skills/fuying-captions/SKILL.md",
+  "preview": { "type": "flow", "steps": ["口播转写 / 带时间戳口播稿", "自动分句 + 关键词语义分类", "正文轨 + 强调轨", "原生文字轨（字体回退显式记录）"] },
+  "variants": [
+    { "id": "transcript", "name": "口播转写输入", "status": "implemented", "description": "segments/start/end/text，可带 keyword/keywords 与 color。" },
+    { "id": "timed-script", "name": "带时间戳口播稿", "status": "implemented", "description": "[mm:ss-mm:ss] 正文 | 关键词=blue，缺少时间戳时报错要求先转写。" },
+    { "id": "font-fallback", "name": "字体回退链", "status": "implemented", "description": "Arial → 微软雅黑 → 经典雅黑；回退结果写入样式、操作计划和后端操作记录。" }
+  ],
+  "props": [
+    { "name": "theme", "type": "Theme", "default": "FUYING", "description": "Arial + 回退链；正文 size 12 白字黑边 y=-0.82；强调词 size 14 y=-0.58；无动画。" },
+    { "name": "palette", "type": "enum set", "default": "blue/red/yellow", "description": "亮蓝 #4DA3FF、朱红 #FF5A4A、暖黄 #FFD400，最多三种。" },
+    { "name": "max_chars", "type": "number", "default": "18", "description": "自动分句单条最大字数，0 关闭。" }
+  ],
+  "ai_usage": "用扶鹰字幕主题给这条口播视频做双轨关键词字幕：Arial 优先，缺失时回退微软雅黑并显式记录；正文白字黑边在底部独立正文轨，关键词在独立强调轨重复展示，最多亮蓝、朱红、暖黄三色、无动画。先 --dry-run 校验，确认后写入专用测试草稿；没有口播转写时先要求转写。",
+  "examples": ["给口播转写做扶鹰字幕：--transcript，先 --dry-run。", "需要确认字体是否回退：检查报告 font/font_fallbacks 与后端 font_resolved。"],
+  "notes": ["剪映内置字体枚举没有 Arial 和微软雅黑，实际落到回退链最后的经典雅黑并记录 font_fallback_used=true。", "与 keyword-captions 共用解析、分句与语义分类逻辑。"],
+  "docs": "../skills/fuying-captions/SKILL.md"
+}

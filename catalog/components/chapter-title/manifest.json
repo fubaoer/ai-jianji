@@ -1,0 +1,25 @@
+{
+  "id": "chapter-title",
+  "name": "章节标题与栏目条",
+  "category": "文字包装",
+  "status": "ready",
+  "summary": "生成章节标题、小节标签和顶部栏目条：一条常驻栏目条底板加按章节切换的原生章节标题/副标题文字轨；章节时间不能重叠或越界。",
+  "tags": ["章节", "小节", "栏目条", "标题", "原生文字轨"],
+  "native_first": true,
+  "skill": "../skills/chapter-title/SKILL.md",
+  "preview": { "type": "flow", "steps": ["章节时间表", "顶部栏目条底板", "章节标题 / 副标题轨", "dry-run 校验"] },
+  "variants": [
+    { "id": "chapter-json", "name": "章节 JSON", "status": "implemented", "description": "--chapters 传入 [{start,end,title,subtitle}]。" },
+    { "id": "chapter-arg", "name": "命令行章节", "status": "implemented", "description": "--chapter \"00:00-00:04|标题|副标题\" 可重复。" },
+    { "id": "no-bar", "name": "无栏目条", "status": "implemented", "description": "--no-bar 只保留章节文字轨。" }
+  ],
+  "props": [
+    { "name": "chapters", "type": "Chapter[]", "default": "必填", "description": "章节起止时间与标题，不能重叠或越界。" },
+    { "name": "bar", "type": "boolean", "default": "true", "description": "顶部栏目条底板，位置 y=0.62。" },
+    { "name": "bar_alpha", "type": "number", "default": "0.62", "description": "栏目条透明度。" }
+  ],
+  "ai_usage": "给这条视频加章节标题和栏目条：传入不重叠的章节时间表，生成常驻顶部栏目条与按章节切换的原生章节标题/副标题轨。先 --dry-run 检查章节片段数量、时间和校验报告，确认后写入专用测试草稿。",
+  "examples": ["--chapter \"00:00-00:04|开场|先抛问题\" --chapter \"00:04-00:12|方法\"。", "章节重叠时脚本会直接报错。"],
+  "notes": ["栏目条为纯色图片图层，文字为独立原生文字轨。", "不生成章节进度条，进度展示用 progress-indicator。"],
+  "docs": "../skills/chapter-title/SKILL.md"
+}

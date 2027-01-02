@@ -87,6 +87,32 @@ def to_jianying_plan(
                                 if clip.duration is not None
                                 else None
                             ),
+                            "speed": clip.speed,
+                            "fade_in_us": seconds_to_us(clip.fade_in),
+                            "fade_out_us": seconds_to_us(clip.fade_out),
+                            "keyframes": [
+                                {
+                                    "property": item.property,
+                                    "time_offset_us": seconds_to_us(item.time_offset),
+                                    "value": item.value,
+                                }
+                                for item in clip.keyframes
+                            ],
+                            "mask": (
+                                clip.mask.to_dict()
+                                if clip.mask is not None
+                                else None
+                            ),
+                            "transition": (
+                                clip.transition.to_dict()
+                                if clip.transition is not None
+                                else None
+                            ),
+                            "filter": (
+                                clip.filter.to_dict()
+                                if clip.filter is not None
+                                else None
+                            ),
                             "volume": clip.volume,
                             "fit": clip.fit,
                             "crop": clip.crop.to_dict() if clip.crop else None,

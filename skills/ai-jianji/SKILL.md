@@ -28,6 +28,16 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
   读取 [../pause-tightening/SKILL.md](../pause-tightening/SKILL.md)。
   默认每处保留约 0.2 秒自然停顿；先 `--dry-run` 输出切点清单和 source range plan，
   用户确认后再用同一份 `--plan` 报告写入草稿，不预渲染代理、不吞字。
+- 用户要求扶鹰字幕主题（Arial，缺失回退微软雅黑）：
+  读取 [../fuying-captions/SKILL.md](../fuying-captions/SKILL.md)。
+- 用户要求静态摘要卡片、标题+摘要+2–4 条要点：
+  读取 [../summary-card/SKILL.md](../summary-card/SKILL.md)。
+- 用户要求开头标题/钩子/前三秒重点包装：
+  读取 [../opening-hook/SKILL.md](../opening-hook/SKILL.md)。
+- 用户要求章节标题、小节标签或栏目条：
+  读取 [../chapter-title/SKILL.md](../chapter-title/SKILL.md)。
+- 用户要求金句/引用卡片：读取 [../quote-card/SKILL.md](../quote-card/SKILL.md)。
+- 用户要求关键词/数字/结论重点弹窗：读取 [../key-point-popup/SKILL.md](../key-point-popup/SKILL.md)。
 - 用户要求关注片尾：当前使用 `templates/follow-end-card` 与 `FollowEndCard`；
   后续独立 Skill 尚未建立。
 
@@ -67,6 +77,12 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
 - `skills/split-screen`：通用 50:50 二分屏 Skill，支持上下/左右与视频、图片、文字组合
 - `skills/keyword-captions`：烟波宋三色关键词字幕 Skill，正文轨与强调词轨分离，输出统一 `Timeline`
 - `skills/pause-tightening`：口播停顿收紧 Skill，切点清单 + source range plan，原生多段视频轨
+- `skills/fuying-captions`：扶鹰字幕主题（Arial 回退微软雅黑，三色双轨）
+- `skills/summary-card`：静态摘要卡片（背景板 + 原生标题/摘要/要点轨）
+- `skills/opening-hook`：开头钩子/标题包装（不改原视频节奏与原声）
+- `skills/chapter-title`：章节标题与栏目条
+- `skills/quote-card`：金句/引用卡片
+- `skills/key-point-popup`：重点弹窗（原生蒙版 + 缩放关键帧，实验性）
 - `templates/follow-end-card`：模板展示视频的标准关注片尾
 - 默认文案：`关注我` / `学剪辑超简单`
 - 默认效果：黑底、圆形头像、白圈、红色加号切对勾、黄色两行文字、1.3 秒

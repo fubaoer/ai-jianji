@@ -8,6 +8,150 @@
   "updated": "2027-01-02",
   "components": [
     {
+      "id": "chapter-title",
+      "name": "章节标题与栏目条",
+      "category": "文字包装",
+      "status": "ready",
+      "summary": "生成章节标题、小节标签和顶部栏目条：一条常驻栏目条底板加按章节切换的原生章节标题/副标题文字轨；章节时间不能重叠或越界。",
+      "tags": [
+        "章节",
+        "小节",
+        "栏目条",
+        "标题",
+        "原生文字轨"
+      ],
+      "native_first": true,
+      "skill": "../skills/chapter-title/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "章节时间表",
+          "顶部栏目条底板",
+          "章节标题 / 副标题轨",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "chapter-json",
+          "name": "章节 JSON",
+          "status": "implemented",
+          "description": "--chapters 传入 [{start,end,title,subtitle}]。"
+        },
+        {
+          "id": "chapter-arg",
+          "name": "命令行章节",
+          "status": "implemented",
+          "description": "--chapter \"00:00-00:04|标题|副标题\" 可重复。"
+        },
+        {
+          "id": "no-bar",
+          "name": "无栏目条",
+          "status": "implemented",
+          "description": "--no-bar 只保留章节文字轨。"
+        }
+      ],
+      "props": [
+        {
+          "name": "chapters",
+          "type": "Chapter[]",
+          "default": "必填",
+          "description": "章节起止时间与标题，不能重叠或越界。"
+        },
+        {
+          "name": "bar",
+          "type": "boolean",
+          "default": "true",
+          "description": "顶部栏目条底板，位置 y=0.62。"
+        },
+        {
+          "name": "bar_alpha",
+          "type": "number",
+          "default": "0.62",
+          "description": "栏目条透明度。"
+        }
+      ],
+      "ai_usage": "给这条视频加章节标题和栏目条：传入不重叠的章节时间表，生成常驻顶部栏目条与按章节切换的原生章节标题/副标题轨。先 --dry-run 检查章节片段数量、时间和校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--chapter \"00:00-00:04|开场|先抛问题\" --chapter \"00:04-00:12|方法\"。",
+        "章节重叠时脚本会直接报错。"
+      ],
+      "notes": [
+        "栏目条为纯色图片图层，文字为独立原生文字轨。",
+        "不生成章节进度条，进度展示用 progress-indicator。"
+      ],
+      "docs": "../skills/chapter-title/SKILL.md",
+      "manifest": "components/chapter-title/manifest.json"
+    },
+    {
+      "id": "comparison-card",
+      "name": "对比卡片",
+      "category": "文字包装",
+      "status": "ready",
+      "summary": "A/B、前后对比、两个观点或两组数据的对比卡片：左右两块原生纯色底板 + 各自标题与要点原生文字轨 + 中间 VS 标识。",
+      "tags": [
+        "对比",
+        "A/B",
+        "前后对比",
+        "观点",
+        "数据"
+      ],
+      "native_first": true,
+      "skill": "../skills/comparison-card/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "左右标题与要点",
+          "左右底板",
+          "标题 / 要点 / VS 原生文字轨",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "text-compare",
+          "name": "双栏对比",
+          "status": "implemented",
+          "description": "左右各 1-4 条要点，标题分色（蓝/红）。"
+        },
+        {
+          "id": "window",
+          "name": "时间窗",
+          "status": "implemented",
+          "description": "--start/--end 控制展示时段。"
+        }
+      ],
+      "props": [
+        {
+          "name": "left_title / right_title",
+          "type": "string",
+          "default": "必填",
+          "description": "左右标题。"
+        },
+        {
+          "name": "left_items / right_items",
+          "type": "string[]",
+          "default": "各 1-4 条",
+          "description": "左右要点。"
+        },
+        {
+          "name": "start / end",
+          "type": "seconds",
+          "default": "0 / 视频结尾",
+          "description": "展示时间窗。"
+        }
+      ],
+      "ai_usage": "在指定时间窗给这条视频加 A/B 对比卡片：左右两块底板、各自标题与要点原生文字轨和中间 VS 标识。先 --dry-run 检查轨道与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--left-title 之前 --left-point 没有字幕 --right-title 之后 --right-point 双轨字幕。"
+      ],
+      "notes": [
+        "每列要点为单个多行文字块；底板为纯色图片图层。"
+      ],
+      "docs": "../skills/comparison-card/SKILL.md",
+      "manifest": "components/comparison-card/manifest.json"
+    },
+    {
       "id": "core-workflow",
       "name": "时间线与剪映适配基础",
       "category": "基础设施",
@@ -140,6 +284,166 @@
       ],
       "docs": "../templates/follow-end-card/README.md",
       "manifest": "components/follow-end-card/manifest.json"
+    },
+    {
+      "id": "fuying-captions",
+      "name": "扶鹰字幕主题",
+      "category": "主题与字幕",
+      "status": "ready",
+      "summary": "扶鹰字幕主题：Arial 优先、缺失回退微软雅黑的双轨关键词字幕，正文白字黑边在底部，强调词在独立轨道重复展示并使用亮蓝、朱红、暖黄三色。",
+      "tags": [
+        "扶鹰",
+        "Arial",
+        "微软雅黑",
+        "双轨字幕",
+        "三色",
+        "关键词"
+      ],
+      "native_first": true,
+      "skill": "../skills/fuying-captions/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "口播转写 / 带时间戳口播稿",
+          "自动分句 + 关键词语义分类",
+          "正文轨 + 强调轨",
+          "原生文字轨（字体回退显式记录）"
+        ]
+      },
+      "variants": [
+        {
+          "id": "transcript",
+          "name": "口播转写输入",
+          "status": "implemented",
+          "description": "segments/start/end/text，可带 keyword/keywords 与 color。"
+        },
+        {
+          "id": "timed-script",
+          "name": "带时间戳口播稿",
+          "status": "implemented",
+          "description": "[mm:ss-mm:ss] 正文 | 关键词=blue，缺少时间戳时报错要求先转写。"
+        },
+        {
+          "id": "font-fallback",
+          "name": "字体回退链",
+          "status": "implemented",
+          "description": "Arial → 微软雅黑 → 经典雅黑；回退结果写入样式、操作计划和后端操作记录。"
+        }
+      ],
+      "props": [
+        {
+          "name": "theme",
+          "type": "Theme",
+          "default": "FUYING",
+          "description": "Arial + 回退链；正文 size 12 白字黑边 y=-0.82；强调词 size 14 y=-0.58；无动画。"
+        },
+        {
+          "name": "palette",
+          "type": "enum set",
+          "default": "blue/red/yellow",
+          "description": "亮蓝 #4DA3FF、朱红 #FF5A4A、暖黄 #FFD400，最多三种。"
+        },
+        {
+          "name": "max_chars",
+          "type": "number",
+          "default": "18",
+          "description": "自动分句单条最大字数，0 关闭。"
+        }
+      ],
+      "ai_usage": "用扶鹰字幕主题给这条口播视频做双轨关键词字幕：Arial 优先，缺失时回退微软雅黑并显式记录；正文白字黑边在底部独立正文轨，关键词在独立强调轨重复展示，最多亮蓝、朱红、暖黄三色、无动画。先 --dry-run 校验，确认后写入专用测试草稿；没有口播转写时先要求转写。",
+      "examples": [
+        "给口播转写做扶鹰字幕：--transcript，先 --dry-run。",
+        "需要确认字体是否回退：检查报告 font/font_fallbacks 与后端 font_resolved。"
+      ],
+      "notes": [
+        "剪映内置字体枚举没有 Arial 和微软雅黑，实际落到回退链最后的经典雅黑并记录 font_fallback_used=true。",
+        "与 keyword-captions 共用解析、分句与语义分类逻辑。"
+      ],
+      "docs": "../skills/fuying-captions/SKILL.md",
+      "manifest": "components/fuying-captions/manifest.json"
+    },
+    {
+      "id": "key-point-popup",
+      "name": "重点弹窗",
+      "category": "文字包装",
+      "status": "partial",
+      "summary": "在关键词、数字或结论出现时弹出重点提示：圆角底板使用剪映原生矩形蒙版，文字为原生文字轨，可选原生缩放关键帧做弹出效果。",
+      "tags": [
+        "重点",
+        "关键词",
+        "数字",
+        "结论",
+        "蒙版",
+        "关键帧"
+      ],
+      "native_first": true,
+      "skill": "../skills/key-point-popup/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "关键词 / 时间窗",
+          "圆角底板（原生蒙版）",
+          "原生文字轨 + 缩放关键帧",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "pop",
+          "name": "缩放弹出",
+          "status": "implemented",
+          "description": "底板写入 uniform_scale 关键帧 0.85→1.0（0.18 秒）。"
+        },
+        {
+          "id": "static",
+          "name": "静态弹窗",
+          "status": "implemented",
+          "description": "--no-pop 关闭关键帧。"
+        },
+        {
+          "id": "label",
+          "name": "上方标签",
+          "status": "implemented",
+          "description": "--label 生成独立标签文字轨。"
+        }
+      ],
+      "props": [
+        {
+          "name": "keyword / label",
+          "type": "string",
+          "default": "keyword 必填",
+          "description": "关键词/数字/结论与可选标签。"
+        },
+        {
+          "name": "start / end",
+          "type": "seconds",
+          "default": "必填",
+          "description": "弹窗时间窗。"
+        },
+        {
+          "name": "color",
+          "type": "enum",
+          "default": "yellow",
+          "description": "blue / red / yellow。"
+        },
+        {
+          "name": "pop",
+          "type": "boolean",
+          "default": "true",
+          "description": "是否写缩放关键帧。"
+        }
+      ],
+      "ai_usage": "在关键词、数字或结论处给这条视频加重点弹窗：圆角底板用原生矩形蒙版，文字用原生文字轨，默认加缩放关键帧弹出。先 --dry-run 检查 mask 与关键帧和校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--keyword \"三年\" --label \"数字\" --start 1 --end 3。"
+      ],
+      "notes": [
+        "实验性：原生蒙版与关键帧已通过草稿结构测试，需在真实剪映中确认视觉效果。",
+        "文字本身暂无弹出关键帧。",
+        "状态：实验性（partial）。"
+      ],
+      "docs": "../skills/key-point-popup/SKILL.md",
+      "manifest": "components/key-point-popup/manifest.json"
     },
     {
       "id": "keyword-captions",
@@ -280,6 +584,82 @@
       "manifest": "components/keyword-captions/manifest.json"
     },
     {
+      "id": "opening-hook",
+      "name": "开头钩子包装",
+      "category": "文字包装",
+      "status": "ready",
+      "summary": "在开头叠加标题、钩子、副标题和标签，并用半透明遮罩提高可读性；只增加原生文字与遮罩图层，不剪原视频、不改原声和原有节奏。",
+      "tags": [
+        "开头",
+        "钩子",
+        "标题",
+        "前三秒",
+        "遮罩"
+      ],
+      "native_first": true,
+      "skill": "../skills/opening-hook/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "原视频轨保持不变",
+          "半透明遮罩",
+          "钩子 / 副标题 / 标签原生文字轨",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "hook-title",
+          "name": "主标题钩子",
+          "status": "implemented",
+          "description": "大号粗体原生文字，默认覆盖前 3 秒。"
+        },
+        {
+          "id": "subhook-tag",
+          "name": "副标题与标签",
+          "status": "implemented",
+          "description": "可选副标题与暖黄色小标签。"
+        },
+        {
+          "id": "scrim",
+          "name": "半透明遮罩",
+          "status": "implemented",
+          "description": "纯色图层透明度 0-1 可调，--scrim-alpha 0 关闭。"
+        }
+      ],
+      "props": [
+        {
+          "name": "hook / subhook / tag",
+          "type": "string",
+          "default": "hook 必填",
+          "description": "开头主标题、副标题与顶部标签。"
+        },
+        {
+          "name": "hook_duration / start",
+          "type": "seconds",
+          "default": "3.0 / 0.0",
+          "description": "钩子覆盖时间窗。"
+        },
+        {
+          "name": "scrim_alpha",
+          "type": "number",
+          "default": "0.42",
+          "description": "半透明黑遮罩透明度，0 关闭。"
+        }
+      ],
+      "ai_usage": "给这条视频做开头钩子包装：叠加原生钩子标题、副标题、标签和半透明遮罩，覆盖前 3 秒；原视频轨保持完整时长、原声和原有节奏不变。先 --dry-run 检查轨道与 source_preserved=true，确认后写入专用测试草稿。",
+      "examples": [
+        "用户要“前三秒重点包装”：--hook --subhook --tag，默认 3 秒。",
+        "不想压暗画面：--scrim-alpha 0。"
+      ],
+      "notes": [
+        "不包含逐字动画；只做静态文字叠加。",
+        "基础视频轨不被裁剪、不变速、不静音。"
+      ],
+      "docs": "../skills/opening-hook/SKILL.md",
+      "manifest": "components/opening-hook/manifest.json"
+    },
+    {
       "id": "pause-tightening",
       "name": "口播停顿收紧",
       "category": "节奏",
@@ -411,6 +791,162 @@
       ],
       "docs": "../docs/NATIVE_FIRST.md",
       "manifest": "components/pause-tightening/manifest.json"
+    },
+    {
+      "id": "progress-indicator",
+      "name": "进度指示条",
+      "category": "文字包装",
+      "status": "ready",
+      "summary": "进度条、章节进度和步骤进度：底条加填充条（原生纯色图层）与可选进度标签文字轨；支持静态进度和按章节分段进度。",
+      "tags": [
+        "进度条",
+        "章节进度",
+        "步骤进度",
+        "进度"
+      ],
+      "native_first": true,
+      "skill": "../skills/progress-indicator/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "进度值或章节表",
+          "底条 + 填充条",
+          "进度标签文字轨",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "static",
+          "name": "静态进度",
+          "status": "implemented",
+          "description": "--progress 0-1 计算填充宽度与左对齐位置。"
+        },
+        {
+          "id": "chapters",
+          "name": "章节/步骤进度",
+          "status": "implemented",
+          "description": "--chapters 按章节分段填充并显示“标题（i/N）”标签。"
+        }
+      ],
+      "props": [
+        {
+          "name": "progress",
+          "type": "number",
+          "default": "0.5",
+          "description": "0-1 的进度值。"
+        },
+        {
+          "name": "chapters",
+          "type": "Chapter[]",
+          "default": "无",
+          "description": "章节表，传入时按章节分段进度。"
+        },
+        {
+          "name": "position_y",
+          "type": "number",
+          "default": "0.86",
+          "description": "进度条垂直位置。"
+        },
+        {
+          "name": "color",
+          "type": "color",
+          "default": "#4DA3FF",
+          "description": "填充条颜色。"
+        }
+      ],
+      "ai_usage": "给这条视频加进度指示条：静态进度或章节分段进度，底条与填充条为原生纯色图层，标签为原生文字轨。先 --dry-run 检查填充宽度、位置与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--progress 0.65 --label \"已完成 65%\"。",
+        "--chapters 章节表 生成章节进度与标签。"
+      ],
+      "notes": [
+        "没有连续增长关键帧；静态进度或按章节分段跳变。",
+        "底条/填充条为纯色图片图层。"
+      ],
+      "docs": "../skills/progress-indicator/SKILL.md",
+      "manifest": "components/progress-indicator/manifest.json"
+    },
+    {
+      "id": "quote-card",
+      "name": "金句 / 引用卡片",
+      "category": "文字包装",
+      "status": "ready",
+      "summary": "在指定时间窗口展示金句/引用卡片：背景板（纯黑或图片）+ 强调线 + 原生金句文字轨 + 出处文字轨，文字不烘焙进背景图。",
+      "tags": [
+        "金句",
+        "引用",
+        "卡片",
+        "强调",
+        "原生文字轨"
+      ],
+      "native_first": true,
+      "skill": "../skills/quote-card/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "时间窗与金句文案",
+          "背景板 + 强调线",
+          "金句 / 出处原生文字轨",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "solid-card",
+          "name": "纯色底板",
+          "status": "implemented",
+          "description": "默认黑色半透明底板 + 黄色强调线。"
+        },
+        {
+          "id": "image-card",
+          "name": "图片底板",
+          "status": "implemented",
+          "description": "--background-image 用图片做卡片底板，文字保持独立。"
+        },
+        {
+          "id": "attribution",
+          "name": "出处",
+          "status": "implemented",
+          "description": "--attribution 生成独立出处文字轨。"
+        }
+      ],
+      "props": [
+        {
+          "name": "quote / attribution",
+          "type": "string",
+          "default": "quote 必填",
+          "description": "金句正文与出处。"
+        },
+        {
+          "name": "start / end",
+          "type": "seconds",
+          "default": "0 / 视频结尾",
+          "description": "展示时间窗。"
+        },
+        {
+          "name": "position_y",
+          "type": "number",
+          "default": "0.0",
+          "description": "卡片垂直位置。"
+        },
+        {
+          "name": "background",
+          "type": "color | image",
+          "default": "#000000",
+          "description": "底板颜色或图片。"
+        }
+      ],
+      "ai_usage": "在指定时间窗给这条视频加金句卡片：背景板 + 强调线 + 原生金句文字轨 + 出处轨，文字不能烘焙进背景图。先 --dry-run 检查轨道和时间窗，确认后写入专用测试草稿。",
+      "examples": [
+        "用户说“2 到 6 秒弹出这句话”：--quote --attribution --start 2 --end 6。"
+      ],
+      "notes": [
+        "静态卡片，不支持多色富文本。",
+        "底板可继续在剪映调整位置与缩放。"
+      ],
+      "docs": "../skills/quote-card/SKILL.md",
+      "manifest": "components/quote-card/manifest.json"
     },
     {
       "id": "split-screen",
@@ -557,6 +1093,150 @@
       ],
       "docs": "../docs/NATIVE_FIRST.md",
       "manifest": "components/split-screen/manifest.json"
+    },
+    {
+      "id": "step-card",
+      "name": "步骤清单卡片",
+      "category": "文字包装",
+      "status": "ready",
+      "summary": "1、2、3 步骤、清单和编号要点：每步一条原生纯色行底板加编号标题与可选说明文字轨，可带卡片标题。",
+      "tags": [
+        "步骤",
+        "清单",
+        "编号",
+        "教程",
+        "要点"
+      ],
+      "native_first": true,
+      "skill": "../skills/step-card/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "步骤标题与说明",
+          "每步行底板",
+          "编号标题 / 说明原生文字轨",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "steps",
+          "name": "编号步骤",
+          "status": "implemented",
+          "description": "1-5 步，每步可带说明。"
+        },
+        {
+          "id": "with-title",
+          "name": "带卡片标题",
+          "status": "implemented",
+          "description": "--title 生成顶部标题轨。"
+        }
+      ],
+      "props": [
+        {
+          "name": "steps",
+          "type": "(title, detail)[]",
+          "default": "必填",
+          "description": "1-5 个步骤，detail 可省略。"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "无",
+          "description": "卡片标题。"
+        },
+        {
+          "name": "start / end",
+          "type": "seconds",
+          "default": "0 / 视频结尾",
+          "description": "展示时间窗。"
+        }
+      ],
+      "ai_usage": "给这条视频加编号步骤/清单卡片：每步一条纯色行底板加编号标题与说明原生文字轨。先 --dry-run 检查轨道与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--step \"写脚本|先定主题\" --step \"拍素材|注意收音\" --title \"三步搞定\"。"
+      ],
+      "notes": [
+        "最多 5 步；每步底板与文字在独立轨道，避免同轨重叠。"
+      ],
+      "docs": "../skills/step-card/SKILL.md",
+      "manifest": "components/step-card/manifest.json"
+    },
+    {
+      "id": "summary-card",
+      "name": "静态摘要卡片",
+      "category": "文字包装",
+      "status": "ready",
+      "summary": "从口播稿或转写提炼静态标题、摘要和 2–4 条要点，生成黑色或图片背景板 + 原生文字轨的摘要卡片；文字始终是剪映原生文字轨，不烘焙进图片。",
+      "tags": [
+        "摘要",
+        "要点",
+        "标题",
+        "黑板",
+        "原生文字轨"
+      ],
+      "native_first": true,
+      "skill": "../skills/summary-card/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "口播转写 / 显式文案",
+          "提炼标题·摘要·要点",
+          "背景板 + 原生文字轨",
+          "原生图片底板 + 可编辑文字"
+        ]
+      },
+      "variants": [
+        {
+          "id": "explicit",
+          "name": "显式文案",
+          "status": "implemented",
+          "description": "--title / --summary / --point 2-4 条。"
+        },
+        {
+          "id": "transcript-extract",
+          "name": "转写提炼",
+          "status": "implemented",
+          "description": "标题取首句首分句、摘要取首句、要点取最长 2-4 句，不改写不新增。"
+        },
+        {
+          "id": "image-background",
+          "name": "图片背景板",
+          "status": "implemented",
+          "description": "--background-image 用图片做底板，文字仍是独立原生文字轨。"
+        }
+      ],
+      "props": [
+        {
+          "name": "title / summary / points",
+          "type": "string / string / string[]",
+          "default": "从转写提炼",
+          "description": "静态卡片文案；要点最多 4 条。"
+        },
+        {
+          "name": "start / end",
+          "type": "seconds",
+          "default": "0 / 视频结尾",
+          "description": "卡片展示时间窗。"
+        },
+        {
+          "name": "background",
+          "type": "color | image",
+          "default": "#000000",
+          "description": "默认纯黑背景板，也可用图片。"
+        }
+      ],
+      "ai_usage": "用 summary-card 给这条口播做静态摘要卡：从口播转写或显式文案提炼标题、摘要和 2–4 条要点，生成黑色或图片背景板加独立原生文字轨；文字不能烘焙进背景图。先 --dry-run 检查轨道和校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "用户给标题和三条要点：--title --summary --point×3，先 --dry-run。",
+        "只给口播转写：自动提炼标题/摘要/要点，人工确认后再写入。"
+      ],
+      "notes": [
+        "静态卡片不逐句切换。",
+        "纯色底板是 Resources 内图片素材，原生可调图层。"
+      ],
+      "docs": "../skills/summary-card/SKILL.md",
+      "manifest": "components/summary-card/manifest.json"
     },
     {
       "id": "yanbo-three-color",

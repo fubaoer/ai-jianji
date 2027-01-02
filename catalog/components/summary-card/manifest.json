@@ -1,0 +1,25 @@
+{
+  "id": "summary-card",
+  "name": "静态摘要卡片",
+  "category": "文字包装",
+  "status": "ready",
+  "summary": "从口播稿或转写提炼静态标题、摘要和 2–4 条要点，生成黑色或图片背景板 + 原生文字轨的摘要卡片；文字始终是剪映原生文字轨，不烘焙进图片。",
+  "tags": ["摘要", "要点", "标题", "黑板", "原生文字轨"],
+  "native_first": true,
+  "skill": "../skills/summary-card/SKILL.md",
+  "preview": { "type": "flow", "steps": ["口播转写 / 显式文案", "提炼标题·摘要·要点", "背景板 + 原生文字轨", "原生图片底板 + 可编辑文字"] },
+  "variants": [
+    { "id": "explicit", "name": "显式文案", "status": "implemented", "description": "--title / --summary / --point 2-4 条。" },
+    { "id": "transcript-extract", "name": "转写提炼", "status": "implemented", "description": "标题取首句首分句、摘要取首句、要点取最长 2-4 句，不改写不新增。" },
+    { "id": "image-background", "name": "图片背景板", "status": "implemented", "description": "--background-image 用图片做底板，文字仍是独立原生文字轨。" }
+  ],
+  "props": [
+    { "name": "title / summary / points", "type": "string / string / string[]", "default": "从转写提炼", "description": "静态卡片文案；要点最多 4 条。" },
+    { "name": "start / end", "type": "seconds", "default": "0 / 视频结尾", "description": "卡片展示时间窗。" },
+    { "name": "background", "type": "color | image", "default": "#000000", "description": "默认纯黑背景板，也可用图片。" }
+  ],
+  "ai_usage": "用 summary-card 给这条口播做静态摘要卡：从口播转写或显式文案提炼标题、摘要和 2–4 条要点，生成黑色或图片背景板加独立原生文字轨；文字不能烘焙进背景图。先 --dry-run 检查轨道和校验报告，确认后写入专用测试草稿。",
+  "examples": ["用户给标题和三条要点：--title --summary --point×3，先 --dry-run。", "只给口播转写：自动提炼标题/摘要/要点，人工确认后再写入。"],
+  "notes": ["静态卡片不逐句切换。", "纯色底板是 Resources 内图片素材，原生可调图层。"],
+  "docs": "../skills/summary-card/SKILL.md"
+}

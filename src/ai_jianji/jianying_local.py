@@ -9,6 +9,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
+from .jianying import seconds_to_us
+
 
 class JianyingBackendError(RuntimeError):
     """剪映本地后端无法安全完成操作。"""
@@ -167,6 +169,7 @@ class LocalJianyingBackend:
         self._existing_target_meta: dict[str, Any] | None = None
         self._video_tracks: set[str] = set()
         self._text_tracks: set[str] = set()
+        self._audio_tracks: set[str] = set()
         self._canvas_width = 0
         self._canvas_height = 0
         self._written_operations: list[dict[str, Any]] = []
@@ -236,6 +239,7 @@ class LocalJianyingBackend:
         self._existing_target_meta = existing_target_meta
         self._video_tracks = set()
         self._text_tracks = set()
+        self._audio_tracks = set()
         self._canvas_width = int(payload["width"])
         self._canvas_height = int(payload["height"])
         self._written_operations = []
@@ -260,7 +264,12 @@ class LocalJianyingBackend:
         metadata = payload.get("metadata") or {}
         color = str(metadata.get("solid_color") or "#000000")
         role = str(payload.get("track_role") or "")
-        if role in {"split_top", "split_bottom"}:
+        explicit_width = metadata.get("solid_width")
+        explicit_height = metadata.get("solid_height")
+        if explicit_width or explicit_height:
+            width = max(1, int(explicit_width or self._canvas_width))
+            height = max(1, int(explicit_height or self._canvas_height))
+        elif role in {"split_top", "split_bottom"}:
             width = self._canvas_width
             height = max(1, self._canvas_height // 2)
         elif role in {"split_left", "split_right"}:
@@ -300,10 +309,13 @@ class LocalJianyingBackend:
         duration_us = (
             int(requested_duration) if requested_duration is not None else None
         )
+        speed = float(payload.get("speed") or 1.0)
         if start_us < 0:
             raise ValueError("Video start time cannot be negative")
         if source_start_us < 0:
             raise ValueError("Video source start time cannot be negative")
+        if speed <= 0:
+            raise ValueError("Video speed must be positive")
         if duration_us is not None and duration_us <= 0:
             raise ValueError("Video duration must be positive")
 
@@ -315,10 +327,17 @@ class LocalJianyingBackend:
                 "Video source start is beyond material duration: "
                 f"{source_start_us} >= {material_duration_us}"
             )
+        max_target_duration_us = int(available_duration_us / speed)
+        if max_target_duration_us <= 0:
+            raise ValueError("Video source range is too short for the requested speed")
         if duration_us is None:
-            duration_us = available_duration_us
+            duration_us = max_target_duration_us
         requested_duration_us = duration_us
-        duration_us = min(duration_us, available_duration_us)
+        duration_us = min(duration_us, max_target_duration_us)
+        source_duration_us = min(
+            available_duration_us,
+            int(round(duration_us * speed)),
+        )
 
         crop_payload = payload.get("crop")
         if crop_payload:
@@ -343,14 +362,76 @@ class LocalJianyingBackend:
             self._video_tracks.add(track_name)
 
         target_range = draft.Timerange(start_us, duration_us)
-        source_range = draft.Timerange(source_start_us, duration_us)
+        source_range = draft.Timerange(source_start_us, source_duration_us)
         segment = draft.VideoSegment(
             material,
             target_range,
             source_timerange=source_range,
+            speed=speed,
             volume=float(payload.get("volume", 1.0)),
             clip_settings=clip_settings,
         )
+
+        applied_keyframes = self._apply_video_keyframes(
+            draft,
+            segment,
+            payload.get("keyframes") or [],
+            duration_us,
+        )
+        mask_payload = payload.get("mask")
+        if mask_payload:
+            mask_name = str(mask_payload.get("type"))
+            mask_type = draft.MaskType.__members__.get(mask_name)
+            if mask_type is None:
+                raise ValueError(f"Unsupported mask type: {mask_name}")
+            mask_kwargs: dict[str, Any] = {
+                "center_x": float(mask_payload.get("center_x", 0.0)),
+                "center_y": float(mask_payload.get("center_y", 0.0)),
+                "size": float(mask_payload.get("size", 0.5)),
+                "rotation": float(mask_payload.get("rotation", 0.0)),
+                "feather": float(mask_payload.get("feather", 0.0)),
+                "invert": bool(mask_payload.get("invert", False)),
+            }
+            if mask_payload.get("rect_width") is not None:
+                mask_kwargs["rect_width"] = float(mask_payload["rect_width"])
+            if mask_payload.get("round_corner") is not None:
+                mask_kwargs["round_corner"] = float(mask_payload["round_corner"])
+            segment.add_mask(mask_type, **mask_kwargs)
+
+        transition_payload = payload.get("transition")
+        if transition_payload:
+            transition_name = str(transition_payload.get("type"))
+            transition_type = draft.TransitionType.__members__.get(transition_name)
+            if transition_type is None:
+                raise ValueError(f"Unsupported transition type: {transition_name}")
+            transition_duration = transition_payload.get("duration")
+            segment.add_transition(
+                transition_type,
+                duration=(
+                    seconds_to_us(float(transition_duration))
+                    if transition_duration is not None
+                    else None
+                ),
+            )
+
+        filter_payload = payload.get("filter")
+        if filter_payload:
+            filter_name = str(filter_payload.get("type"))
+            filter_type = draft.FilterType.__members__.get(filter_name)
+            if filter_type is None:
+                raise ValueError(f"Unsupported filter type: {filter_name}")
+            segment.add_filter(
+                filter_type,
+                float(filter_payload.get("intensity", 100.0)),
+            )
+
+        fade_in_us = int(payload.get("fade_in_us") or 0)
+        fade_out_us = int(payload.get("fade_out_us") or 0)
+        if fade_in_us > 0 or fade_out_us > 0:
+            if fade_in_us + fade_out_us > duration_us:
+                raise ValueError("Video fade durations exceed segment duration")
+            segment.add_fade(fade_in_us, fade_out_us)
+
         self._script.add_segment(segment, track_name)
 
         operation = {
@@ -362,32 +443,174 @@ class LocalJianyingBackend:
             "duration_us": duration_us,
             "duration_clamped": duration_us != requested_duration_us,
             "source_start_us": source_start_us,
+            "source_duration_us": source_duration_us,
+            "speed": speed,
             "material_duration_us": material_duration_us,
             "volume": float(payload.get("volume", 1.0)),
             "crop": crop_payload,
             "transform": transform,
+            "keyframes": applied_keyframes,
+            "mask": mask_payload,
+            "transition": transition_payload,
+            "filter": filter_payload,
+            "fade_in_us": fade_in_us,
+            "fade_out_us": fade_out_us,
             "material_id": material.material_id,
             "segment_id": segment.segment_id,
         }
         self._written_operations.append(operation)
         return operation
 
-    def add_audio(self, payload: dict[str, Any]) -> Any:
-        raise NotImplementedError("本地剪映后端暂未实现独立音频轨")
-
-    def _resolve_font(self, draft: Any, font_name: str) -> Any:
-        font = draft.FontType.__members__.get(font_name)
-        if font is None:
-            lowered = font_name.casefold()
-            for name, member in draft.FontType.__members__.items():
-                if name.casefold() == lowered:
-                    font = member
-                    break
-        if font is None:
-            raise JianyingBackendError(
-                f"剪映内置字体中没有找到：{font_name!r}"
+    def _apply_video_keyframes(
+        self,
+        draft: Any,
+        segment: Any,
+        keyframes: list[dict[str, Any]],
+        duration_us: int,
+    ) -> list[dict[str, Any]]:
+        applied: list[dict[str, Any]] = []
+        for item in keyframes:
+            property_name = str(item["property"])
+            member = draft.KeyframeProperty.__members__.get(property_name)
+            if member is None:
+                raise ValueError(f"Unsupported keyframe property: {property_name}")
+            offset_us = int(item["time_offset_us"])
+            if offset_us < 0 or offset_us > duration_us:
+                raise ValueError(
+                    f"Keyframe offset is outside segment duration: {offset_us}"
+                )
+            value = float(item["value"])
+            segment.add_keyframe(member, offset_us, value)
+            applied.append(
+                {
+                    "property": property_name,
+                    "time_offset_us": offset_us,
+                    "value": value,
+                }
             )
-        return font
+        return applied
+
+    def add_audio(self, payload: dict[str, Any]) -> dict[str, Any]:
+        self._require_script()
+        draft = _load_pyjianyingdraft()
+
+        source = Path(str(payload["src"])).expanduser().resolve()
+        if not source.is_file():
+            raise FileNotFoundError(f"音频素材不存在：{source}")
+
+        track_name = str(payload["track_name"])
+        start_us = int(payload.get("start_time_us") or 0)
+        source_start_us = int(payload.get("source_start_time_us") or 0)
+        speed = float(payload.get("speed") or 1.0)
+        volume = float(payload.get("volume", 1.0))
+        if start_us < 0:
+            raise ValueError("Audio start time cannot be negative")
+        if source_start_us < 0:
+            raise ValueError("Audio source start time cannot be negative")
+        if speed <= 0:
+            raise ValueError("Audio speed must be positive")
+        if volume < 0:
+            raise ValueError("Audio volume cannot be negative")
+
+        material = draft.AudioMaterial(str(source))
+        material_duration_us = int(material.duration)
+        available_duration_us = material_duration_us - source_start_us
+        if available_duration_us <= 0:
+            raise ValueError(
+                "Audio source start is beyond material duration: "
+                f"{source_start_us} >= {material_duration_us}"
+            )
+        max_target_us = int(available_duration_us / speed)
+        if max_target_us <= 0:
+            raise ValueError("Audio source range is too short for the requested speed")
+        requested_duration = payload.get("duration_us")
+        duration_us = (
+            int(requested_duration) if requested_duration is not None else max_target_us
+        )
+        if duration_us <= 0:
+            raise ValueError("Audio duration must be positive")
+        requested_duration_us = duration_us
+        duration_us = min(duration_us, max_target_us)
+        source_duration_us = min(
+            available_duration_us,
+            int(round(duration_us * speed)),
+        )
+
+        if track_name not in self._audio_tracks:
+            self._script.append_track(
+                draft.TrackSpec(draft.TrackType.audio, name=track_name)
+            )
+            self._audio_tracks.add(track_name)
+
+        segment = draft.AudioSegment(
+            material,
+            draft.Timerange(start_us, duration_us),
+            source_timerange=draft.Timerange(source_start_us, source_duration_us),
+            speed=speed,
+            volume=volume,
+        )
+        applied_keyframes: list[dict[str, Any]] = []
+        for item in payload.get("keyframes") or []:
+            offset_us = int(item["time_offset_us"])
+            if offset_us < 0 or offset_us > duration_us:
+                raise ValueError(
+                    f"Audio keyframe offset is outside segment duration: {offset_us}"
+                )
+            value = float(item["value"])
+            segment.add_keyframe(offset_us, value)
+            applied_keyframes.append(
+                {"time_offset_us": offset_us, "value": value}
+            )
+        fade_in_us = int(payload.get("fade_in_us") or 0)
+        fade_out_us = int(payload.get("fade_out_us") or 0)
+        if fade_in_us > 0 or fade_out_us > 0:
+            if fade_in_us + fade_out_us > duration_us:
+                raise ValueError("Audio fade durations exceed segment duration")
+            segment.add_fade(fade_in_us, fade_out_us)
+        self._script.add_segment(segment, track_name)
+
+        operation = {
+            "kind": "add_audio",
+            "track_name": track_name,
+            "clip_id": payload.get("clip_id"),
+            "src": str(source),
+            "requested_duration_us": requested_duration_us,
+            "duration_us": duration_us,
+            "duration_clamped": duration_us != requested_duration_us,
+            "source_start_us": source_start_us,
+            "source_duration_us": source_duration_us,
+            "speed": speed,
+            "material_duration_us": material_duration_us,
+            "volume": volume,
+            "fade_in_us": fade_in_us,
+            "fade_out_us": fade_out_us,
+            "keyframes": applied_keyframes,
+            "material_id": material.material_id,
+            "segment_id": segment.segment_id,
+        }
+        self._written_operations.append(operation)
+        return operation
+
+    def _resolve_font(
+        self,
+        draft: Any,
+        font_name: str,
+        fallbacks: tuple[str, ...] = (),
+    ) -> tuple[Any, str, bool]:
+        candidates = [font_name]
+        for name in fallbacks:
+            if name and name not in candidates:
+                candidates.append(name)
+        members = draft.FontType.__members__
+        lowered = {name.casefold(): member for name, member in members.items()}
+        for index, candidate in enumerate(candidates):
+            font = members.get(candidate) or lowered.get(candidate.casefold())
+            if font is not None:
+                return font, candidate, index > 0
+        raise JianyingBackendError(
+            f"剪映内置字体中没有找到：{font_name!r}"
+            f"（已尝试回退：{', '.join(candidates[1:]) or '无'}）"
+        )
 
     def add_text(self, payload: dict[str, Any]) -> dict[str, Any]:
         self._require_script()
@@ -403,9 +626,14 @@ class LocalJianyingBackend:
 
         style_payload = payload.get("style") or {}
         stroke_payload = style_payload.get("stroke") or {}
-        font = self._resolve_font(
+        requested_font = str(style_payload.get("font") or "烟波宋")
+        font_fallbacks = tuple(
+            str(item) for item in (style_payload.get("font_fallbacks") or ())
+        )
+        font, resolved_font, font_fallback_used = self._resolve_font(
             draft,
-            str(style_payload.get("font") or "烟波宋"),
+            requested_font,
+            font_fallbacks,
         )
         style = draft.TextStyle(
             size=float(style_payload.get("size", 12.0)),
@@ -454,7 +682,10 @@ class LocalJianyingBackend:
             "track_role": payload.get("track_role"),
             "text": str(payload["text"]),
             "duration_us": duration_us,
-            "font": style_payload.get("font"),
+            "font": requested_font,
+            "font_resolved": resolved_font,
+            "font_fallbacks": list(font_fallbacks),
+            "font_fallback_used": font_fallback_used,
             "segment_id": segment.segment_id,
         }
         self._written_operations.append(operation)
@@ -558,4 +789,5 @@ class LocalJianyingBackend:
         self._staging_root = None
         self._staging_project = None
         self._text_tracks = set()
+        self._audio_tracks = set()
         return result

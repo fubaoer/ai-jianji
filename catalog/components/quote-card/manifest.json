@@ -1,0 +1,26 @@
+{
+  "id": "quote-card",
+  "name": "金句 / 引用卡片",
+  "category": "文字包装",
+  "status": "ready",
+  "summary": "在指定时间窗口展示金句/引用卡片：背景板（纯黑或图片）+ 强调线 + 原生金句文字轨 + 出处文字轨，文字不烘焙进背景图。",
+  "tags": ["金句", "引用", "卡片", "强调", "原生文字轨"],
+  "native_first": true,
+  "skill": "../skills/quote-card/SKILL.md",
+  "preview": { "type": "flow", "steps": ["时间窗与金句文案", "背景板 + 强调线", "金句 / 出处原生文字轨", "dry-run 校验"] },
+  "variants": [
+    { "id": "solid-card", "name": "纯色底板", "status": "implemented", "description": "默认黑色半透明底板 + 黄色强调线。" },
+    { "id": "image-card", "name": "图片底板", "status": "implemented", "description": "--background-image 用图片做卡片底板，文字保持独立。" },
+    { "id": "attribution", "name": "出处", "status": "implemented", "description": "--attribution 生成独立出处文字轨。" }
+  ],
+  "props": [
+    { "name": "quote / attribution", "type": "string", "default": "quote 必填", "description": "金句正文与出处。" },
+    { "name": "start / end", "type": "seconds", "default": "0 / 视频结尾", "description": "展示时间窗。" },
+    { "name": "position_y", "type": "number", "default": "0.0", "description": "卡片垂直位置。" },
+    { "name": "background", "type": "color | image", "default": "#000000", "description": "底板颜色或图片。" }
+  ],
+  "ai_usage": "在指定时间窗给这条视频加金句卡片：背景板 + 强调线 + 原生金句文字轨 + 出处轨，文字不能烘焙进背景图。先 --dry-run 检查轨道和时间窗，确认后写入专用测试草稿。",
+  "examples": ["用户说“2 到 6 秒弹出这句话”：--quote --attribution --start 2 --end 6。"],
+  "notes": ["静态卡片，不支持多色富文本。", "底板可继续在剪映调整位置与缩放。"],
+  "docs": "../skills/quote-card/SKILL.md"
+}

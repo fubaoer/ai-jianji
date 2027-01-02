@@ -68,18 +68,22 @@ class TextStyle:
     letter_spacing: float = 0.0
     line_spacing: float = 0.02
     animation: str | None = None
+    font_fallbacks: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if isinstance(self.color, str):
             object.__setattr__(self, "color", Color(self.color))
         if isinstance(self.stroke, dict):
             object.__setattr__(self, "stroke", Stroke(**self.stroke))
+        if isinstance(self.font_fallbacks, str):
+            object.__setattr__(self, "font_fallbacks", (self.font_fallbacks,))
         if self.size <= 0:
             raise ValueError("Text size must be positive")
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "font": self.font,
+            "font_fallbacks": list(self.font_fallbacks),
             "size": self.size,
             "color": self.color.to_dict(),
             "stroke": self.stroke.to_dict(),
@@ -236,6 +240,124 @@ class ClipTransform:
         }
 
 
+KEYFRAME_PROPERTIES = (
+    "alpha",
+    "brightness",
+    "contrast",
+    "position_x",
+    "position_y",
+    "rotation",
+    "saturation",
+    "scale_x",
+    "scale_y",
+    "uniform_scale",
+    "volume",
+)
+MASK_TYPES = ("矩形", "圆形", "线性", "镜面", "爱心", "星形")
+
+
+@dataclass(frozen=True)
+class Keyframe:
+    """剪映原生关键帧：属性、相对片段起点的时间偏移（秒）与数值。"""
+
+    property: str
+    time_offset: float
+    value: float
+
+    def __post_init__(self) -> None:
+        if self.property not in KEYFRAME_PROPERTIES:
+            raise ValueError(f"Unsupported keyframe property: {self.property!r}")
+        if self.time_offset < 0:
+            raise ValueError("Keyframe time_offset cannot be negative")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "property": self.property,
+            "time_offset": round(self.time_offset, 3),
+            "value": self.value,
+        }
+
+
+@dataclass(frozen=True)
+class MaskSpec:
+    """剪映原生蒙版参数；type 使用剪映中文枚举名（矩形/圆形/线性/镜面/爱心/星形）。"""
+
+    type: str
+    center_x: float = 0.0
+    center_y: float = 0.0
+    size: float = 0.5
+    rotation: float = 0.0
+    feather: float = 0.0
+    invert: bool = False
+    rect_width: float | None = None
+    round_corner: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.type not in MASK_TYPES:
+            raise ValueError(f"Unsupported mask type: {self.type!r}")
+        if self.size <= 0:
+            raise ValueError("Mask size must be positive")
+        if not 0.0 <= self.feather <= 100.0:
+            raise ValueError("Mask feather must be within [0, 100]")
+        if self.rect_width is not None:
+            if self.type != "矩形":
+                raise ValueError("rect_width 仅适用于矩形蒙版")
+            if self.rect_width <= 0:
+                raise ValueError("Mask rect_width must be positive")
+        if self.round_corner is not None:
+            if self.type != "矩形":
+                raise ValueError("round_corner 仅适用于矩形蒙版")
+            if not 0.0 <= self.round_corner <= 100.0:
+                raise ValueError("Mask round_corner must be within [0, 100]")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "type": self.type,
+            "center_x": self.center_x,
+            "center_y": self.center_y,
+            "size": self.size,
+            "rotation": self.rotation,
+            "feather": self.feather,
+            "invert": self.invert,
+            "rect_width": self.rect_width,
+            "round_corner": self.round_corner,
+        }
+
+
+@dataclass(frozen=True)
+class TransitionSpec:
+    """剪映原生转场：type 使用剪映中文枚举名，添加在前一段素材末尾。"""
+
+    type: str
+    duration: float | None = None
+
+    def __post_init__(self) -> None:
+        if not self.type:
+            raise ValueError("Transition type is required")
+        if self.duration is not None and self.duration <= 0:
+            raise ValueError("Transition duration must be positive")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"type": self.type, "duration": self.duration}
+
+
+@dataclass(frozen=True)
+class FilterSpec:
+    """剪映原生滤镜：type 使用剪映中文枚举名，intensity 范围 0-100。"""
+
+    type: str
+    intensity: float = 100.0
+
+    def __post_init__(self) -> None:
+        if not self.type:
+            raise ValueError("Filter type is required")
+        if not 0.0 <= self.intensity <= 100.0:
+            raise ValueError("Filter intensity must be within [0, 100]")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"type": self.type, "intensity": self.intensity}
+
+
 @dataclass(frozen=True)
 class MediaClip:
     id: str
@@ -248,10 +370,23 @@ class MediaClip:
     crop: VideoCrop | None = None
     transform: ClipTransform | None = None
     source_start: float = 0.0
+    speed: float = 1.0
+    fade_in: float = 0.0
+    fade_out: float = 0.0
+    keyframes: tuple[Keyframe, ...] = ()
+    mask: MaskSpec | None = None
+    transition: TransitionSpec | None = None
+    filter: FilterSpec | None = None
 
     def __post_init__(self) -> None:
         if self.source_start < 0:
             raise ValueError("MediaClip source_start cannot be negative")
+        if self.speed <= 0:
+            raise ValueError("MediaClip speed must be positive")
+        if self.fade_in < 0 or self.fade_out < 0:
+            raise ValueError("MediaClip fade durations cannot be negative")
+        if isinstance(self.keyframes, list):
+            object.__setattr__(self, "keyframes", tuple(self.keyframes))
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -261,6 +396,15 @@ class MediaClip:
             "start": self.start,
             "duration": self.duration,
             "source_start": self.source_start,
+            "speed": self.speed,
+            "fade_in": self.fade_in,
+            "fade_out": self.fade_out,
+            "keyframes": [item.to_dict() for item in self.keyframes],
+            "mask": self.mask.to_dict() if self.mask is not None else None,
+            "transition": (
+                self.transition.to_dict() if self.transition is not None else None
+            ),
+            "filter": self.filter.to_dict() if self.filter is not None else None,
             "volume": self.volume,
             "fit": self.fit,
             "metadata": self.metadata,

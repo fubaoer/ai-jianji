@@ -8,13 +8,17 @@ from .core import (
     ClipTransform,
     Color,
     Cue,
+    FilterSpec,
+    Keyframe,
     KeywordCue,
+    MaskSpec,
     MediaClip,
     SafeArea,
     TextCue,
     TextStyle,
     Timeline,
     Track,
+    TransitionSpec,
     VideoCrop,
 )
 from .themes import SAFE_VERTICAL_3X4, YANBO_THREE_COLOR, Theme
@@ -32,6 +36,11 @@ class Video:
     crop: VideoCrop | None = None
     transform: ClipTransform | None = None
     source_start: float = 0.0
+    speed: float = 1.0
+    keyframes: tuple[Keyframe, ...] = ()
+    mask: MaskSpec | None = None
+    transition: TransitionSpec | None = None
+    filter: FilterSpec | None = None
 
     def build(self) -> Track:
         return Track(
@@ -45,10 +54,59 @@ class Video:
                     start=self.start,
                     duration=self.duration,
                     source_start=self.source_start,
+                    speed=self.speed,
+                    keyframes=self.keyframes,
+                    mask=self.mask,
+                    transition=self.transition,
+                    filter=self.filter,
                     volume=self.volume,
                     fit=self.fit,
                     crop=self.crop,
                     transform=self.transform,
+                ),
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class Audio:
+    """独立音频轨片段：BGM / 音效，支持原生音量、淡入淡出与音量关键帧。"""
+
+    src: str
+    clip_id: str = "audio"
+    track_name: str = "音频"
+    start: float = 0.0
+    duration: float | None = None
+    source_start: float = 0.0
+    volume: float = 1.0
+    speed: float = 1.0
+    fade_in: float = 0.0
+    fade_out: float = 0.0
+    keyframes: tuple[Keyframe, ...] = ()
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    def build(self) -> Track:
+        if not self.src:
+            raise ValueError("Audio src is required")
+        if self.volume < 0:
+            raise ValueError("Audio volume cannot be negative")
+        return Track(
+            name=self.track_name,
+            kind="audio",
+            role="audio",
+            clips=(
+                MediaClip(
+                    id=self.clip_id,
+                    src=self.src,
+                    start=self.start,
+                    duration=self.duration,
+                    source_start=self.source_start,
+                    speed=self.speed,
+                    volume=self.volume,
+                    fade_in=self.fade_in,
+                    fade_out=self.fade_out,
+                    keyframes=self.keyframes,
+                    metadata=self.metadata,
                 ),
             ),
         )
