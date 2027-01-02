@@ -247,6 +247,11 @@ class MediaClip:
     metadata: dict[str, Any] = field(default_factory=dict)
     crop: VideoCrop | None = None
     transform: ClipTransform | None = None
+    source_start: float = 0.0
+
+    def __post_init__(self) -> None:
+        if self.source_start < 0:
+            raise ValueError("MediaClip source_start cannot be negative")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -255,6 +260,7 @@ class MediaClip:
             "src": self.src,
             "start": self.start,
             "duration": self.duration,
+            "source_start": self.source_start,
             "volume": self.volume,
             "fit": self.fit,
             "metadata": self.metadata,
@@ -280,7 +286,14 @@ class Cue:
             raise ValueError(f"Invalid cue range for {self.id}: {self.start}-{self.end}")
 
     def to_dict(self) -> dict[str, Any]:
-        return serialize(self)
+        return {
+            "kind": "cue",
+            "id": self.id,
+            "text": self.text,
+            "start": self.start,
+            "end": self.end,
+            "metadata": self.metadata,
+        }
 
 
 @dataclass(frozen=True)
@@ -303,7 +316,15 @@ class KeywordCue:
             )
 
     def to_dict(self) -> dict[str, Any]:
-        return serialize(self)
+        return {
+            "kind": "keyword_cue",
+            "id": self.id,
+            "text": self.text,
+            "start": self.start,
+            "end": self.end,
+            "color_role": self.color_role,
+            "metadata": self.metadata,
+        }
 
 
 @dataclass(frozen=True)

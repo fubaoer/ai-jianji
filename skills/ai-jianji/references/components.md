@@ -17,6 +17,7 @@ Video(
     track_name="原视频",
     start=0.0,
     duration=None,
+    source_start=0.0,
     volume=1.0,
     fit="contain",
     crop=None,
@@ -25,6 +26,24 @@ Video(
 ```
 
 生成视频轨。需要指定裁剪或位置时，可传 `VideoCrop` 与 `ClipTransform`。
+`source_start` 是源素材入点（秒），写入剪映原生 `source_timerange`。
+
+## TightenedVideo
+
+```python
+from ai_jianji import KeepRange, TightenedVideo
+
+TightenedVideo(
+    source="input.mp4",
+    keep_ranges=(
+        KeepRange(start=0.0, end=2.1, timeline_start=0.0),
+        KeepRange(start=2.4, end=4.1, timeline_start=2.1),
+    ),
+)
+```
+
+把同一条源视频按保留范围切成多段原生片段：每段写入 `source_start` 与收紧后时间线位置，
+不生成预裁代理。通常由 `skills/pause-tightening` 的切点计划生成，不手工拼装。
 
 ## VideoCrop
 
@@ -184,6 +203,9 @@ KeywordEmphasis(
 ```
 
 生成独立强调轨，不修改正文；默认最多三色、无动画。
+
+需要完整可执行流程（口播转写/口播稿 → 正文轨 + 强调轨 → dry-run 计划）时，直接使用
+`skills/keyword-captions/SKILL.md` 与其 `scripts/run.py`，不要手工拼这两条轨。
 
 ## Title
 

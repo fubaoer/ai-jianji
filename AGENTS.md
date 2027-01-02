@@ -54,6 +54,10 @@
 - `docs/PUBLIC_MEDIA_PRIVACY.md`：公开预览中的人脸打码和肖像权规则
 - `skills/ai-jianji/`：供 Codex 读取的项目 Skill
 - `skills/split-screen/`：上下/左右、视频/图片/文字 50:50 二分屏操作 Skill 与执行入口
+- `skills/keyword-captions/`：烟波宋三色关键词字幕操作 Skill 与执行入口
+- `skills/pause-tightening/`：口播停顿收紧操作 Skill 与执行入口
+- `src/ai_jianji/compositions/keyword_captions.py`：关键词字幕的口播解析、关键词匹配与 Timeline 组合
+- `src/ai_jianji/compositions/pause_tightening.py`：停顿/口癖/重复开头检测、切点计划与原生多段视频轨
 
 ## 验证命令
 

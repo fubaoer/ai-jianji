@@ -26,6 +26,19 @@ class JianyingDraftFormatError(JianyingBackendError):
     """目标不是当前后端可以安全处理的明文剪映草稿。"""
 
 
+def _decode_process_output(raw: bytes | str | None) -> str:
+    if raw is None:
+        return ""
+    if isinstance(raw, str):
+        return raw
+    for encoding in ("utf-8", "gbk"):
+        try:
+            return raw.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", errors="replace")
+
+
 def is_jianying_process_running(process_name: str = "JianyingPro") -> bool:
     executable = f"{process_name}.exe"
     if sys.platform == "win32":
@@ -33,12 +46,11 @@ def is_jianying_process_running(process_name: str = "JianyingPro") -> bool:
             result = subprocess.run(
                 ["tasklist", "/FI", f"IMAGENAME eq {executable}", "/NH"],
                 capture_output=True,
-                text=True,
                 timeout=10,
             )
         except (OSError, subprocess.SubprocessError):
             return False
-        return executable.lower() in result.stdout.lower()
+        return executable.lower() in _decode_process_output(result.stdout).lower()
 
     try:
         result = subprocess.run(
@@ -283,20 +295,30 @@ class LocalJianyingBackend:
 
         track_name = str(payload["track_name"])
         start_us = int(payload.get("start_time_us") or 0)
+        source_start_us = int(payload.get("source_start_time_us") or 0)
         requested_duration = payload.get("duration_us")
         duration_us = (
             int(requested_duration) if requested_duration is not None else None
         )
         if start_us < 0:
             raise ValueError("Video start time cannot be negative")
+        if source_start_us < 0:
+            raise ValueError("Video source start time cannot be negative")
         if duration_us is not None and duration_us <= 0:
             raise ValueError("Video duration must be positive")
 
         material = draft.VideoMaterial(str(source))
+        material_duration_us = int(material.duration)
+        available_duration_us = material_duration_us - source_start_us
+        if available_duration_us <= 0:
+            raise ValueError(
+                "Video source start is beyond material duration: "
+                f"{source_start_us} >= {material_duration_us}"
+            )
         if duration_us is None:
-            duration_us = int(material.duration)
+            duration_us = available_duration_us
         requested_duration_us = duration_us
-        duration_us = min(duration_us, int(material.duration))
+        duration_us = min(duration_us, available_duration_us)
 
         crop_payload = payload.get("crop")
         if crop_payload:
@@ -321,7 +343,7 @@ class LocalJianyingBackend:
             self._video_tracks.add(track_name)
 
         target_range = draft.Timerange(start_us, duration_us)
-        source_range = draft.Timerange(0, duration_us)
+        source_range = draft.Timerange(source_start_us, duration_us)
         segment = draft.VideoSegment(
             material,
             target_range,
@@ -339,6 +361,8 @@ class LocalJianyingBackend:
             "requested_duration_us": requested_duration_us,
             "duration_us": duration_us,
             "duration_clamped": duration_us != requested_duration_us,
+            "source_start_us": source_start_us,
+            "material_duration_us": material_duration_us,
             "volume": float(payload.get("volume", 1.0)),
             "crop": crop_payload,
             "transform": transform,

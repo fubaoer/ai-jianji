@@ -19,9 +19,15 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
 - 用户要求上下或左右二分屏，素材包含视频、图片或文字：
   读取 [../split-screen/SKILL.md](../split-screen/SKILL.md)。
   有主视频时口播字幕默认放视频内部底部；另一侧文字板展示静态摘要或要点。
-- 用户要求烟波宋三色双轨字幕：当前读取
-  [references/components.md](references/components.md) 中的 `Caption / KeywordEmphasis`；
-  后续独立 Skill 尚未建立。
+- 用户要求烟波宋三色双轨字幕、关键词字幕或给口播加正文/强调词：
+  读取 [../keyword-captions/SKILL.md](../keyword-captions/SKILL.md)。
+  需要口播转写 JSON 或带时间戳口播稿；缺少转写时先要求转写，不凭空编造字幕。
+  只需要基础 props 时再参考 [references/components.md](references/components.md) 的
+  `Caption / KeywordEmphasis`。
+- 用户要求去停顿、收紧口播节奏、去气口/口癖或重复开头：
+  读取 [../pause-tightening/SKILL.md](../pause-tightening/SKILL.md)。
+  默认每处保留约 0.2 秒自然停顿；先 `--dry-run` 输出切点清单和 source range plan，
+  用户确认后再用同一份 `--plan` 报告写入草稿，不预渲染代理、不吞字。
 - 用户要求关注片尾：当前使用 `templates/follow-end-card` 与 `FollowEndCard`；
   后续独立 Skill 尚未建立。
 
@@ -46,7 +52,8 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
 7. 预览通过后，再由可用的 `JianyingBackend` 执行操作计划；测试优先更新测试草稿。
 8. 不覆盖正式草稿；不使用付费剪辑 Agent，除非用户明确授权。
 9. 各组件 Skill 都调用共享的 `LocalJianyingBackend`，不要各自复制草稿写入逻辑。它会拒绝在
-   剪映运行时写入，更新专用测试草稿前自动备份；当前首版只支持视频轨、原生裁剪和位置。
+   剪映运行时写入，更新专用测试草稿前自动备份；当前支持视频轨（含源素材入点与多段切分）、
+   图片轨和原生文字轨。
 
 ## 当前主题
 
@@ -58,6 +65,8 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
 ## 现有模板与组合
 
 - `skills/split-screen`：通用 50:50 二分屏 Skill，支持上下/左右与视频、图片、文字组合
+- `skills/keyword-captions`：烟波宋三色关键词字幕 Skill，正文轨与强调词轨分离，输出统一 `Timeline`
+- `skills/pause-tightening`：口播停顿收紧 Skill，切点清单 + source range plan，原生多段视频轨
 - `templates/follow-end-card`：模板展示视频的标准关注片尾
 - 默认文案：`关注我` / `学剪辑超简单`
 - 默认效果：黑底、圆形头像、白圈、红色加号切对勾、黄色两行文字、1.3 秒

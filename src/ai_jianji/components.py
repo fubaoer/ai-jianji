@@ -31,6 +31,7 @@ class Video:
     fit: str = "contain"
     crop: VideoCrop | None = None
     transform: ClipTransform | None = None
+    source_start: float = 0.0
 
     def build(self) -> Track:
         return Track(
@@ -43,6 +44,7 @@ class Video:
                     src=self.src,
                     start=self.start,
                     duration=self.duration,
+                    source_start=self.source_start,
                     volume=self.volume,
                     fit=self.fit,
                     crop=self.crop,

@@ -81,6 +81,7 @@ def to_jianying_plan(
                             "clip_id": clip.id,
                             "src": clip.src,
                             "start_time_us": seconds_to_us(clip.start),
+                            "source_start_time_us": seconds_to_us(clip.source_start),
                             "duration_us": (
                                 seconds_to_us(clip.duration)
                                 if clip.duration is not None

@@ -1,0 +1,53 @@
+{
+  "id": "keyword-captions",
+  "name": "关键词字幕（烟波宋三色双轨）",
+  "category": "主题与字幕",
+  "status": "ready",
+  "summary": "把带时间的口播转写或口播稿整理成两条独立剪映原生文字轨：自动分句并按字符占比对齐时间，正文白字黑边，关键词按语义分类着色后在上方强调轨重复展示，最多亮蓝、朱红、暖黄三种强调色，无动画。",
+  "tags": ["关键词", "双轨字幕", "烟波宋", "三色", "口播转写", "自动分句", "语义分类", "原生文字轨"],
+  "native_first": true,
+  "skill": "../skills/keyword-captions/SKILL.md",
+  "preview": {
+    "type": "image",
+    "src": "assets/yanbo-three-color/contact_sheet.png"
+  },
+  "variants": [
+    { "id": "transcript-json", "name": "口播转写 JSON", "status": "implemented", "description": "读取 segments/start/end/text，可在片段上附带 keyword/keywords 与 color；生成正文轨与强调轨。" },
+    { "id": "timed-script", "name": "带时间戳口播稿", "status": "implemented", "description": "每行 [mm:ss-mm:ss] 正文 | 关键词=blue；缺少时间戳时直接报错，提示先转写。" },
+    { "id": "keywords-file", "name": "关键词表", "status": "implemented", "description": "用 --keywords 传入关键词与颜色，按最长命中匹配正文；未命中时回退到片段关键词或自动提取。" },
+    { "id": "auto-split", "name": "自动分句与时间对齐", "status": "implemented", "description": "超过 --max-chars（默认 18 字）的转写片段按句末标点、逗号顿号与字数上限拆分，按字符占比在原片段内顺序分配时间，不重叠；传 0 关闭。" },
+    { "id": "semantic-classification", "name": "关键词识别与语义分类", "status": "implemented", "description": "自动提取按分句打分（数字/结果/冲突/情绪/实体优先，过长降权）；语义分类 number/result→蓝、conflict/emotion→红、entity/topic→黄，记录 semantic_category。" },
+    { "id": "auto-keywords", "name": "自动提取关键词", "status": "implemented", "description": "未显式提供关键词时按分句打分提取强调词，并按语义分类推断颜色；结果标记 keyword_source=auto。" }
+  ],
+  "props": [
+    { "name": "source", "type": "video path", "default": "必填", "description": "视频素材绝对路径，写入时间线的视频轨。" },
+    { "name": "transcript / script", "type": "path", "default": "二选一必填", "description": "口播转写 JSON 或带时间戳口播稿；两者都缺失时提示先提供转写。" },
+    { "name": "keywords", "type": "path", "default": "无", "description": "可选关键词表：JSON 数组/对象或每行 关键词=颜色。" },
+    { "name": "auto_keywords", "type": "boolean", "default": "true", "description": "是否允许自动从正文提取关键词；关闭后缺少显式关键词会报错。" },
+    { "name": "max_chars", "type": "number", "default": "18", "description": "自动分句时单条字幕的最大字数；按字符占比对齐时间；传 0 关闭自动分句。" },
+    { "name": "semantic_category", "type": "enum", "default": "自动分类", "description": "number/result→蓝，conflict/emotion→红，entity/topic→黄；显式 color 优先，分类结果仍记录。" },
+    { "name": "theme", "type": "Theme", "default": "YANBO_THREE_COLOR", "description": "烟波宋；正文 size 12 白字黑边 y=-0.82，强调词 size 14 y=-0.58，无动画。" },
+    { "name": "palette", "type": "enum set", "default": "blue/red/yellow", "description": "亮蓝 #4DA3FF、朱红 #FF5A4A、暖黄 #FFD400，整条成片最多三种。" },
+    { "name": "canvas", "type": "Canvas", "default": "1080x1440 / 30fps", "description": "默认 3:4 竖屏画布，可通过 CLI 的 --width / --height / --fps 覆盖。" }
+  ],
+  "ai_usage": "用烟波宋三色主题给这条口播视频做关键词字幕：读取带时间戳的口播转写 JSON 或带时间戳口播稿，超长片段按 --max-chars 自动分句并按字符占比对齐时间，生成两条独立剪映原生文字轨——正文轨保留整句、白字黑边；强调轨每句只放一个关键词（必须是正文子串），按语义分类着色：number/result 蓝、conflict/emotion 红、entity/topic 黄，整片最多三色、不加动画。先跑 --dry-run 校验计划和报告，确认后再写入专用测试草稿；没有口播转写时先要求转写，不要凭空编造字幕。",
+  "examples": [
+    "用户给一条视频和口播转写 JSON：直接生成正文轨 + 强调轨，先 --dry-run 输出计划和校验报告。",
+    "转写片段太长：默认按 18 字自动分句，时间按字符占比分配；需要更短字幕时调小 --max-chars。",
+    "用户给带时间戳的口播稿：每行 [mm:ss-mm:ss] 正文 | 关键词=blue，关键词和颜色可省略。",
+    "用户只想控制部分关键词：用 --keywords 传入关键词表，未命中的句子回退到自动提取。",
+    "关键词按语义分类自动着色：三年→蓝（number）、失败→红（conflict）、辅导老师→黄（entity）。",
+    "只有纯文本口播稿、没有时间戳：提示先转写为带时间戳 JSON，不凭空生成时间轴。",
+    "关键词必须来自正文，只重复展示，不改写或新增文案。",
+    "测试时复用同一个组件测试草稿，不每次新建。"
+  ],
+  "notes": [
+    "每句正文只支持一个强调关键词；多关键词需求先拆句。",
+    "自动分句按字符占比估算时间，不做逐字强制对齐；单句超长硬切可能切断词语。",
+    "自动提取与语义分类是确定性规则和词典，结果标记 keyword_source=auto 与 semantic_category，重要成片建议人工核对。",
+    "预览沿用烟波宋三色双轨字幕接触表；本 Skill 复用同一主题参数。",
+    "剪映原生文字轨写入，不烧录进视频，不调用付费剪映 MCP 或云端能力。",
+    "公开预览不得提交未打码的人物素材，详见 docs/PUBLIC_MEDIA_PRIVACY.md。"
+  ],
+  "docs": "../skills/ai-jianji/references/components.md"
+}

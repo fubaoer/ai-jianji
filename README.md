@@ -25,7 +25,11 @@
 
 - `skills/ai-jianji/SKILL.md`：识别需求并路由到具体操作 Skill。
 - `skills/split-screen/SKILL.md`：通用二分屏 Skill，支持上下/左右与视频、图片、文字组合。
+- `skills/keyword-captions/SKILL.md`：关键词字幕 Skill，把口播转写或带时间戳口播稿整理成正文轨 + 强调轨，使用烟波宋三色主题。
+- `skills/pause-tightening/SKILL.md`：口播停顿收紧 Skill，输出切点清单和 source range plan，用原生多段视频轨收紧节奏。
 - `catalog/components/split-screen/manifest.json`：AI 读取的参数与能力清单。
+- `catalog/components/keyword-captions/manifest.json`：关键词字幕的参数与能力清单。
+- `catalog/components/pause-tightening/manifest.json`：口播停顿收紧的参数与能力清单。
 - `src/ai_jianji/jianying_local.py`：所有 Skill 共用的剪映执行层。
 
 组件 Skill 会声明适用条件、输入、执行命令、校验项和安全边界，不会各自重复写一套草稿操作代码。
@@ -76,6 +80,7 @@
 - `KeywordEmphasis`：生成独立强调词轨
 - `Title`：生成标题轨
 - `SafeZone`：定义安全区
+- `TightenedVideo`：按 source range 把同一条视频切成多段原生片段（源素材入点 `source_start`）
 - `TimelineBuilder`：组合组件并生成 `Timeline`
 
 当前主题：
@@ -113,7 +118,7 @@ python -m http.server 8000 --directory catalog
 
 - 人看：`catalog/index.html`
 - AI 读：`catalog/index.json` 与 `catalog/components/*/manifest.json`
-- 当前收录：烟波宋三色双轨字幕、关注引导片尾、通用二分屏、时间线与剪映适配基础
+- 当前收录：烟波宋三色双轨字幕、关键词字幕、口播停顿收紧、关注引导片尾、通用二分屏、时间线与剪映适配基础
 
 ## 快速开始
 
@@ -224,6 +229,59 @@ uv pip install --python .venv\Scripts\python.exe -e ".[jianying]"
 如果专用测试草稿已经被新版剪映加密，可额外传入 `--replace-encrypted-test-draft`。
 后端会先完整备份旧草稿目录，再用同一 `Timeline` 重新生成的明文草稿替换；该开关只用于
 身份明确的专用测试草稿，不用于正式工程。
+
+## 关键词字幕（烟波宋三色双轨）
+
+`skills/keyword-captions` 把带时间的口播转写 JSON 或带时间戳口播稿整理成两条独立剪映原生文字轨：
+超过 `--max-chars`（默认 18 字）的片段自动按标点分句并按字符占比对齐时间；正文白字黑边，
+关键词按语义分类着色后在强调轨重复展示——`number/result` 亮蓝、`conflict/emotion` 朱红、
+`entity/topic` 暖黄，最多三色、无动画。每句正文只对应一个关键词，关键词必须是正文子串；
+缺少转写或时间戳时脚本直接报错，不凭空编造字幕。
+
+先运行 `--dry-run` 输出计划与校验报告：
+
+```powershell
+.venv\Scripts\python.exe skills\keyword-captions\scripts\run.py `
+  --source "<视频路径>" `
+  --transcript "<口播转写.json>" `
+  --drafts-root "<JianyingPro Drafts 路径>" `
+  --project-name "<目标草稿名>" `
+  --dry-run
+```
+
+也支持 `--script "<带时间戳口播稿.txt>"`（每行 `[mm:ss-mm:ss] 正文 | 关键词=blue`）和
+`--keywords "<关键词表>"`。未显式提供关键词时按分句打分自动提取（数字/结果/冲突/情绪/实体线索优先），
+并在报告里标记 `keyword_source=auto` 与 `semantic_category`；需要精确控制时用
+`--no-auto-keywords` 关闭自动提取，用 `--max-chars 0` 关闭自动分句。完整说明见
+`skills/keyword-captions/SKILL.md`。
+
+## 口播停顿收紧（pause-tightening）
+
+`skills/pause-tightening` 检测口播里的停顿、换气、整句口癖和重复开头，默认每处保留约 0.2 秒自然
+停顿（`--keep-pause`），输出切点清单（`cuts`）和 source range plan（`keep_ranges`），再用剪映原生
+多段视频轨与源素材入点收紧节奏，不生成预裁代理、不吞字。有口播转写 JSON 时检测停顿、整句口癖和
+重复开头；没有转写时用本地 ffmpeg 静音检测，只收紧停顿/换气。
+
+先 `--dry-run` 输出切点清单和校验报告，用户确认后用同一份报告写入草稿：
+
+```powershell
+.venv\Scripts\python.exe skills\pause-tightening\scripts\run.py `
+  --source "<视频路径>" `
+  --transcript "<口播转写.json>" `
+  --project-name "<目标草稿名>" `
+  --report "build\pause_plan.json" `
+  --dry-run
+
+.venv\Scripts\python.exe skills\pause-tightening\scripts\run.py `
+  --source "<视频路径>" `
+  --plan "build\pause_plan.json" `
+  --drafts-root "<JianyingPro Drafts 路径>" `
+  --project-name "<目标草稿名>"
+```
+
+本地后端已支持 `source_start`（剪映原生 `source_timerange`）与同一素材的多段切分；转写模式默认把
+保留句子重映射为原生 `口播字幕` 轨（`--no-captions` 关闭）。完整说明见
+`skills/pause-tightening/SKILL.md`。
 
 ## 输出适配器
 
