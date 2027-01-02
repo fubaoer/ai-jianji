@@ -6,6 +6,7 @@
   "summary": "黑底、圆形头像、红色加号切换为对勾，下面两行黄色关注文案，默认用于所有模板展示视频的统一收尾。",
   "tags": ["9:16", "1.3秒", "片尾", "关注引导"],
   "native_first": true,
+  "skill": "../skills/follow-end-card/SKILL.md",
   "preview": {
     "type": "video",
     "src": "assets/follow-end-card/preview.mp4",
@@ -30,6 +31,8 @@
   ],
   "notes": [
     "已作为 AI剪辑模板展示的标准片尾。",
+    "操作 Skill：skills/follow-end-card/scripts/run.py，支持头像/文案/颜色/时长参数化与 --dry-run。",
+    "模板渲染输出为 Pillow + ffmpeg 渲染的 mp4，不是剪映原生可编辑草稿。",
     "仓库演示头像和音效仅作示例，公开分发前应确认素材权利。"
   ],
   "docs": "../templates/follow-end-card/README.md"

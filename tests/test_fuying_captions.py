@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -169,18 +169,19 @@ class FuyingCaptionsTests(unittest.TestCase):
             root = Path(temp_dir)
             source = root / "source.mp4"
             source.write_bytes(b"x")
-            with self.assertRaises(SystemExit) as context:
-                run_module.main(
-                    [
-                        "--source",
-                        str(source),
-                        "--project-name",
-                        "扶鹰字幕测试",
-                        "--duration",
-                        "4",
-                        "--dry-run",
-                    ]
-                )
+            with redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as context:
+                    run_module.main(
+                        [
+                            "--source",
+                            str(source),
+                            "--project-name",
+                            "扶鹰字幕测试",
+                            "--duration",
+                            "4",
+                            "--dry-run",
+                        ]
+                    )
             self.assertEqual(context.exception.code, 2)
 
     def test_real_draft_records_font_fallback(self) -> None:

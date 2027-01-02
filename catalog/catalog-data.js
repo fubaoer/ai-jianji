@@ -8,6 +8,87 @@ window.AI_JIANJI_CATALOG = {
   "updated": "2027-01-02",
   "components": [
     {
+      "id": "auto-cover",
+      "name": "自动封面",
+      "category": "包装",
+      "status": "ready",
+      "summary": "从视频中选帧并生成封面图片：支持显式时间、本地 ffmpeg 场景检测自动挑切镜点（靠近 25% 处）与兜底 10% 位置，只抽一帧为 jpg/png/webp，不修改原视频。",
+      "tags": [
+        "封面",
+        "选帧",
+        "场景检测",
+        "抽帧"
+      ],
+      "native_first": true,
+      "skill": "../skills/auto-cover/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "显式时间 / 场景检测 / 兜底选帧",
+          "本地 ffmpeg 抽一帧",
+          "输出封面图片",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "explicit",
+          "name": "显式时间",
+          "status": "implemented",
+          "description": "--time 指定秒数。"
+        },
+        {
+          "id": "scene",
+          "name": "场景切点选帧",
+          "status": "implemented",
+          "description": "ffmpeg scene 检测，取最接近 25% 处的切镜点。"
+        },
+        {
+          "id": "fallback",
+          "name": "兜底选帧",
+          "status": "implemented",
+          "description": "无切镜点取 10% 处，--no-scene-detect 可强制。"
+        }
+      ],
+      "props": [
+        {
+          "name": "time",
+          "type": "seconds",
+          "default": "自动",
+          "description": "显式选帧时间。"
+        },
+        {
+          "name": "output",
+          "type": "path",
+          "default": "必填",
+          "description": "封面输出 jpg/png/webp。"
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "default": "原始宽度",
+          "description": "输出宽度，高度按比例。"
+        },
+        {
+          "name": "scene_threshold",
+          "type": "number",
+          "default": "0.3",
+          "description": "场景检测灵敏度。"
+        }
+      ],
+      "ai_usage": "从这条视频里选帧生成封面：优先按场景切点自动挑最接近 25% 处的画面，也可用 --time 显式指定，输出 jpg/png 封面图。先 --dry-run 检查 selected_time 与 method，确认后再生成文件。",
+      "examples": [
+        "--output cover.jpg --dry-run，再实际生成。",
+        "--time 1.5 --width 1080。"
+      ],
+      "notes": [
+        "只抽帧，不叠加封面文字。",
+        "不写入剪映草稿，不修改原视频。"
+      ],
+      "docs": "../skills/auto-cover/SKILL.md",
+      "manifest": "components/auto-cover/manifest.json"
+    },
+    {
       "id": "auto-reframe",
       "name": "原生裁剪聚焦",
       "category": "画面强调",
@@ -76,6 +157,94 @@ window.AI_JIANJI_CATALOG = {
       ],
       "docs": "../skills/auto-reframe/SKILL.md",
       "manifest": "components/auto-reframe/manifest.json"
+    },
+    {
+      "id": "bgm-sfx",
+      "name": "BGM 与音效",
+      "category": "声音",
+      "status": "ready",
+      "summary": "独立音频轨：BGM、音效、淡入淡出与按口播区间自动压低背景音乐，使用剪映原生音频轨、音量与音量关键帧。",
+      "tags": [
+        "BGM",
+        "音效",
+        "独立音频轨",
+        "淡入淡出",
+        "自动压低",
+        "关键帧"
+      ],
+      "native_first": true,
+      "skill": "../skills/bgm-sfx/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "主视频 + BGM + 音效",
+          "原生音频轨 / 淡入淡出",
+          "口播区间音量关键帧压低",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "bgm",
+          "name": "背景音乐",
+          "status": "implemented",
+          "description": "音量、淡入淡出、源入点、时长可配。"
+        },
+        {
+          "id": "ducking",
+          "name": "口播自动压低",
+          "status": "implemented",
+          "description": "--duck + --transcript 或 --duck-range 生成原生音量关键帧。"
+        },
+        {
+          "id": "sfx",
+          "name": "音效",
+          "status": "implemented",
+          "description": "每个音效一条独立音频轨，支持开始时间、音量、淡入淡出。"
+        }
+      ],
+      "props": [
+        {
+          "name": "bgm",
+          "type": "path",
+          "default": "可选",
+          "description": "背景音乐文件。"
+        },
+        {
+          "name": "bgm_volume",
+          "type": "number",
+          "default": "0.25",
+          "description": "BGM 音量。"
+        },
+        {
+          "name": "bgm_fade_in / bgm_fade_out",
+          "type": "seconds",
+          "default": "1.0 / 1.5",
+          "description": "BGM 淡入淡出。"
+        },
+        {
+          "name": "duck_ranges / duck_level",
+          "type": "ranges / number",
+          "default": "转写或显式 / 0.35",
+          "description": "口播区间压低 BGM 到 bgm_volume*duck_level。"
+        },
+        {
+          "name": "sfx",
+          "type": "Sfx[]",
+          "default": "无",
+          "description": "start / src / volume，可多个。"
+        }
+      ],
+      "ai_usage": "给口播视频加 BGM 与音效：BGM 写入独立原生音频轨，按口播转写区间用音量关键帧自动压低，音效各自独立音频轨；主视频原声不变。先 --dry-run 检查轨道、ducking、keyframe 数量与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--bgm bgm.wav --duck --transcript 转写.json --sfx \"0.5|叮.wav|0.8\"。"
+      ],
+      "notes": [
+        "已补齐本地后端 add_audio（原生 AudioSegment + fade + volume keyframes）。",
+        "听感与音量比例需真实剪映人工确认。"
+      ],
+      "docs": "../skills/bgm-sfx/SKILL.md",
+      "manifest": "components/bgm-sfx/manifest.json"
     },
     {
       "id": "broll-insert",
@@ -217,6 +386,68 @@ window.AI_JIANJI_CATALOG = {
       "manifest": "components/chapter-title/manifest.json"
     },
     {
+      "id": "color-preset",
+      "name": "原生调色预设",
+      "category": "画面强调",
+      "status": "partial",
+      "summary": "常用原生调色预设：自然、通透、暖色、对比增强、电影感、黑白，写入剪映原生滤镜（FilterType + 强度），不烧录、不生成新素材。",
+      "tags": [
+        "调色",
+        "滤镜",
+        "预设",
+        "原生滤镜"
+      ],
+      "native_first": true,
+      "skill": "../skills/color-preset/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "选择预设与强度",
+          "写入原生滤镜",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "presets",
+          "name": "预设列表",
+          "status": "implemented",
+          "description": "natural→自然，clear→清透自然，warm→云暖，contrast→鲜明，cinematic→质感电影，mono→高清黑白。"
+        },
+        {
+          "id": "intensity",
+          "name": "自定义强度",
+          "status": "implemented",
+          "description": "--intensity 0-100 覆盖预设强度。"
+        }
+      ],
+      "props": [
+        {
+          "name": "preset",
+          "type": "enum",
+          "default": "natural",
+          "description": "调色预设名。"
+        },
+        {
+          "name": "intensity",
+          "type": "number",
+          "default": "预设值",
+          "description": "滤镜强度 0-100。"
+        }
+      ],
+      "ai_usage": "给这条视频套一个常用原生调色预设：写入剪映原生滤镜类型与强度，不烧录不生成新素材。先 --dry-run 检查 preset/filter_type/intensity 与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--preset warm --intensity 55。",
+        "--preset contrast。"
+      ],
+      "notes": [
+        "实验性：滤镜结构已测试，实际观感需真实剪映确认。",
+        "只做整段统一滤镜，不做局部调色或 LUT。"
+      ],
+      "docs": "../skills/color-preset/SKILL.md",
+      "manifest": "components/color-preset/manifest.json"
+    },
+    {
       "id": "comparison-card",
       "name": "对比卡片",
       "category": "文字包装",
@@ -339,6 +570,69 @@ window.AI_JIANJI_CATALOG = {
       "manifest": "components/core-workflow/manifest.json"
     },
     {
+      "id": "dialogue-captions",
+      "name": "双人对话字幕",
+      "category": "主题与字幕",
+      "status": "ready",
+      "summary": "双人对话按说话人分别显示字幕：转写片段带 speaker 字段，生成两条独立剪映原生文字轨，左右或上下分区摆放，第一位白色、第二位暖黄色。",
+      "tags": [
+        "对话字幕",
+        "双人",
+        "说话人",
+        "分轨字幕",
+        "原生文字轨"
+      ],
+      "native_first": true,
+      "skill": "../skills/dialogue-captions/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "带 speaker 的口播转写",
+          "按说话人分轨",
+          "左右 / 上下分区原生文字轨",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "left-right",
+          "name": "左右分区",
+          "status": "implemented",
+          "description": "A 左下 x=-0.48，B 右下 x=0.48，行宽 <= 0.42。"
+        },
+        {
+          "id": "top-bottom",
+          "name": "上下分区",
+          "status": "implemented",
+          "description": "A 上半区底部 y=0.16，B 下半区底部 y=-0.82。"
+        }
+      ],
+      "props": [
+        {
+          "name": "transcript",
+          "type": "path",
+          "default": "必填",
+          "description": "segments 含 speaker/start/end/text。"
+        },
+        {
+          "name": "layout",
+          "type": "enum",
+          "default": "left-right",
+          "description": "left-right 或 top-bottom。"
+        }
+      ],
+      "ai_usage": "给双人对话视频做按说话人分区的字幕：读取带 speaker 的转写，生成说话人 A/B 两条独立原生文字轨，按左右或上下分区显示，最多两位说话人。先 --dry-run 检查轨道与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--transcript 对话.json --layout left-right。"
+      ],
+      "notes": [
+        "最多两位说话人；缺少 speaker 时默认归入 A。",
+        "颜色：第一位白色，第二位暖黄色。"
+      ],
+      "docs": "../skills/dialogue-captions/SKILL.md",
+      "manifest": "components/dialogue-captions/manifest.json"
+    },
+    {
       "id": "follow-end-card",
       "name": "关注引导片尾",
       "category": "模板",
@@ -351,6 +645,7 @@ window.AI_JIANJI_CATALOG = {
         "关注引导"
       ],
       "native_first": true,
+      "skill": "../skills/follow-end-card/SKILL.md",
       "preview": {
         "type": "video",
         "src": "assets/follow-end-card/preview.mp4",
@@ -413,6 +708,8 @@ window.AI_JIANJI_CATALOG = {
       ],
       "notes": [
         "已作为 AI剪辑模板展示的标准片尾。",
+        "操作 Skill：skills/follow-end-card/scripts/run.py，支持头像/文案/颜色/时长参数化与 --dry-run。",
+        "模板渲染输出为 Pillow + ffmpeg 渲染的 mp4，不是剪映原生可编辑草稿。",
         "仓库演示头像和音效仅作示例，公开分发前应确认素材权利。"
       ],
       "docs": "../templates/follow-end-card/README.md",
@@ -717,6 +1014,75 @@ window.AI_JIANJI_CATALOG = {
       "manifest": "components/keyword-captions/manifest.json"
     },
     {
+      "id": "mask-shape",
+      "name": "原生形状蒙版",
+      "category": "画面强调",
+      "status": "partial",
+      "summary": "矩形、圆形、线性、镜面、爱心、星形等剪映原生蒙版与局部显示，写入原生 mask 字段（中心、大小、旋转、羽化、反转、矩形宽度与圆角）。",
+      "tags": [
+        "蒙版",
+        "矩形",
+        "圆形",
+        "线性",
+        "局部显示"
+      ],
+      "native_first": true,
+      "skill": "../skills/mask-shape/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "选择蒙版类型与参数",
+          "写入原生 mask",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "shapes",
+          "name": "六种蒙版形状",
+          "status": "implemented",
+          "description": "矩形 / 圆形 / 线性 / 镜面 / 爱心 / 星形。"
+        },
+        {
+          "id": "rect-options",
+          "name": "矩形宽度与圆角",
+          "status": "implemented",
+          "description": "仅矩形蒙版支持 rect_width 与 round_corner。"
+        }
+      ],
+      "props": [
+        {
+          "name": "mask_type",
+          "type": "enum",
+          "default": "矩形",
+          "description": "剪映中文蒙版类型。"
+        },
+        {
+          "name": "size / rotation / feather / invert",
+          "type": "number / number / number / boolean",
+          "default": "0.6 / 0 / 0 / false",
+          "description": "蒙版主尺寸、旋转、羽化、反转。"
+        },
+        {
+          "name": "rect_width / round_corner",
+          "type": "number",
+          "default": "无",
+          "description": "仅矩形蒙版可用。"
+        }
+      ],
+      "ai_usage": "给这条视频加原生形状蒙版做局部显示：选择蒙版类型并设置中心、大小、旋转、羽化或圆角，写入剪映原生 mask。先 --dry-run 检查 mask 与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--mask-type 圆形 --size 0.6 --feather 10。",
+        "--mask-type 矩形 --size 0.5 --rect-width 0.8 --round-corner 20。"
+      ],
+      "notes": [
+        "实验性：蒙版写入 materials.masks 并通过结构测试，需真实剪映确认视觉效果。",
+        "每个片段只支持一个蒙版。"
+      ],
+      "docs": "../skills/mask-shape/SKILL.md",
+      "manifest": "components/mask-shape/manifest.json"
+    },
+    {
       "id": "opening-hook",
       "name": "开头钩子包装",
       "category": "文字包装",
@@ -1017,6 +1383,83 @@ window.AI_JIANJI_CATALOG = {
       ],
       "docs": "../skills/picture-in-picture/SKILL.md",
       "manifest": "components/picture-in-picture/manifest.json"
+    },
+    {
+      "id": "privacy-mask",
+      "name": "隐私打码",
+      "category": "安全合规",
+      "status": "partial",
+      "summary": "公开预览的人脸打码或遮挡：mosaic 模式用本地 FFmpeg 像素化生成不可逆打码预览文件（回退能力并记录原因）；box 模式在草稿里生成可编辑纯色遮挡块（可逆，仅供内部预览）。",
+      "tags": [
+        "隐私",
+        "人脸打码",
+        "马赛克",
+        "遮挡",
+        "回退能力"
+      ],
+      "native_first": false,
+      "skill": "../skills/privacy-mask/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "逐处人脸框 x,y,w,h",
+          "mosaic：FFmpeg 像素化回退",
+          "或 box：草稿内纯色遮挡块",
+          "报告记录 fallback_reason"
+        ]
+      },
+      "variants": [
+        {
+          "id": "mosaic",
+          "name": "不可逆马赛克（回退）",
+          "status": "implemented",
+          "description": "本地 FFmpeg 对每个框像素化，输出独立预览文件，不改原素材。"
+        },
+        {
+          "id": "box",
+          "name": "草稿遮挡块",
+          "status": "implemented",
+          "description": "草稿内纯色遮挡图层，可编辑但可移除，不能用于公开预览。"
+        }
+      ],
+      "props": [
+        {
+          "name": "box",
+          "type": "x,y,w,h",
+          "default": "必填可重复",
+          "description": "归一化人脸框，每处出现分别给框。"
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "default": "mosaic",
+          "description": "mosaic（公开预览）或 box（内部草稿）。"
+        },
+        {
+          "name": "block_size",
+          "type": "number",
+          "default": "18",
+          "description": "马赛克像素块大小。"
+        },
+        {
+          "name": "output",
+          "type": "path",
+          "default": "mosaic 必填",
+          "description": "打码后的预览文件。"
+        }
+      ],
+      "ai_usage": "给公开预览打码：对每个可识别人脸出现位置分别给出归一化框，用 mosaic 模式调用本地 FFmpeg 生成不可逆像素化预览文件，报告记录回退原因；草稿内可编辑遮挡用 box 模式但只能内部预览。",
+      "examples": [
+        "--box \"0.30,0.18,0.22,0.22\" --mode mosaic --output preview_redacted.mp4。",
+        "分屏中同一张脸出现两次时给两个 --box。"
+      ],
+      "notes": [
+        "回退能力：剪映草稿库不支持马赛克特效，mosaic 使用 FFmpeg 像素化并记录 fallback_reason。",
+        "不内置人脸检测，需外部提供框；静态框覆盖全程。",
+        "box 模式可逆，不得作为公开预览交付。"
+      ],
+      "docs": "../skills/privacy-mask/SKILL.md",
+      "manifest": "components/privacy-mask/manifest.json"
     },
     {
       "id": "progress-indicator",
@@ -1520,6 +1963,75 @@ window.AI_JIANJI_CATALOG = {
       ],
       "docs": "../skills/summary-card/SKILL.md",
       "manifest": "components/summary-card/manifest.json"
+    },
+    {
+      "id": "transition",
+      "name": "原生转场",
+      "category": "画面强调",
+      "status": "partial",
+      "summary": "按切点把原视频切成多段，在每段末尾写入剪映原生转场（叠化/闪白/推近/滑动/模糊或任意内置中文转场名），最后一段不加。",
+      "tags": [
+        "转场",
+        "切镜",
+        "节奏",
+        "叠化",
+        "原生转场"
+      ],
+      "native_first": true,
+      "skill": "../skills/transition/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "切点时间表",
+          "切分原视频多段",
+          "每段末尾原生转场",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "presets",
+          "name": "转场预设",
+          "status": "implemented",
+          "description": "dissolve/flash_white/push/slide/blur 映射剪映中文转场名。"
+        },
+        {
+          "id": "custom",
+          "name": "任意内置转场",
+          "status": "implemented",
+          "description": "--type 直接传剪映内置中文转场名。"
+        }
+      ],
+      "props": [
+        {
+          "name": "cuts",
+          "type": "seconds[]",
+          "default": "必填",
+          "description": "切点秒数，逗号分隔。"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "default": "dissolve",
+          "description": "预设别名或剪映中文转场名。"
+        },
+        {
+          "name": "transition_duration",
+          "type": "seconds",
+          "default": "剪映默认",
+          "description": "转场时长。"
+        }
+      ],
+      "ai_usage": "给这条视频做原生转场切镜：按切点切段，每段末尾写入剪映原生转场（默认叠化），最后一段不加。先 --dry-run 检查段数、转场类型与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--cuts 2,5 --type dissolve --transition-duration 0.5。"
+      ],
+      "notes": [
+        "实验性：转场写入 materials.transitions 并通过结构测试，需真实剪映确认视觉效果。",
+        "转场只加在段末。"
+      ],
+      "docs": "../skills/transition/SKILL.md",
+      "manifest": "components/transition/manifest.json"
     },
     {
       "id": "yanbo-three-color",

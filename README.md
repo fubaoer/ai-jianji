@@ -41,6 +41,14 @@
 - `skills/speed-ramp/SKILL.md`：原生变速节奏（实验性）。
 - `skills/picture-in-picture/SKILL.md`：画中画小窗（原生位置/缩放/蒙版/音量，实验性）。
 - `skills/broll-insert/SKILL.md`：补充画面插入（保留主口播轨与原声）。
+- `skills/bgm-sfx/SKILL.md`：BGM/音效独立音频轨、淡入淡出与口播自动压低。
+- `skills/follow-end-card/SKILL.md`：关注片尾操作 Skill。
+- `skills/transition/SKILL.md`：原生转场（实验性）。
+- `skills/color-preset/SKILL.md`：原生调色预设（实验性）。
+- `skills/mask-shape/SKILL.md`：原生形状蒙版（实验性）。
+- `skills/privacy-mask/SKILL.md`：隐私打码（mosaic 回退 / box 草稿遮挡）。
+- `skills/dialogue-captions/SKILL.md`：双人对话分说话人字幕。
+- `skills/auto-cover/SKILL.md`：选帧生成封面。
 - `catalog/components/split-screen/manifest.json`：AI 读取的参数与能力清单。
 - `catalog/components/keyword-captions/manifest.json`：关键词字幕的参数与能力清单。
 - `catalog/components/pause-tightening/manifest.json`：口播停顿收紧的参数与能力清单。
@@ -132,7 +140,7 @@ python -m http.server 8000 --directory catalog
 
 - 人看：`catalog/index.html`
 - AI 读：`catalog/index.json` 与 `catalog/components/*/manifest.json`
-- 当前收录：烟波宋三色双轨字幕、关键词字幕、扶鹰字幕、静态摘要卡片、开头钩子、章节标题、金句卡片、重点弹窗、A/B 对比卡片、步骤卡片、进度条、口播停顿收紧、原生缩放强调、原生裁剪聚焦、原生变速、画中画、补充画面、关注引导片尾、通用二分屏、时间线与剪映适配基础
+- 当前收录：烟波宋三色双轨字幕、关键词字幕、扶鹰字幕、静态摘要卡片、开头钩子、章节标题、金句卡片、重点弹窗、A/B 对比卡片、步骤卡片、进度条、口播停顿收紧、原生缩放强调、原生裁剪聚焦、原生变速、画中画、补充画面、BGM 与音效、原生转场、原生调色预设、原生形状蒙版、隐私打码、双人对话字幕、自动封面、关注引导片尾、通用二分屏、时间线与剪映适配基础
 
 ## 快速开始
 
@@ -320,6 +328,17 @@ uv pip install --python .venv\Scripts\python.exe -e ".[jianying]"
 
 本地后端已补齐 `MediaClip` 的 `speed`、`keyframes`、`mask`、`transition`、`filter`、`fade_in/out`
 与独立 `add_audio`（见 `src/ai_jianji/jianying_local.py`）。
+
+## 声音与包装 Skill（第四组）
+
+- `bgm-sfx`：BGM/音效独立原生音频轨，淡入淡出，按口播区间用音量关键帧自动压低 BGM。
+- `follow-end-card`：封装 `FollowEndCard` 模板，头像/文案/颜色/时长参数化，输出渲染 mp4。
+- `transition`：按切点分段并在段末写原生转场（实验性）。
+- `color-preset`：自然/通透/暖色/对比增强/电影感/黑白原生滤镜预设（实验性）。
+- `mask-shape`：矩形/圆形/线性/镜面/爱心/星形原生蒙版（实验性）。
+- `privacy-mask`：公开预览用 FFmpeg 不可逆马赛克回退（记录 fallback_reason）；草稿内遮挡块模式可逆仅内部用。
+- `dialogue-captions`：双人对话按说话人分两条原生文字轨，左右或上下分区。
+- `auto-cover`：显式时间 / 场景检测 / 兜底选帧，本地 ffmpeg 抽帧生成封面。
 
 ## 输出适配器
 

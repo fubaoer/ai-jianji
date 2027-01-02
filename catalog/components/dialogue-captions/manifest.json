@@ -1,0 +1,23 @@
+{
+  "id": "dialogue-captions",
+  "name": "双人对话字幕",
+  "category": "主题与字幕",
+  "status": "ready",
+  "summary": "双人对话按说话人分别显示字幕：转写片段带 speaker 字段，生成两条独立剪映原生文字轨，左右或上下分区摆放，第一位白色、第二位暖黄色。",
+  "tags": ["对话字幕", "双人", "说话人", "分轨字幕", "原生文字轨"],
+  "native_first": true,
+  "skill": "../skills/dialogue-captions/SKILL.md",
+  "preview": { "type": "flow", "steps": ["带 speaker 的口播转写", "按说话人分轨", "左右 / 上下分区原生文字轨", "dry-run 校验"] },
+  "variants": [
+    { "id": "left-right", "name": "左右分区", "status": "implemented", "description": "A 左下 x=-0.48，B 右下 x=0.48，行宽 <= 0.42。" },
+    { "id": "top-bottom", "name": "上下分区", "status": "implemented", "description": "A 上半区底部 y=0.16，B 下半区底部 y=-0.82。" }
+  ],
+  "props": [
+    { "name": "transcript", "type": "path", "default": "必填", "description": "segments 含 speaker/start/end/text。" },
+    { "name": "layout", "type": "enum", "default": "left-right", "description": "left-right 或 top-bottom。" }
+  ],
+  "ai_usage": "给双人对话视频做按说话人分区的字幕：读取带 speaker 的转写，生成说话人 A/B 两条独立原生文字轨，按左右或上下分区显示，最多两位说话人。先 --dry-run 检查轨道与校验报告，确认后写入专用测试草稿。",
+  "examples": ["--transcript 对话.json --layout left-right。"],
+  "notes": ["最多两位说话人；缺少 speaker 时默认归入 A。", "颜色：第一位白色，第二位暖黄色。"],
+  "docs": "../skills/dialogue-captions/SKILL.md"
+}

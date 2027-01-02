@@ -57,10 +57,14 @@
 - `skills/keyword-captions/`：烟波宋三色关键词字幕操作 Skill 与执行入口
 - `skills/pause-tightening/`：口播停顿收紧操作 Skill 与执行入口
 - `skills/fuying-captions/`、`summary-card/`、`opening-hook/`、`chapter-title/`、`quote-card/`、`key-point-popup/`、`comparison-card/`、`step-card/`、`progress-indicator/`：文字包装类操作 Skill
+- `skills/zoom-emphasis/`、`auto-reframe/`、`speed-ramp/`、`picture-in-picture/`、`broll-insert/`：画面强调与多画面操作 Skill
+- `skills/bgm-sfx/`、`follow-end-card/`、`transition/`、`color-preset/`、`mask-shape/`、`privacy-mask/`、`dialogue-captions/`、`auto-cover/`：声音、包装、合规与工具类操作 Skill
 - `src/ai_jianji/compositions/keyword_captions.py`：关键词字幕的口播解析、关键词匹配与 Timeline 组合
 - `src/ai_jianji/compositions/pause_tightening.py`：停顿/口癖/重复开头检测、切点计划与原生多段视频轨
 - `src/ai_jianji/compositions/cards.py`：摘要卡、钩子、章节、金句、弹窗、对比、步骤、进度条等文字包装组合
 - `src/ai_jianji/compositions/overlay_kit.py`：纯色图层、文字轨与时间线拼装的共享工具
+- `src/ai_jianji/compositions/zoom_emphasis.py`、`auto_reframe.py`、`speed_ramp.py`、`pip.py`、`broll.py`、`audio_mix.py`、`looks.py`、`privacy_mask.py`、`dialogue_captions.py`、`auto_cover.py`：其余组件组合
+- `src/ai_jianji/cli_support.py`：各 Skill 脚本共享的输出参数、校验、dry-run 报告与写入流程
 - `docs/WORKBUDDY_PROGRESS.md`：剩余组件开发进度与已知限制
 
 ## 验证命令

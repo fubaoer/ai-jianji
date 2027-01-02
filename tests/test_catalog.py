@@ -34,7 +34,10 @@ class CatalogTests(unittest.TestCase):
             self.assertNotIn(data["id"], seen_ids)
             seen_ids.add(data["id"])
             self.assertIn(data["status"], VALID_STATUSES)
-            self.assertTrue(data["native_first"], data["id"])
+            self.assertIsInstance(data["native_first"], bool)
+            if not data["native_first"]:
+                # 非原生优先的条目必须显式说明回退原因。
+                self.assertIn("fallback", json.dumps(data, ensure_ascii=False).lower())
 
             preview = data["preview"]
             self.assertIn(preview["type"], {"image", "video", "flow"})
@@ -128,6 +131,24 @@ class CatalogTests(unittest.TestCase):
         )
         self.assertIn("../pause-tightening/SKILL.md", root_skill)
         self.assertIn("skills/pause-tightening", root_skill)
+
+    def test_every_skill_is_linked_from_catalog(self) -> None:
+        manifest_skills: set[Path] = set()
+        for manifest_path in self.manifest_paths():
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            skill = data.get("skill")
+            if skill:
+                manifest_skills.add((CATALOG_ROOT / skill).resolve())
+        skill_files = sorted((REPO_ROOT / "skills").glob("*/SKILL.md"))
+        self.assertGreaterEqual(len(skill_files), 24)
+        for skill_file in skill_files:
+            if skill_file.parent.name == "ai-jianji":
+                continue
+            self.assertIn(
+                skill_file.resolve(),
+                manifest_skills,
+                f"catalog missing manifest for {skill_file.parent.name}",
+            )
 
     def test_root_skill_routes_to_keyword_captions(self) -> None:
         skill_text = (REPO_ROOT / "skills" / "ai-jianji" / "SKILL.md").read_text(

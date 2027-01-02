@@ -1,0 +1,25 @@
+{
+  "id": "privacy-mask",
+  "name": "隐私打码",
+  "category": "安全合规",
+  "status": "partial",
+  "summary": "公开预览的人脸打码或遮挡：mosaic 模式用本地 FFmpeg 像素化生成不可逆打码预览文件（回退能力并记录原因）；box 模式在草稿里生成可编辑纯色遮挡块（可逆，仅供内部预览）。",
+  "tags": ["隐私", "人脸打码", "马赛克", "遮挡", "回退能力"],
+  "native_first": false,
+  "skill": "../skills/privacy-mask/SKILL.md",
+  "preview": { "type": "flow", "steps": ["逐处人脸框 x,y,w,h", "mosaic：FFmpeg 像素化回退", "或 box：草稿内纯色遮挡块", "报告记录 fallback_reason"] },
+  "variants": [
+    { "id": "mosaic", "name": "不可逆马赛克（回退）", "status": "implemented", "description": "本地 FFmpeg 对每个框像素化，输出独立预览文件，不改原素材。" },
+    { "id": "box", "name": "草稿遮挡块", "status": "implemented", "description": "草稿内纯色遮挡图层，可编辑但可移除，不能用于公开预览。" }
+  ],
+  "props": [
+    { "name": "box", "type": "x,y,w,h", "default": "必填可重复", "description": "归一化人脸框，每处出现分别给框。" },
+    { "name": "mode", "type": "enum", "default": "mosaic", "description": "mosaic（公开预览）或 box（内部草稿）。" },
+    { "name": "block_size", "type": "number", "default": "18", "description": "马赛克像素块大小。" },
+    { "name": "output", "type": "path", "default": "mosaic 必填", "description": "打码后的预览文件。" }
+  ],
+  "ai_usage": "给公开预览打码：对每个可识别人脸出现位置分别给出归一化框，用 mosaic 模式调用本地 FFmpeg 生成不可逆像素化预览文件，报告记录回退原因；草稿内可编辑遮挡用 box 模式但只能内部预览。",
+  "examples": ["--box \"0.30,0.18,0.22,0.22\" --mode mosaic --output preview_redacted.mp4。", "分屏中同一张脸出现两次时给两个 --box。"],
+  "notes": ["回退能力：剪映草稿库不支持马赛克特效，mosaic 使用 FFmpeg 像素化并记录 fallback_reason。", "不内置人脸检测，需外部提供框；静态框覆盖全程。", "box 模式可逆，不得作为公开预览交付。"],
+  "docs": "../skills/privacy-mask/SKILL.md"
+}

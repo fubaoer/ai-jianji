@@ -1,0 +1,24 @@
+{
+  "id": "mask-shape",
+  "name": "原生形状蒙版",
+  "category": "画面强调",
+  "status": "partial",
+  "summary": "矩形、圆形、线性、镜面、爱心、星形等剪映原生蒙版与局部显示，写入原生 mask 字段（中心、大小、旋转、羽化、反转、矩形宽度与圆角）。",
+  "tags": ["蒙版", "矩形", "圆形", "线性", "局部显示"],
+  "native_first": true,
+  "skill": "../skills/mask-shape/SKILL.md",
+  "preview": { "type": "flow", "steps": ["选择蒙版类型与参数", "写入原生 mask", "dry-run 校验"] },
+  "variants": [
+    { "id": "shapes", "name": "六种蒙版形状", "status": "implemented", "description": "矩形 / 圆形 / 线性 / 镜面 / 爱心 / 星形。" },
+    { "id": "rect-options", "name": "矩形宽度与圆角", "status": "implemented", "description": "仅矩形蒙版支持 rect_width 与 round_corner。" }
+  ],
+  "props": [
+    { "name": "mask_type", "type": "enum", "default": "矩形", "description": "剪映中文蒙版类型。" },
+    { "name": "size / rotation / feather / invert", "type": "number / number / number / boolean", "default": "0.6 / 0 / 0 / false", "description": "蒙版主尺寸、旋转、羽化、反转。" },
+    { "name": "rect_width / round_corner", "type": "number", "default": "无", "description": "仅矩形蒙版可用。" }
+  ],
+  "ai_usage": "给这条视频加原生形状蒙版做局部显示：选择蒙版类型并设置中心、大小、旋转、羽化或圆角，写入剪映原生 mask。先 --dry-run 检查 mask 与校验报告，确认后写入专用测试草稿。",
+  "examples": ["--mask-type 圆形 --size 0.6 --feather 10。", "--mask-type 矩形 --size 0.5 --rect-width 0.8 --round-corner 20。"],
+  "notes": ["实验性：蒙版写入 materials.masks 并通过结构测试，需真实剪映确认视觉效果。", "每个片段只支持一个蒙版。"],
+  "docs": "../skills/mask-shape/SKILL.md"
+}
