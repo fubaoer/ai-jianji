@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:previews": "node scripts/build_previews.mjs"
+    "build:previews": "node scripts/build_previews.mjs",
+    "build:showcase-previews": "node scripts/build_showcase_previews.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.55.0"

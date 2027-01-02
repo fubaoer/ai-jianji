@@ -4,21 +4,68 @@
   "category": "文字包装",
   "status": "ready",
   "summary": "A/B、前后对比、两个观点或两组数据的对比卡片：左右两块原生纯色底板 + 各自标题与要点原生文字轨 + 中间 VS 标识。",
-  "tags": ["对比", "A/B", "前后对比", "观点", "数据"],
+  "tags": [
+    "对比",
+    "A/B",
+    "前后对比",
+    "观点",
+    "数据"
+  ],
   "native_first": true,
   "skill": "../skills/comparison-card/SKILL.md",
-  "preview": { "type": "flow", "steps": ["左右标题与要点", "左右底板", "标题 / 要点 / VS 原生文字轨", "dry-run 校验"] },
+  "preview": {
+    "type": "video",
+    "src": "assets/comparison-card/preview.mp4",
+    "webm": "assets/comparison-card/preview.webm",
+    "poster": "assets/comparison-card/preview.png",
+    "live": "showcase/index.html?focus=comparison-card"
+  },
   "variants": [
-    { "id": "text-compare", "name": "双栏对比", "status": "implemented", "description": "左右各 1-4 条要点，标题分色（蓝/红）。" },
-    { "id": "window", "name": "时间窗", "status": "implemented", "description": "--start/--end 控制展示时段。" }
+    {
+      "id": "text-compare",
+      "name": "双栏对比",
+      "status": "implemented",
+      "description": "左右各 1-4 条要点，标题分色（蓝/红）。"
+    },
+    {
+      "id": "window",
+      "name": "时间窗",
+      "status": "implemented",
+      "description": "--start/--end 控制展示时段。"
+    }
   ],
   "props": [
-    { "name": "left_title / right_title", "type": "string", "default": "必填", "description": "左右标题。" },
-    { "name": "left_items / right_items", "type": "string[]", "default": "各 1-4 条", "description": "左右要点。" },
-    { "name": "start / end", "type": "seconds", "default": "0 / 视频结尾", "description": "展示时间窗。" }
+    {
+      "name": "left_title / right_title",
+      "type": "string",
+      "default": "必填",
+      "description": "左右标题。"
+    },
+    {
+      "name": "left_items / right_items",
+      "type": "string[]",
+      "default": "各 1-4 条",
+      "description": "左右要点。"
+    },
+    {
+      "name": "start / end",
+      "type": "seconds",
+      "default": "0 / 视频结尾",
+      "description": "展示时间窗。"
+    }
   ],
   "ai_usage": "在指定时间窗给这条视频加 A/B 对比卡片：左右两块底板、各自标题与要点原生文字轨和中间 VS 标识。先 --dry-run 检查轨道与校验报告，确认后写入专用测试草稿。",
-  "examples": ["--left-title 之前 --left-point 没有字幕 --right-title 之后 --right-point 双轨字幕。"],
-  "notes": ["每列要点为单个多行文字块；底板为纯色图片图层。"],
-  "docs": "../skills/comparison-card/SKILL.md"
+  "examples": [
+    "--left-title 之前 --left-point 没有字幕 --right-title 之后 --right-point 双轨字幕。"
+  ],
+  "notes": [
+    "每列要点为单个多行文字块；底板为纯色图片图层。"
+  ],
+  "docs": "../skills/comparison-card/SKILL.md",
+  "gallery": [
+    {
+      "src": "assets/comparison-card/preview.gif",
+      "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+    }
+  ]
 }

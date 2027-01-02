@@ -4,25 +4,93 @@
   "category": "多画面",
   "status": "partial",
   "summary": "主视频保持原样，叠加视频或图片小窗，支持剪映原生位置、缩放、圆角/圆形/矩形蒙版与独立音量控制。",
-  "tags": ["画中画", "小窗", "蒙版", "圆角", "音量"],
+  "tags": [
+    "画中画",
+    "小窗",
+    "蒙版",
+    "圆角",
+    "音量"
+  ],
   "native_first": true,
   "skill": "../skills/picture-in-picture/SKILL.md",
-  "preview": { "type": "flow", "steps": ["主视频 + 小窗素材", "原生位置/缩放", "圆角或圆形蒙版 + 音量", "dry-run 校验"] },
+  "preview": {
+    "type": "video",
+    "src": "assets/picture-in-picture/preview.mp4",
+    "webm": "assets/picture-in-picture/preview.webm",
+    "poster": "assets/picture-in-picture/preview.png",
+    "live": "showcase/index.html?focus=picture-in-picture"
+  },
   "variants": [
-    { "id": "rounded", "name": "圆角小窗", "status": "implemented", "description": "矩形蒙版 + round_corner。" },
-    { "id": "circle", "name": "圆形小窗", "status": "implemented", "description": "圆形蒙版。" },
-    { "id": "audio", "name": "音频控制", "status": "implemented", "description": "volume=0 静音，>0 保留小窗原声。" }
+    {
+      "id": "rounded",
+      "name": "圆角小窗",
+      "status": "implemented",
+      "description": "矩形蒙版 + round_corner。"
+    },
+    {
+      "id": "circle",
+      "name": "圆形小窗",
+      "status": "implemented",
+      "description": "圆形蒙版。"
+    },
+    {
+      "id": "audio",
+      "name": "音频控制",
+      "status": "implemented",
+      "description": "volume=0 静音，>0 保留小窗原声。"
+    }
   ],
   "props": [
-    { "name": "overlay", "type": "path", "default": "必填", "description": "小窗视频或图片。" },
-    { "name": "start / end", "type": "seconds", "default": "0 / 结尾", "description": "小窗时间窗。" },
-    { "name": "x / y", "type": "number", "default": "0.72 / -0.72", "description": "小窗位置 -1..1。" },
-    { "name": "overlay_width", "type": "number", "default": "0.36", "description": "小窗宽度比例 0-1。" },
-    { "name": "mask", "type": "enum", "default": "rounded", "description": "rounded / circle / rect / none。" },
-    { "name": "volume", "type": "number", "default": "0.0", "description": "小窗音量，0 为静音。" }
+    {
+      "name": "overlay",
+      "type": "path",
+      "default": "必填",
+      "description": "小窗视频或图片。"
+    },
+    {
+      "name": "start / end",
+      "type": "seconds",
+      "default": "0 / 结尾",
+      "description": "小窗时间窗。"
+    },
+    {
+      "name": "x / y",
+      "type": "number",
+      "default": "0.72 / -0.72",
+      "description": "小窗位置 -1..1。"
+    },
+    {
+      "name": "overlay_width",
+      "type": "number",
+      "default": "0.36",
+      "description": "小窗宽度比例 0-1。"
+    },
+    {
+      "name": "mask",
+      "type": "enum",
+      "default": "rounded",
+      "description": "rounded / circle / rect / none。"
+    },
+    {
+      "name": "volume",
+      "type": "number",
+      "default": "0.0",
+      "description": "小窗音量，0 为静音。"
+    }
   ],
   "ai_usage": "给主视频加一个画中画小窗：主视频不变，小窗写入原生位置、缩放、圆角或圆形蒙版，音量可静音或保留。先 --dry-run 检查轨道、muted 与校验报告，确认后写入专用测试草稿。",
-  "examples": ["--overlay 小窗.mp4 --start 1 --end 4 --mask rounded --volume 0。"],
-  "notes": ["实验性：原生蒙版与变换结构已测试，需真实剪映确认视觉。", "不自动抠像，不做小窗移动关键帧。"],
-  "docs": "../skills/picture-in-picture/SKILL.md"
+  "examples": [
+    "--overlay 小窗.mp4 --start 1 --end 4 --mask rounded --volume 0。"
+  ],
+  "notes": [
+    "实验性：原生蒙版与变换结构已测试，需真实剪映确认视觉。",
+    "不自动抠像，不做小窗移动关键帧。"
+  ],
+  "docs": "../skills/picture-in-picture/SKILL.md",
+  "gallery": [
+    {
+      "src": "assets/picture-in-picture/preview.gif",
+      "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+    }
+  ]
 }

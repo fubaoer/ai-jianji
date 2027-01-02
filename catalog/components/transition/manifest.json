@@ -4,21 +4,69 @@
   "category": "画面强调",
   "status": "partial",
   "summary": "按切点把原视频切成多段，在每段末尾写入剪映原生转场（叠化/闪白/推近/滑动/模糊或任意内置中文转场名），最后一段不加。",
-  "tags": ["转场", "切镜", "节奏", "叠化", "原生转场"],
+  "tags": [
+    "转场",
+    "切镜",
+    "节奏",
+    "叠化",
+    "原生转场"
+  ],
   "native_first": true,
   "skill": "../skills/transition/SKILL.md",
-  "preview": { "type": "flow", "steps": ["切点时间表", "切分原视频多段", "每段末尾原生转场", "dry-run 校验"] },
+  "preview": {
+    "type": "video",
+    "src": "assets/transition/preview.mp4",
+    "webm": "assets/transition/preview.webm",
+    "poster": "assets/transition/preview.png",
+    "live": "showcase/index.html?focus=transition"
+  },
   "variants": [
-    { "id": "presets", "name": "转场预设", "status": "implemented", "description": "dissolve/flash_white/push/slide/blur 映射剪映中文转场名。" },
-    { "id": "custom", "name": "任意内置转场", "status": "implemented", "description": "--type 直接传剪映内置中文转场名。" }
+    {
+      "id": "presets",
+      "name": "转场预设",
+      "status": "implemented",
+      "description": "dissolve/flash_white/push/slide/blur 映射剪映中文转场名。"
+    },
+    {
+      "id": "custom",
+      "name": "任意内置转场",
+      "status": "implemented",
+      "description": "--type 直接传剪映内置中文转场名。"
+    }
   ],
   "props": [
-    { "name": "cuts", "type": "seconds[]", "default": "必填", "description": "切点秒数，逗号分隔。" },
-    { "name": "type", "type": "string", "default": "dissolve", "description": "预设别名或剪映中文转场名。" },
-    { "name": "transition_duration", "type": "seconds", "default": "剪映默认", "description": "转场时长。" }
+    {
+      "name": "cuts",
+      "type": "seconds[]",
+      "default": "必填",
+      "description": "切点秒数，逗号分隔。"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "default": "dissolve",
+      "description": "预设别名或剪映中文转场名。"
+    },
+    {
+      "name": "transition_duration",
+      "type": "seconds",
+      "default": "剪映默认",
+      "description": "转场时长。"
+    }
   ],
   "ai_usage": "给这条视频做原生转场切镜：按切点切段，每段末尾写入剪映原生转场（默认叠化），最后一段不加。先 --dry-run 检查段数、转场类型与校验报告，确认后写入专用测试草稿。",
-  "examples": ["--cuts 2,5 --type dissolve --transition-duration 0.5。"],
-  "notes": ["实验性：转场写入 materials.transitions 并通过结构测试，需真实剪映确认视觉效果。", "转场只加在段末。"],
-  "docs": "../skills/transition/SKILL.md"
+  "examples": [
+    "--cuts 2,5 --type dissolve --transition-duration 0.5。"
+  ],
+  "notes": [
+    "实验性：转场写入 materials.transitions 并通过结构测试，需真实剪映确认视觉效果。",
+    "转场只加在段末。"
+  ],
+  "docs": "../skills/transition/SKILL.md",
+  "gallery": [
+    {
+      "src": "assets/transition/preview.gif",
+      "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+    }
+  ]
 }

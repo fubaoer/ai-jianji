@@ -4,30 +4,111 @@
   "category": "节奏",
   "status": "ready",
   "summary": "检测口播里的停顿、换气、整句口癖和重复开头，默认每处保留约 0.2 秒自然停顿，输出切点清单和 source range plan，用剪映原生多段视频轨与源素材入点收紧节奏；不预渲染代理、不吞字。",
-  "tags": ["停顿", "换气", "口癖", "重复开头", "节奏", "source range", "原生多段"],
+  "tags": [
+    "停顿",
+    "换气",
+    "口癖",
+    "重复开头",
+    "节奏",
+    "source range",
+    "原生多段"
+  ],
   "native_first": true,
   "skill": "../skills/pause-tightening/SKILL.md",
   "preview": {
-    "type": "flow",
-    "steps": ["转写 / 本地静音检测", "切点清单", "source range plan", "原生多段视频轨 + 重映射字幕"]
+    "type": "video",
+    "src": "assets/pause-tightening/preview.mp4",
+    "webm": "assets/pause-tightening/preview.webm",
+    "poster": "assets/pause-tightening/preview.png",
+    "live": "showcase/index.html?focus=pause-tightening"
   },
   "variants": [
-    { "id": "transcript-pauses", "name": "转写停顿收紧", "status": "implemented", "description": "按转写片段间空隙切掉多余停顿，每处保留约 keep-pause 秒；空隙不超过 breath-max 记 breath，超过记 pause。" },
-    { "id": "audio-silences", "name": "无转写静音检测", "status": "implemented", "description": "用本地 ffmpeg silencedetect 检测静音区间，按同一规则生成切点；ffmpeg 只做分析，不生成代理。" },
-    { "id": "filler-cleanup", "name": "整句口癖清理", "status": "implemented", "description": "只删除整句仅由口癖词和标点组成的片段，含实际内容的句子不切、不改字。" },
-    { "id": "repeat-start-cleanup", "name": "重复开头清理", "status": "implemented", "description": "后一句以完整前一句为前缀（含完全相同）时删除前一句，保留完整说出的后一句。" },
-    { "id": "captions-remap", "name": "字幕重映射", "status": "implemented", "description": "转写模式下把保留句子映射到收紧后的时间线，写入一条原生口播字幕轨；--no-captions 可关闭。" },
-    { "id": "reviewed-plan-reuse", "name": "复用已确认计划写入", "status": "implemented", "description": "dry-run 报告可直接作为 --plan 输入写入草稿，保证写入内容与用户确认的切点一致。" }
+    {
+      "id": "transcript-pauses",
+      "name": "转写停顿收紧",
+      "status": "implemented",
+      "description": "按转写片段间空隙切掉多余停顿，每处保留约 keep-pause 秒；空隙不超过 breath-max 记 breath，超过记 pause。"
+    },
+    {
+      "id": "audio-silences",
+      "name": "无转写静音检测",
+      "status": "implemented",
+      "description": "用本地 ffmpeg silencedetect 检测静音区间，按同一规则生成切点；ffmpeg 只做分析，不生成代理。"
+    },
+    {
+      "id": "filler-cleanup",
+      "name": "整句口癖清理",
+      "status": "implemented",
+      "description": "只删除整句仅由口癖词和标点组成的片段，含实际内容的句子不切、不改字。"
+    },
+    {
+      "id": "repeat-start-cleanup",
+      "name": "重复开头清理",
+      "status": "implemented",
+      "description": "后一句以完整前一句为前缀（含完全相同）时删除前一句，保留完整说出的后一句。"
+    },
+    {
+      "id": "captions-remap",
+      "name": "字幕重映射",
+      "status": "implemented",
+      "description": "转写模式下把保留句子映射到收紧后的时间线，写入一条原生口播字幕轨；--no-captions 可关闭。"
+    },
+    {
+      "id": "reviewed-plan-reuse",
+      "name": "复用已确认计划写入",
+      "status": "implemented",
+      "description": "dry-run 报告可直接作为 --plan 输入写入草稿，保证写入内容与用户确认的切点一致。"
+    }
   ],
   "props": [
-    { "name": "source", "type": "video path", "default": "必填", "description": "视频素材绝对路径；多段切分复用同一条原视频。" },
-    { "name": "transcript", "type": "path", "default": "可选", "description": "口播转写 JSON（segments/start/end/text）；省略时用本地 ffmpeg 静音检测。" },
-    { "name": "keep_pause", "type": "number", "default": "0.2", "description": "每处停顿保留的自然停顿秒数，不吞字。" },
-    { "name": "breath_max", "type": "number", "default": "1.0", "description": "不超过该秒数的停顿标记为 breath，超过标记为 pause。" },
-    { "name": "noise / silence_min", "type": "string / number", "default": "-35dB / 0.3", "description": "无转写静音检测的噪声阈值与最短静音时长。" },
-    { "name": "captions", "type": "boolean", "default": "true", "description": "转写模式是否生成重映射后的原生口播字幕轨；--no-captions 关闭。" },
-    { "name": "plan", "type": "path", "default": "无", "description": "复用 dry-run 报告或切点计划 JSON 写入，不重新检测；源视频必须一致。" },
-    { "name": "canvas", "type": "Canvas", "default": "1080x1920 / 30fps", "description": "默认竖屏画布，可通过 --width / --height / --fps 覆盖。" }
+    {
+      "name": "source",
+      "type": "video path",
+      "default": "必填",
+      "description": "视频素材绝对路径；多段切分复用同一条原视频。"
+    },
+    {
+      "name": "transcript",
+      "type": "path",
+      "default": "可选",
+      "description": "口播转写 JSON（segments/start/end/text）；省略时用本地 ffmpeg 静音检测。"
+    },
+    {
+      "name": "keep_pause",
+      "type": "number",
+      "default": "0.2",
+      "description": "每处停顿保留的自然停顿秒数，不吞字。"
+    },
+    {
+      "name": "breath_max",
+      "type": "number",
+      "default": "1.0",
+      "description": "不超过该秒数的停顿标记为 breath，超过标记为 pause。"
+    },
+    {
+      "name": "noise / silence_min",
+      "type": "string / number",
+      "default": "-35dB / 0.3",
+      "description": "无转写静音检测的噪声阈值与最短静音时长。"
+    },
+    {
+      "name": "captions",
+      "type": "boolean",
+      "default": "true",
+      "description": "转写模式是否生成重映射后的原生口播字幕轨；--no-captions 关闭。"
+    },
+    {
+      "name": "plan",
+      "type": "path",
+      "default": "无",
+      "description": "复用 dry-run 报告或切点计划 JSON 写入，不重新检测；源视频必须一致。"
+    },
+    {
+      "name": "canvas",
+      "type": "Canvas",
+      "default": "1080x1920 / 30fps",
+      "description": "默认竖屏画布，可通过 --width / --height / --fps 覆盖。"
+    }
   ],
   "ai_usage": "用 pause-tightening 收紧这条口播视频的节奏：有口播转写 JSON 时检测停顿、换气、整句口癖和重复开头；没有转写时用本地 ffmpeg 静音检测。默认每处停顿保留约 0.2 秒自然停顿，只删除整句口癖和重复开头的前一句，不切句中文字、不改写字幕。先跑 --dry-run 输出切点清单、source range plan 和校验报告，向用户汇报确认后再用同一份 --plan 报告写入专用测试草稿。所有剪切写成剪映原生多段视频轨与源素材入点，不预渲染代理，不调用付费剪映 MCP。",
   "examples": [
@@ -45,5 +126,11 @@
     "本地后端已支持源素材入点 source_start 与多段切分；独立音频轨仍未接入。",
     "公开预览不得提交未打码的人物素材，详见 docs/PUBLIC_MEDIA_PRIVACY.md。"
   ],
-  "docs": "../docs/NATIVE_FIRST.md"
+  "docs": "../docs/NATIVE_FIRST.md",
+  "gallery": [
+    {
+      "src": "assets/pause-tightening/preview.gif",
+      "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+    }
+  ]
 }

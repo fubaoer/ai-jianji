@@ -4,20 +4,63 @@
   "category": "画面强调",
   "status": "partial",
   "summary": "常用原生调色预设：自然、通透、暖色、对比增强、电影感、黑白，写入剪映原生滤镜（FilterType + 强度），不烧录、不生成新素材。",
-  "tags": ["调色", "滤镜", "预设", "原生滤镜"],
+  "tags": [
+    "调色",
+    "滤镜",
+    "预设",
+    "原生滤镜"
+  ],
   "native_first": true,
   "skill": "../skills/color-preset/SKILL.md",
-  "preview": { "type": "flow", "steps": ["选择预设与强度", "写入原生滤镜", "dry-run 校验"] },
+  "preview": {
+    "type": "video",
+    "src": "assets/color-preset/preview.mp4",
+    "webm": "assets/color-preset/preview.webm",
+    "poster": "assets/color-preset/preview.png",
+    "live": "showcase/index.html?focus=color-preset"
+  },
   "variants": [
-    { "id": "presets", "name": "预设列表", "status": "implemented", "description": "natural→自然，clear→清透自然，warm→云暖，contrast→鲜明，cinematic→质感电影，mono→高清黑白。" },
-    { "id": "intensity", "name": "自定义强度", "status": "implemented", "description": "--intensity 0-100 覆盖预设强度。" }
+    {
+      "id": "presets",
+      "name": "预设列表",
+      "status": "implemented",
+      "description": "natural→自然，clear→清透自然，warm→云暖，contrast→鲜明，cinematic→质感电影，mono→高清黑白。"
+    },
+    {
+      "id": "intensity",
+      "name": "自定义强度",
+      "status": "implemented",
+      "description": "--intensity 0-100 覆盖预设强度。"
+    }
   ],
   "props": [
-    { "name": "preset", "type": "enum", "default": "natural", "description": "调色预设名。" },
-    { "name": "intensity", "type": "number", "default": "预设值", "description": "滤镜强度 0-100。" }
+    {
+      "name": "preset",
+      "type": "enum",
+      "default": "natural",
+      "description": "调色预设名。"
+    },
+    {
+      "name": "intensity",
+      "type": "number",
+      "default": "预设值",
+      "description": "滤镜强度 0-100。"
+    }
   ],
   "ai_usage": "给这条视频套一个常用原生调色预设：写入剪映原生滤镜类型与强度，不烧录不生成新素材。先 --dry-run 检查 preset/filter_type/intensity 与校验报告，确认后写入专用测试草稿。",
-  "examples": ["--preset warm --intensity 55。", "--preset contrast。"],
-  "notes": ["实验性：滤镜结构已测试，实际观感需真实剪映确认。", "只做整段统一滤镜，不做局部调色或 LUT。"],
-  "docs": "../skills/color-preset/SKILL.md"
+  "examples": [
+    "--preset warm --intensity 55。",
+    "--preset contrast。"
+  ],
+  "notes": [
+    "实验性：滤镜结构已测试，实际观感需真实剪映确认。",
+    "只做整段统一滤镜，不做局部调色或 LUT。"
+  ],
+  "docs": "../skills/color-preset/SKILL.md",
+  "gallery": [
+    {
+      "src": "assets/color-preset/preview.gif",
+      "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+    }
+  ]
 }

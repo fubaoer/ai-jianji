@@ -4,23 +4,83 @@
   "category": "文字包装",
   "status": "partial",
   "summary": "在关键词、数字或结论出现时弹出重点提示：圆角底板使用剪映原生矩形蒙版，文字为原生文字轨，可选原生缩放关键帧做弹出效果。",
-  "tags": ["重点", "关键词", "数字", "结论", "蒙版", "关键帧"],
+  "tags": [
+    "重点",
+    "关键词",
+    "数字",
+    "结论",
+    "蒙版",
+    "关键帧"
+  ],
   "native_first": true,
   "skill": "../skills/key-point-popup/SKILL.md",
-  "preview": { "type": "flow", "steps": ["关键词 / 时间窗", "圆角底板（原生蒙版）", "原生文字轨 + 缩放关键帧", "dry-run 校验"] },
+  "preview": {
+    "type": "video",
+    "src": "assets/key-point-popup/preview.mp4",
+    "webm": "assets/key-point-popup/preview.webm",
+    "poster": "assets/key-point-popup/preview.png",
+    "live": "showcase/index.html?focus=key-point-popup"
+  },
   "variants": [
-    { "id": "pop", "name": "缩放弹出", "status": "implemented", "description": "底板写入 uniform_scale 关键帧 0.85→1.0（0.18 秒）。" },
-    { "id": "static", "name": "静态弹窗", "status": "implemented", "description": "--no-pop 关闭关键帧。" },
-    { "id": "label", "name": "上方标签", "status": "implemented", "description": "--label 生成独立标签文字轨。" }
+    {
+      "id": "pop",
+      "name": "缩放弹出",
+      "status": "implemented",
+      "description": "底板写入 uniform_scale 关键帧 0.85→1.0（0.18 秒）。"
+    },
+    {
+      "id": "static",
+      "name": "静态弹窗",
+      "status": "implemented",
+      "description": "--no-pop 关闭关键帧。"
+    },
+    {
+      "id": "label",
+      "name": "上方标签",
+      "status": "implemented",
+      "description": "--label 生成独立标签文字轨。"
+    }
   ],
   "props": [
-    { "name": "keyword / label", "type": "string", "default": "keyword 必填", "description": "关键词/数字/结论与可选标签。" },
-    { "name": "start / end", "type": "seconds", "default": "必填", "description": "弹窗时间窗。" },
-    { "name": "color", "type": "enum", "default": "yellow", "description": "blue / red / yellow。" },
-    { "name": "pop", "type": "boolean", "default": "true", "description": "是否写缩放关键帧。" }
+    {
+      "name": "keyword / label",
+      "type": "string",
+      "default": "keyword 必填",
+      "description": "关键词/数字/结论与可选标签。"
+    },
+    {
+      "name": "start / end",
+      "type": "seconds",
+      "default": "必填",
+      "description": "弹窗时间窗。"
+    },
+    {
+      "name": "color",
+      "type": "enum",
+      "default": "yellow",
+      "description": "blue / red / yellow。"
+    },
+    {
+      "name": "pop",
+      "type": "boolean",
+      "default": "true",
+      "description": "是否写缩放关键帧。"
+    }
   ],
   "ai_usage": "在关键词、数字或结论处给这条视频加重点弹窗：圆角底板用原生矩形蒙版，文字用原生文字轨，默认加缩放关键帧弹出。先 --dry-run 检查 mask 与关键帧和校验报告，确认后写入专用测试草稿。",
-  "examples": ["--keyword \"三年\" --label \"数字\" --start 1 --end 3。"],
-  "notes": ["实验性：原生蒙版与关键帧已通过草稿结构测试，需在真实剪映中确认视觉效果。", "文字本身暂无弹出关键帧。", "状态：实验性（partial）。"],
-  "docs": "../skills/key-point-popup/SKILL.md"
+  "examples": [
+    "--keyword \"三年\" --label \"数字\" --start 1 --end 3。"
+  ],
+  "notes": [
+    "实验性：原生蒙版与关键帧已通过草稿结构测试，需在真实剪映中确认视觉效果。",
+    "文字本身暂无弹出关键帧。",
+    "状态：实验性（partial）。"
+  ],
+  "docs": "../skills/key-point-popup/SKILL.md",
+  "gallery": [
+    {
+      "src": "assets/key-point-popup/preview.gif",
+      "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+    }
+  ]
 }

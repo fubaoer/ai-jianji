@@ -56,6 +56,7 @@
     transition: transform .16s ease, box-shadow .16s ease;
   }
   .card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(23,25,23,.06), 0 16px 34px rgba(23,25,23,.09); }
+  .card.focused { outline: 3px solid var(--accent); outline-offset: 3px; }
   .stage-wrap { position: relative; background: #151715; aspect-ratio: 9 / 16; overflow: hidden; border-bottom: 1px solid var(--line); }
   .stage-wrap canvas { width: 100%; height: 100%; display: block; }
   .meta { padding: 13px 14px 15px; display: flex; flex-direction: column; gap: 8px; }
@@ -1106,6 +1107,32 @@
   notice.textContent = "说明：所有画面均为浏览器按 Timeline 数据实时示意，不是剪映成片。示意素材为抽象插画，无真实人脸；真实观感请在剪映草稿中确认。标注「实验性」的组件写在原生字段中，效果需真实剪映确认。";
   document.getElementById("subtitle").textContent = `共 ${scenes.length} 个组件场景。每个卡片会自动播放，也可拖动进度条逐帧查看；示意视频源为生成图形，不是真实素材。`;
   renderGrid();
+  const focusId = new URLSearchParams(window.location.search).get("focus");
+  if (focusId) {
+    window.requestAnimationFrame(() => {
+      const focused = entries.find((entry) => entry.scene.id === focusId);
+      if (focused) {
+        focused.card.classList.add("focused");
+        focused.card.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    });
+  }
+  window.__SHOWCASE_EXPORT__ = {
+    list() {
+      return entries.map((entry) => ({
+        id: entry.scene.id,
+        duration: entry.dur,
+      }));
+    },
+    renderAt(id, time) {
+      const entry = entries.find((item) => item.scene.id === id);
+      if (!entry) throw new Error(`Unknown showcase scene: ${id}`);
+      entries.forEach((item) => { item.playing = false; });
+      entry.time = Math.max(0, Math.min(entry.dur, time));
+      drawEntry(entry);
+      return entry.canvas.toDataURL("image/png");
+    },
+  };
   requestAnimationFrame(tick);
 })();
 </script>

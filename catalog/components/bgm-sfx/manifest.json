@@ -4,24 +4,88 @@
   "category": "声音",
   "status": "ready",
   "summary": "独立音频轨：BGM、音效、淡入淡出与按口播区间自动压低背景音乐，使用剪映原生音频轨、音量与音量关键帧。",
-  "tags": ["BGM", "音效", "独立音频轨", "淡入淡出", "自动压低", "关键帧"],
+  "tags": [
+    "BGM",
+    "音效",
+    "独立音频轨",
+    "淡入淡出",
+    "自动压低",
+    "关键帧"
+  ],
   "native_first": true,
   "skill": "../skills/bgm-sfx/SKILL.md",
-  "preview": { "type": "flow", "steps": ["主视频 + BGM + 音效", "原生音频轨 / 淡入淡出", "口播区间音量关键帧压低", "dry-run 校验"] },
+  "preview": {
+    "type": "video",
+    "src": "assets/bgm-sfx/preview.mp4",
+    "webm": "assets/bgm-sfx/preview.webm",
+    "poster": "assets/bgm-sfx/preview.png",
+    "live": "showcase/index.html?focus=bgm-sfx"
+  },
   "variants": [
-    { "id": "bgm", "name": "背景音乐", "status": "implemented", "description": "音量、淡入淡出、源入点、时长可配。" },
-    { "id": "ducking", "name": "口播自动压低", "status": "implemented", "description": "--duck + --transcript 或 --duck-range 生成原生音量关键帧。" },
-    { "id": "sfx", "name": "音效", "status": "implemented", "description": "每个音效一条独立音频轨，支持开始时间、音量、淡入淡出。" }
+    {
+      "id": "bgm",
+      "name": "背景音乐",
+      "status": "implemented",
+      "description": "音量、淡入淡出、源入点、时长可配。"
+    },
+    {
+      "id": "ducking",
+      "name": "口播自动压低",
+      "status": "implemented",
+      "description": "--duck + --transcript 或 --duck-range 生成原生音量关键帧。"
+    },
+    {
+      "id": "sfx",
+      "name": "音效",
+      "status": "implemented",
+      "description": "每个音效一条独立音频轨，支持开始时间、音量、淡入淡出。"
+    }
   ],
   "props": [
-    { "name": "bgm", "type": "path", "default": "可选", "description": "背景音乐文件。" },
-    { "name": "bgm_volume", "type": "number", "default": "0.25", "description": "BGM 音量。" },
-    { "name": "bgm_fade_in / bgm_fade_out", "type": "seconds", "default": "1.0 / 1.5", "description": "BGM 淡入淡出。" },
-    { "name": "duck_ranges / duck_level", "type": "ranges / number", "default": "转写或显式 / 0.35", "description": "口播区间压低 BGM 到 bgm_volume*duck_level。" },
-    { "name": "sfx", "type": "Sfx[]", "default": "无", "description": "start / src / volume，可多个。" }
+    {
+      "name": "bgm",
+      "type": "path",
+      "default": "可选",
+      "description": "背景音乐文件。"
+    },
+    {
+      "name": "bgm_volume",
+      "type": "number",
+      "default": "0.25",
+      "description": "BGM 音量。"
+    },
+    {
+      "name": "bgm_fade_in / bgm_fade_out",
+      "type": "seconds",
+      "default": "1.0 / 1.5",
+      "description": "BGM 淡入淡出。"
+    },
+    {
+      "name": "duck_ranges / duck_level",
+      "type": "ranges / number",
+      "default": "转写或显式 / 0.35",
+      "description": "口播区间压低 BGM 到 bgm_volume*duck_level。"
+    },
+    {
+      "name": "sfx",
+      "type": "Sfx[]",
+      "default": "无",
+      "description": "start / src / volume，可多个。"
+    }
   ],
   "ai_usage": "给口播视频加 BGM 与音效：BGM 写入独立原生音频轨，按口播转写区间用音量关键帧自动压低，音效各自独立音频轨；主视频原声不变。先 --dry-run 检查轨道、ducking、keyframe 数量与校验报告，确认后写入专用测试草稿。",
-  "examples": ["--bgm bgm.wav --duck --transcript 转写.json --sfx \"0.5|叮.wav|0.8\"。"],
-  "notes": ["已补齐本地后端 add_audio（原生 AudioSegment + fade + volume keyframes）。", "听感与音量比例需真实剪映人工确认。"],
-  "docs": "../skills/bgm-sfx/SKILL.md"
+  "examples": [
+    "--bgm bgm.wav --duck --transcript 转写.json --sfx \"0.5|叮.wav|0.8\"。"
+  ],
+  "notes": [
+    "已补齐本地后端 add_audio（原生 AudioSegment + fade + volume keyframes）。",
+    "听感与音量比例需真实剪映人工确认。"
+  ],
+  "docs": "../skills/bgm-sfx/SKILL.md",
+  "gallery": [
+    {
+      "src": "assets/bgm-sfx/preview.gif",
+      "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+    }
+  ]
 }

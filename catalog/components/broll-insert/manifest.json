@@ -4,20 +4,63 @@
   "category": "多画面",
   "status": "ready",
   "summary": "在指定时间插入补充画面（B-roll）：主口播轨保持完整时长、原声与节奏不变，补充画面在独立上层轨道出现，默认静音。",
-  "tags": ["B-roll", "补充画面", "插入", "原声保留"],
+  "tags": [
+    "B-roll",
+    "补充画面",
+    "插入",
+    "原声保留"
+  ],
   "native_first": true,
   "skill": "../skills/broll-insert/SKILL.md",
-  "preview": { "type": "flow", "steps": ["主视频轨保持不变", "补充画面时间窗", "上层补充画面轨", "dry-run 校验"] },
+  "preview": {
+    "type": "video",
+    "src": "assets/broll-insert/preview.mp4",
+    "webm": "assets/broll-insert/preview.webm",
+    "poster": "assets/broll-insert/preview.png",
+    "live": "showcase/index.html?focus=broll-insert"
+  },
   "variants": [
-    { "id": "broll-arg", "name": "命令行补充画面", "status": "implemented", "description": "--broll \"start-end|路径[|音量]\" 可重复。" },
-    { "id": "broll-json", "name": "JSON 补充画面", "status": "implemented", "description": "--brolls 传入列表，支持 source_start 与 volume。" }
+    {
+      "id": "broll-arg",
+      "name": "命令行补充画面",
+      "status": "implemented",
+      "description": "--broll \"start-end|路径[|音量]\" 可重复。"
+    },
+    {
+      "id": "broll-json",
+      "name": "JSON 补充画面",
+      "status": "implemented",
+      "description": "--brolls 传入列表，支持 source_start 与 volume。"
+    }
   ],
   "props": [
-    { "name": "brolls", "type": "Broll[]", "default": "必填", "description": "src/start/end，可选 source_start、volume。" },
-    { "name": "duration", "type": "seconds", "default": "自动探测", "description": "主视频时长。" }
+    {
+      "name": "brolls",
+      "type": "Broll[]",
+      "default": "必填",
+      "description": "src/start/end，可选 source_start、volume。"
+    },
+    {
+      "name": "duration",
+      "type": "seconds",
+      "default": "自动探测",
+      "description": "主视频时长。"
+    }
   ],
   "ai_usage": "在指定时间给口播视频插入补充画面：主口播轨完整保留、原声不变，B-roll 在独立上层轨道出现，默认静音。先 --dry-run 检查轨道、main_track_preserved 与校验报告，确认后写入专用测试草稿。",
-  "examples": ["--broll \"2-4|素材.mp4\"。", "多条 B-roll 用多个 --broll，时间窗不能重叠。"],
-  "notes": ["补充画面时间窗不能重叠。", "不自动添加转场。"],
-  "docs": "../skills/broll-insert/SKILL.md"
+  "examples": [
+    "--broll \"2-4|素材.mp4\"。",
+    "多条 B-roll 用多个 --broll，时间窗不能重叠。"
+  ],
+  "notes": [
+    "补充画面时间窗不能重叠。",
+    "不自动添加转场。"
+  ],
+  "docs": "../skills/broll-insert/SKILL.md",
+  "gallery": [
+    {
+      "src": "assets/broll-insert/preview.gif",
+      "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+    }
+  ]
 }

@@ -4,23 +4,81 @@
   "category": "包装",
   "status": "ready",
   "summary": "从视频中选帧并生成封面图片：支持显式时间、本地 ffmpeg 场景检测自动挑切镜点（靠近 25% 处）与兜底 10% 位置，只抽一帧为 jpg/png/webp，不修改原视频。",
-  "tags": ["封面", "选帧", "场景检测", "抽帧"],
+  "tags": [
+    "封面",
+    "选帧",
+    "场景检测",
+    "抽帧"
+  ],
   "native_first": true,
   "skill": "../skills/auto-cover/SKILL.md",
-  "preview": { "type": "flow", "steps": ["显式时间 / 场景检测 / 兜底选帧", "本地 ffmpeg 抽一帧", "输出封面图片", "dry-run 校验"] },
+  "preview": {
+    "type": "video",
+    "src": "assets/auto-cover/preview.mp4",
+    "webm": "assets/auto-cover/preview.webm",
+    "poster": "assets/auto-cover/preview.png",
+    "live": "showcase/index.html?focus=auto-cover"
+  },
   "variants": [
-    { "id": "explicit", "name": "显式时间", "status": "implemented", "description": "--time 指定秒数。" },
-    { "id": "scene", "name": "场景切点选帧", "status": "implemented", "description": "ffmpeg scene 检测，取最接近 25% 处的切镜点。" },
-    { "id": "fallback", "name": "兜底选帧", "status": "implemented", "description": "无切镜点取 10% 处，--no-scene-detect 可强制。" }
+    {
+      "id": "explicit",
+      "name": "显式时间",
+      "status": "implemented",
+      "description": "--time 指定秒数。"
+    },
+    {
+      "id": "scene",
+      "name": "场景切点选帧",
+      "status": "implemented",
+      "description": "ffmpeg scene 检测，取最接近 25% 处的切镜点。"
+    },
+    {
+      "id": "fallback",
+      "name": "兜底选帧",
+      "status": "implemented",
+      "description": "无切镜点取 10% 处，--no-scene-detect 可强制。"
+    }
   ],
   "props": [
-    { "name": "time", "type": "seconds", "default": "自动", "description": "显式选帧时间。" },
-    { "name": "output", "type": "path", "default": "必填", "description": "封面输出 jpg/png/webp。" },
-    { "name": "width", "type": "number", "default": "原始宽度", "description": "输出宽度，高度按比例。" },
-    { "name": "scene_threshold", "type": "number", "default": "0.3", "description": "场景检测灵敏度。" }
+    {
+      "name": "time",
+      "type": "seconds",
+      "default": "自动",
+      "description": "显式选帧时间。"
+    },
+    {
+      "name": "output",
+      "type": "path",
+      "default": "必填",
+      "description": "封面输出 jpg/png/webp。"
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "default": "原始宽度",
+      "description": "输出宽度，高度按比例。"
+    },
+    {
+      "name": "scene_threshold",
+      "type": "number",
+      "default": "0.3",
+      "description": "场景检测灵敏度。"
+    }
   ],
   "ai_usage": "从这条视频里选帧生成封面：优先按场景切点自动挑最接近 25% 处的画面，也可用 --time 显式指定，输出 jpg/png 封面图。先 --dry-run 检查 selected_time 与 method，确认后再生成文件。",
-  "examples": ["--output cover.jpg --dry-run，再实际生成。", "--time 1.5 --width 1080。"],
-  "notes": ["只抽帧，不叠加封面文字。", "不写入剪映草稿，不修改原视频。"],
-  "docs": "../skills/auto-cover/SKILL.md"
+  "examples": [
+    "--output cover.jpg --dry-run，再实际生成。",
+    "--time 1.5 --width 1080。"
+  ],
+  "notes": [
+    "只抽帧，不叠加封面文字。",
+    "不写入剪映草稿，不修改原视频。"
+  ],
+  "docs": "../skills/auto-cover/SKILL.md",
+  "gallery": [
+    {
+      "src": "assets/auto-cover/preview.gif",
+      "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+    }
+  ]
 }

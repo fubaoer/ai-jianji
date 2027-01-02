@@ -4,21 +4,68 @@
   "category": "文字包装",
   "status": "ready",
   "summary": "1、2、3 步骤、清单和编号要点：每步一条原生纯色行底板加编号标题与可选说明文字轨，可带卡片标题。",
-  "tags": ["步骤", "清单", "编号", "教程", "要点"],
+  "tags": [
+    "步骤",
+    "清单",
+    "编号",
+    "教程",
+    "要点"
+  ],
   "native_first": true,
   "skill": "../skills/step-card/SKILL.md",
-  "preview": { "type": "flow", "steps": ["步骤标题与说明", "每步行底板", "编号标题 / 说明原生文字轨", "dry-run 校验"] },
+  "preview": {
+    "type": "video",
+    "src": "assets/step-card/preview.mp4",
+    "webm": "assets/step-card/preview.webm",
+    "poster": "assets/step-card/preview.png",
+    "live": "showcase/index.html?focus=step-card"
+  },
   "variants": [
-    { "id": "steps", "name": "编号步骤", "status": "implemented", "description": "1-5 步，每步可带说明。" },
-    { "id": "with-title", "name": "带卡片标题", "status": "implemented", "description": "--title 生成顶部标题轨。" }
+    {
+      "id": "steps",
+      "name": "编号步骤",
+      "status": "implemented",
+      "description": "1-5 步，每步可带说明。"
+    },
+    {
+      "id": "with-title",
+      "name": "带卡片标题",
+      "status": "implemented",
+      "description": "--title 生成顶部标题轨。"
+    }
   ],
   "props": [
-    { "name": "steps", "type": "(title, detail)[]", "default": "必填", "description": "1-5 个步骤，detail 可省略。" },
-    { "name": "title", "type": "string", "default": "无", "description": "卡片标题。" },
-    { "name": "start / end", "type": "seconds", "default": "0 / 视频结尾", "description": "展示时间窗。" }
+    {
+      "name": "steps",
+      "type": "(title, detail)[]",
+      "default": "必填",
+      "description": "1-5 个步骤，detail 可省略。"
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "无",
+      "description": "卡片标题。"
+    },
+    {
+      "name": "start / end",
+      "type": "seconds",
+      "default": "0 / 视频结尾",
+      "description": "展示时间窗。"
+    }
   ],
   "ai_usage": "给这条视频加编号步骤/清单卡片：每步一条纯色行底板加编号标题与说明原生文字轨。先 --dry-run 检查轨道与校验报告，确认后写入专用测试草稿。",
-  "examples": ["--step \"写脚本|先定主题\" --step \"拍素材|注意收音\" --title \"三步搞定\"。"],
-  "notes": ["最多 5 步；每步底板与文字在独立轨道，避免同轨重叠。"],
-  "docs": "../skills/step-card/SKILL.md"
+  "examples": [
+    "--step \"写脚本|先定主题\" --step \"拍素材|注意收音\" --title \"三步搞定\"。"
+  ],
+  "notes": [
+    "最多 5 步；每步底板与文字在独立轨道，避免同轨重叠。"
+  ],
+  "docs": "../skills/step-card/SKILL.md",
+  "gallery": [
+    {
+      "src": "assets/step-card/preview.gif",
+      "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+    }
+  ]
 }

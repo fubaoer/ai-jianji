@@ -4,22 +4,76 @@
   "category": "文字包装",
   "status": "ready",
   "summary": "在开头叠加标题、钩子、副标题和标签，并用半透明遮罩提高可读性；只增加原生文字与遮罩图层，不剪原视频、不改原声和原有节奏。",
-  "tags": ["开头", "钩子", "标题", "前三秒", "遮罩"],
+  "tags": [
+    "开头",
+    "钩子",
+    "标题",
+    "前三秒",
+    "遮罩"
+  ],
   "native_first": true,
   "skill": "../skills/opening-hook/SKILL.md",
-  "preview": { "type": "flow", "steps": ["原视频轨保持不变", "半透明遮罩", "钩子 / 副标题 / 标签原生文字轨", "dry-run 校验"] },
+  "preview": {
+    "type": "video",
+    "src": "assets/opening-hook/preview.mp4",
+    "webm": "assets/opening-hook/preview.webm",
+    "poster": "assets/opening-hook/preview.png",
+    "live": "showcase/index.html?focus=opening-hook"
+  },
   "variants": [
-    { "id": "hook-title", "name": "主标题钩子", "status": "implemented", "description": "大号粗体原生文字，默认覆盖前 3 秒。" },
-    { "id": "subhook-tag", "name": "副标题与标签", "status": "implemented", "description": "可选副标题与暖黄色小标签。" },
-    { "id": "scrim", "name": "半透明遮罩", "status": "implemented", "description": "纯色图层透明度 0-1 可调，--scrim-alpha 0 关闭。" }
+    {
+      "id": "hook-title",
+      "name": "主标题钩子",
+      "status": "implemented",
+      "description": "大号粗体原生文字，默认覆盖前 3 秒。"
+    },
+    {
+      "id": "subhook-tag",
+      "name": "副标题与标签",
+      "status": "implemented",
+      "description": "可选副标题与暖黄色小标签。"
+    },
+    {
+      "id": "scrim",
+      "name": "半透明遮罩",
+      "status": "implemented",
+      "description": "纯色图层透明度 0-1 可调，--scrim-alpha 0 关闭。"
+    }
   ],
   "props": [
-    { "name": "hook / subhook / tag", "type": "string", "default": "hook 必填", "description": "开头主标题、副标题与顶部标签。" },
-    { "name": "hook_duration / start", "type": "seconds", "default": "3.0 / 0.0", "description": "钩子覆盖时间窗。" },
-    { "name": "scrim_alpha", "type": "number", "default": "0.42", "description": "半透明黑遮罩透明度，0 关闭。" }
+    {
+      "name": "hook / subhook / tag",
+      "type": "string",
+      "default": "hook 必填",
+      "description": "开头主标题、副标题与顶部标签。"
+    },
+    {
+      "name": "hook_duration / start",
+      "type": "seconds",
+      "default": "3.0 / 0.0",
+      "description": "钩子覆盖时间窗。"
+    },
+    {
+      "name": "scrim_alpha",
+      "type": "number",
+      "default": "0.42",
+      "description": "半透明黑遮罩透明度，0 关闭。"
+    }
   ],
   "ai_usage": "给这条视频做开头钩子包装：叠加原生钩子标题、副标题、标签和半透明遮罩，覆盖前 3 秒；原视频轨保持完整时长、原声和原有节奏不变。先 --dry-run 检查轨道与 source_preserved=true，确认后写入专用测试草稿。",
-  "examples": ["用户要“前三秒重点包装”：--hook --subhook --tag，默认 3 秒。", "不想压暗画面：--scrim-alpha 0。"],
-  "notes": ["不包含逐字动画；只做静态文字叠加。", "基础视频轨不被裁剪、不变速、不静音。"],
-  "docs": "../skills/opening-hook/SKILL.md"
+  "examples": [
+    "用户要“前三秒重点包装”：--hook --subhook --tag，默认 3 秒。",
+    "不想压暗画面：--scrim-alpha 0。"
+  ],
+  "notes": [
+    "不包含逐字动画；只做静态文字叠加。",
+    "基础视频轨不被裁剪、不变速、不静音。"
+  ],
+  "docs": "../skills/opening-hook/SKILL.md",
+  "gallery": [
+    {
+      "src": "assets/opening-hook/preview.gif",
+      "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+    }
+  ]
 }

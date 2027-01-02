@@ -22,13 +22,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/auto-cover/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "显式时间 / 场景检测 / 兜底选帧",
-          "本地 ffmpeg 抽一帧",
-          "输出封面图片",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/auto-cover/preview.mp4",
+        "webm": "assets/auto-cover/preview.webm",
+        "poster": "assets/auto-cover/preview.png",
+        "live": "showcase/index.html?focus=auto-cover"
       },
       "variants": [
         {
@@ -86,6 +84,12 @@ window.AI_JIANJI_CATALOG = {
         "不写入剪映草稿，不修改原视频。"
       ],
       "docs": "../skills/auto-cover/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/auto-cover/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/auto-cover/manifest.json"
     },
     {
@@ -104,13 +108,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/auto-reframe/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "素材尺寸 + 目标画布 + 焦点",
-          "计算裁剪区域",
-          "原生 crop 写入",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/auto-reframe/preview.mp4",
+        "webm": "assets/auto-reframe/preview.webm",
+        "poster": "assets/auto-reframe/preview.png",
+        "live": "showcase/index.html?focus=auto-reframe"
       },
       "variants": [
         {
@@ -156,6 +158,12 @@ window.AI_JIANJI_CATALOG = {
         "原生 crop 非破坏性，不生成预裁代理。"
       ],
       "docs": "../skills/auto-reframe/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/auto-reframe/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/auto-reframe/manifest.json"
     },
     {
@@ -175,13 +183,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/bgm-sfx/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "主视频 + BGM + 音效",
-          "原生音频轨 / 淡入淡出",
-          "口播区间音量关键帧压低",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/bgm-sfx/preview.mp4",
+        "webm": "assets/bgm-sfx/preview.webm",
+        "poster": "assets/bgm-sfx/preview.png",
+        "live": "showcase/index.html?focus=bgm-sfx"
       },
       "variants": [
         {
@@ -244,6 +250,12 @@ window.AI_JIANJI_CATALOG = {
         "听感与音量比例需真实剪映人工确认。"
       ],
       "docs": "../skills/bgm-sfx/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/bgm-sfx/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/bgm-sfx/manifest.json"
     },
     {
@@ -261,13 +273,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/broll-insert/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "主视频轨保持不变",
-          "补充画面时间窗",
-          "上层补充画面轨",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/broll-insert/preview.mp4",
+        "webm": "assets/broll-insert/preview.webm",
+        "poster": "assets/broll-insert/preview.png",
+        "live": "showcase/index.html?focus=broll-insert"
       },
       "variants": [
         {
@@ -307,6 +317,12 @@ window.AI_JIANJI_CATALOG = {
         "不自动添加转场。"
       ],
       "docs": "../skills/broll-insert/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/broll-insert/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/broll-insert/manifest.json"
     },
     {
@@ -325,13 +341,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/chapter-title/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "章节时间表",
-          "顶部栏目条底板",
-          "章节标题 / 副标题轨",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/chapter-title/preview.mp4",
+        "webm": "assets/chapter-title/preview.webm",
+        "poster": "assets/chapter-title/preview.png",
+        "live": "showcase/index.html?focus=chapter-title"
       },
       "variants": [
         {
@@ -383,6 +397,12 @@ window.AI_JIANJI_CATALOG = {
         "不生成章节进度条，进度展示用 progress-indicator。"
       ],
       "docs": "../skills/chapter-title/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/chapter-title/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/chapter-title/manifest.json"
     },
     {
@@ -400,12 +420,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/color-preset/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "选择预设与强度",
-          "写入原生滤镜",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/color-preset/preview.mp4",
+        "webm": "assets/color-preset/preview.webm",
+        "poster": "assets/color-preset/preview.png",
+        "live": "showcase/index.html?focus=color-preset"
       },
       "variants": [
         {
@@ -445,6 +464,12 @@ window.AI_JIANJI_CATALOG = {
         "只做整段统一滤镜，不做局部调色或 LUT。"
       ],
       "docs": "../skills/color-preset/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/color-preset/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/color-preset/manifest.json"
     },
     {
@@ -463,13 +488,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/comparison-card/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "左右标题与要点",
-          "左右底板",
-          "标题 / 要点 / VS 原生文字轨",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/comparison-card/preview.mp4",
+        "webm": "assets/comparison-card/preview.webm",
+        "poster": "assets/comparison-card/preview.png",
+        "live": "showcase/index.html?focus=comparison-card"
       },
       "variants": [
         {
@@ -513,6 +536,12 @@ window.AI_JIANJI_CATALOG = {
         "每列要点为单个多行文字块；底板为纯色图片图层。"
       ],
       "docs": "../skills/comparison-card/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/comparison-card/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/comparison-card/manifest.json"
     },
     {
@@ -585,13 +614,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/dialogue-captions/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "带 speaker 的口播转写",
-          "按说话人分轨",
-          "左右 / 上下分区原生文字轨",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/dialogue-captions/preview.mp4",
+        "webm": "assets/dialogue-captions/preview.webm",
+        "poster": "assets/dialogue-captions/preview.png",
+        "live": "showcase/index.html?focus=dialogue-captions"
       },
       "variants": [
         {
@@ -630,6 +657,12 @@ window.AI_JIANJI_CATALOG = {
         "颜色：第一位白色，第二位暖黄色。"
       ],
       "docs": "../skills/dialogue-captions/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/dialogue-captions/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/dialogue-captions/manifest.json"
     },
     {
@@ -732,13 +765,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/fuying-captions/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "口播转写 / 带时间戳口播稿",
-          "自动分句 + 关键词语义分类",
-          "正文轨 + 强调轨",
-          "原生文字轨（字体回退显式记录）"
-        ]
+        "type": "video",
+        "src": "assets/fuying-captions/preview.mp4",
+        "webm": "assets/fuying-captions/preview.webm",
+        "poster": "assets/fuying-captions/preview.png",
+        "live": "showcase/index.html?focus=fuying-captions"
       },
       "variants": [
         {
@@ -790,6 +821,12 @@ window.AI_JIANJI_CATALOG = {
         "与 keyword-captions 共用解析、分句与语义分类逻辑。"
       ],
       "docs": "../skills/fuying-captions/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/fuying-captions/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/fuying-captions/manifest.json"
     },
     {
@@ -809,13 +846,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/key-point-popup/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "关键词 / 时间窗",
-          "圆角底板（原生蒙版）",
-          "原生文字轨 + 缩放关键帧",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/key-point-popup/preview.mp4",
+        "webm": "assets/key-point-popup/preview.webm",
+        "poster": "assets/key-point-popup/preview.png",
+        "live": "showcase/index.html?focus=key-point-popup"
       },
       "variants": [
         {
@@ -873,6 +908,12 @@ window.AI_JIANJI_CATALOG = {
         "状态：实验性（partial）。"
       ],
       "docs": "../skills/key-point-popup/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/key-point-popup/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/key-point-popup/manifest.json"
     },
     {
@@ -1038,12 +1079,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/mask-shape/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "选择蒙版类型与参数",
-          "写入原生 mask",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/mask-shape/preview.mp4",
+        "webm": "assets/mask-shape/preview.webm",
+        "poster": "assets/mask-shape/preview.png",
+        "live": "showcase/index.html?focus=mask-shape"
       },
       "variants": [
         {
@@ -1089,6 +1129,12 @@ window.AI_JIANJI_CATALOG = {
         "每个片段只支持一个蒙版。"
       ],
       "docs": "../skills/mask-shape/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/mask-shape/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/mask-shape/manifest.json"
     },
     {
@@ -1107,13 +1153,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/opening-hook/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "原视频轨保持不变",
-          "半透明遮罩",
-          "钩子 / 副标题 / 标签原生文字轨",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/opening-hook/preview.mp4",
+        "webm": "assets/opening-hook/preview.webm",
+        "poster": "assets/opening-hook/preview.png",
+        "live": "showcase/index.html?focus=opening-hook"
       },
       "variants": [
         {
@@ -1165,6 +1209,12 @@ window.AI_JIANJI_CATALOG = {
         "基础视频轨不被裁剪、不变速、不静音。"
       ],
       "docs": "../skills/opening-hook/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/opening-hook/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/opening-hook/manifest.json"
     },
     {
@@ -1185,13 +1235,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/pause-tightening/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "转写 / 本地静音检测",
-          "切点清单",
-          "source range plan",
-          "原生多段视频轨 + 重映射字幕"
-        ]
+        "type": "video",
+        "src": "assets/pause-tightening/preview.mp4",
+        "webm": "assets/pause-tightening/preview.webm",
+        "poster": "assets/pause-tightening/preview.png",
+        "live": "showcase/index.html?focus=pause-tightening"
       },
       "variants": [
         {
@@ -1298,6 +1346,12 @@ window.AI_JIANJI_CATALOG = {
         "公开预览不得提交未打码的人物素材，详见 docs/PUBLIC_MEDIA_PRIVACY.md。"
       ],
       "docs": "../docs/NATIVE_FIRST.md",
+      "gallery": [
+        {
+          "src": "assets/pause-tightening/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/pause-tightening/manifest.json"
     },
     {
@@ -1316,13 +1370,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/picture-in-picture/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "主视频 + 小窗素材",
-          "原生位置/缩放",
-          "圆角或圆形蒙版 + 音量",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/picture-in-picture/preview.mp4",
+        "webm": "assets/picture-in-picture/preview.webm",
+        "poster": "assets/picture-in-picture/preview.png",
+        "live": "showcase/index.html?focus=picture-in-picture"
       },
       "variants": [
         {
@@ -1391,6 +1443,12 @@ window.AI_JIANJI_CATALOG = {
         "不自动抠像，不做小窗移动关键帧。"
       ],
       "docs": "../skills/picture-in-picture/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/picture-in-picture/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/picture-in-picture/manifest.json"
     },
     {
@@ -1409,13 +1467,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": false,
       "skill": "../skills/privacy-mask/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "逐处人脸框 x,y,w,h",
-          "mosaic：FFmpeg 像素化回退",
-          "或 box：草稿内纯色遮挡块",
-          "报告记录 fallback_reason"
-        ]
+        "type": "video",
+        "src": "assets/privacy-mask/preview.mp4",
+        "webm": "assets/privacy-mask/preview.webm",
+        "poster": "assets/privacy-mask/preview.png",
+        "live": "showcase/index.html?focus=privacy-mask"
       },
       "variants": [
         {
@@ -1468,6 +1524,12 @@ window.AI_JIANJI_CATALOG = {
         "box 模式可逆，不得作为公开预览交付。"
       ],
       "docs": "../skills/privacy-mask/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/privacy-mask/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/privacy-mask/manifest.json"
     },
     {
@@ -1485,13 +1547,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/progress-indicator/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "进度值或章节表",
-          "底条 + 填充条",
-          "进度标签文字轨",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/progress-indicator/preview.mp4",
+        "webm": "assets/progress-indicator/preview.webm",
+        "poster": "assets/progress-indicator/preview.png",
+        "live": "showcase/index.html?focus=progress-indicator"
       },
       "variants": [
         {
@@ -1543,6 +1603,12 @@ window.AI_JIANJI_CATALOG = {
         "底条/填充条为纯色图片图层。"
       ],
       "docs": "../skills/progress-indicator/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/progress-indicator/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/progress-indicator/manifest.json"
     },
     {
@@ -1561,13 +1627,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/quote-card/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "时间窗与金句文案",
-          "背景板 + 强调线",
-          "金句 / 出处原生文字轨",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/quote-card/preview.mp4",
+        "webm": "assets/quote-card/preview.webm",
+        "poster": "assets/quote-card/preview.png",
+        "live": "showcase/index.html?focus=quote-card"
       },
       "variants": [
         {
@@ -1624,6 +1688,12 @@ window.AI_JIANJI_CATALOG = {
         "底板可继续在剪映调整位置与缩放。"
       ],
       "docs": "../skills/quote-card/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/quote-card/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/quote-card/manifest.json"
     },
     {
@@ -1642,13 +1712,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/speed-ramp/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "变速时间窗",
-          "切段并计算目标时长",
-          "原生 speed + 源范围",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/speed-ramp/preview.mp4",
+        "webm": "assets/speed-ramp/preview.webm",
+        "poster": "assets/speed-ramp/preview.png",
+        "live": "showcase/index.html?focus=speed-ramp"
       },
       "variants": [
         {
@@ -1681,6 +1749,12 @@ window.AI_JIANJI_CATALOG = {
         "时间窗不能重叠；不修改原素材。"
       ],
       "docs": "../skills/speed-ramp/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/speed-ramp/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/speed-ramp/manifest.json"
     },
     {
@@ -1852,13 +1926,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/step-card/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "步骤标题与说明",
-          "每步行底板",
-          "编号标题 / 说明原生文字轨",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/step-card/preview.mp4",
+        "webm": "assets/step-card/preview.webm",
+        "poster": "assets/step-card/preview.png",
+        "live": "showcase/index.html?focus=step-card"
       },
       "variants": [
         {
@@ -1902,6 +1974,12 @@ window.AI_JIANJI_CATALOG = {
         "最多 5 步；每步底板与文字在独立轨道，避免同轨重叠。"
       ],
       "docs": "../skills/step-card/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/step-card/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/step-card/manifest.json"
     },
     {
@@ -1920,13 +1998,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/summary-card/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "口播转写 / 显式文案",
-          "提炼标题·摘要·要点",
-          "背景板 + 原生文字轨",
-          "原生图片底板 + 可编辑文字"
-        ]
+        "type": "video",
+        "src": "assets/summary-card/preview.mp4",
+        "webm": "assets/summary-card/preview.webm",
+        "poster": "assets/summary-card/preview.png",
+        "live": "showcase/index.html?focus=summary-card"
       },
       "variants": [
         {
@@ -1978,6 +2054,12 @@ window.AI_JIANJI_CATALOG = {
         "纯色底板是 Resources 内图片素材，原生可调图层。"
       ],
       "docs": "../skills/summary-card/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/summary-card/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/summary-card/manifest.json"
     },
     {
@@ -1996,13 +2078,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/transition/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "切点时间表",
-          "切分原视频多段",
-          "每段末尾原生转场",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/transition/preview.mp4",
+        "webm": "assets/transition/preview.webm",
+        "poster": "assets/transition/preview.png",
+        "live": "showcase/index.html?focus=transition"
       },
       "variants": [
         {
@@ -2047,6 +2127,12 @@ window.AI_JIANJI_CATALOG = {
         "转场只加在段末。"
       ],
       "docs": "../skills/transition/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/transition/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/transition/manifest.json"
     },
     {
@@ -2138,13 +2224,11 @@ window.AI_JIANJI_CATALOG = {
       "native_first": true,
       "skill": "../skills/zoom-emphasis/SKILL.md",
       "preview": {
-        "type": "flow",
-        "steps": [
-          "时间窗 / 口播转写",
-          "切成普通段 + 强调段",
-          "uniform_scale / position 关键帧",
-          "dry-run 校验"
-        ]
+        "type": "video",
+        "src": "assets/zoom-emphasis/preview.mp4",
+        "webm": "assets/zoom-emphasis/preview.webm",
+        "poster": "assets/zoom-emphasis/preview.png",
+        "live": "showcase/index.html?focus=zoom-emphasis"
       },
       "variants": [
         {
@@ -2190,6 +2274,12 @@ window.AI_JIANJI_CATALOG = {
         "只做推近（scale>=1.0），时间窗不能重叠。"
       ],
       "docs": "../skills/zoom-emphasis/SKILL.md",
+      "gallery": [
+        {
+          "src": "assets/zoom-emphasis/preview.gif",
+          "caption": "示意动画：浏览器 Canvas 实时绘制后导出"
+        }
+      ],
       "manifest": "components/zoom-emphasis/manifest.json"
     }
   ]
