@@ -1,0 +1,24 @@
+{
+  "id": "auto-reframe",
+  "name": "原生裁剪聚焦",
+  "category": "画面强调",
+  "status": "ready",
+  "summary": "根据主体焦点位置与目标画布比例计算剪映原生裁剪区域，非破坏性写入 crop，保留原素材与可继续调整的裁剪范围。",
+  "tags": ["裁剪", "聚焦", "重构", "原生裁剪", "非破坏性"],
+  "native_first": true,
+  "skill": "../skills/auto-reframe/SKILL.md",
+  "preview": { "type": "flow", "steps": ["素材尺寸 + 目标画布 + 焦点", "计算裁剪区域", "原生 crop 写入", "dry-run 校验"] },
+  "variants": [
+    { "id": "focus-zoom", "name": "焦点 + 推近", "status": "implemented", "description": "focus_x/focus_y 定位主体，zoom>=1 继续推近。" },
+    { "id": "auto-size", "name": "自动探测尺寸", "status": "implemented", "description": "省略 --source-size 时用 VideoMaterial 读取尺寸。" }
+  ],
+  "props": [
+    { "name": "focus_x / focus_y", "type": "number", "default": "0.5 / 0.5", "description": "主体焦点归一化位置 0-1。" },
+    { "name": "zoom", "type": "number", "default": "1.0", "description": "铺满裁剪后的额外推近倍数。" },
+    { "name": "source_size", "type": "WxH", "default": "自动探测", "description": "素材尺寸，可在 dry-run 时显式传入。" }
+  ],
+  "ai_usage": "根据主体位置把这条素材重构到目标画布：按画布比例和 focus_x/focus_y/zoom 计算剪映原生 crop，保留完整原素材和可调裁剪范围。先 --dry-run 检查 crop 与校验报告，确认后写入专用测试草稿。",
+  "examples": ["横屏素材转竖屏：--source-size 1920x1080 --width 1080 --height 1920。", "主体偏左：--focus-x 0.35 --zoom 1.2。"],
+  "notes": ["不内置人脸/人体检测，主体焦点需外部提供。", "原生 crop 非破坏性，不生成预裁代理。"],
+  "docs": "../skills/auto-reframe/SKILL.md"
+}

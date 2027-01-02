@@ -36,6 +36,11 @@
 - `skills/comparison-card/SKILL.md`：A/B 对比卡片。
 - `skills/step-card/SKILL.md`：编号步骤/清单卡片。
 - `skills/progress-indicator/SKILL.md`：进度条/章节进度。
+- `skills/zoom-emphasis/SKILL.md`：原生缩放/位置关键帧强调（实验性）。
+- `skills/auto-reframe/SKILL.md`：原生裁剪聚焦（保留原素材与可调裁剪）。
+- `skills/speed-ramp/SKILL.md`：原生变速节奏（实验性）。
+- `skills/picture-in-picture/SKILL.md`：画中画小窗（原生位置/缩放/蒙版/音量，实验性）。
+- `skills/broll-insert/SKILL.md`：补充画面插入（保留主口播轨与原声）。
 - `catalog/components/split-screen/manifest.json`：AI 读取的参数与能力清单。
 - `catalog/components/keyword-captions/manifest.json`：关键词字幕的参数与能力清单。
 - `catalog/components/pause-tightening/manifest.json`：口播停顿收紧的参数与能力清单。
@@ -127,7 +132,7 @@ python -m http.server 8000 --directory catalog
 
 - 人看：`catalog/index.html`
 - AI 读：`catalog/index.json` 与 `catalog/components/*/manifest.json`
-- 当前收录：烟波宋三色双轨字幕、关键词字幕、扶鹰字幕、静态摘要卡片、开头钩子、章节标题、金句卡片、重点弹窗、A/B 对比卡片、步骤卡片、进度条、口播停顿收紧、关注引导片尾、通用二分屏、时间线与剪映适配基础
+- 当前收录：烟波宋三色双轨字幕、关键词字幕、扶鹰字幕、静态摘要卡片、开头钩子、章节标题、金句卡片、重点弹窗、A/B 对比卡片、步骤卡片、进度条、口播停顿收紧、原生缩放强调、原生裁剪聚焦、原生变速、画中画、补充画面、关注引导片尾、通用二分屏、时间线与剪映适配基础
 
 ## 快速开始
 
@@ -304,6 +309,17 @@ uv pip install --python .venv\Scripts\python.exe -e ".[jianying]"
 - `quote-card`：金句底板 + 强调线 + 金句/出处文字轨。
 - `key-point-popup`：圆角底板（原生矩形蒙版）+ 文字轨 + 可选缩放关键帧（实验性，需真实剪映确认）。
 - `comparison-card` / `step-card` / `progress-indicator`：A/B 对比、编号步骤清单、进度条与章节进度。
+
+## 画面强调与多画面 Skill（第二、三组）
+
+- `zoom-emphasis`：关键词/数字/结论时间窗写入原生 `uniform_scale` / `position` 关键帧（实验性）。
+- `auto-reframe`：按焦点与目标画布比例计算原生 `crop`，不生成预裁代理。
+- `speed-ramp`：按时间窗切段并写入原生 `speed`（0.25–4.0，实验性）。
+- `picture-in-picture`：主视频 + 小窗，原生位置/缩放/圆角或圆形蒙版/音量（实验性）。
+- `broll-insert`：上层补充画面轨按时间窗出现，主口播轨与原声完整保留。
+
+本地后端已补齐 `MediaClip` 的 `speed`、`keyframes`、`mask`、`transition`、`filter`、`fade_in/out`
+与独立 `add_audio`（见 `src/ai_jianji/jianying_local.py`）。
 
 ## 输出适配器
 

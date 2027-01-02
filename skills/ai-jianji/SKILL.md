@@ -38,6 +38,16 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
   读取 [../chapter-title/SKILL.md](../chapter-title/SKILL.md)。
 - 用户要求金句/引用卡片：读取 [../quote-card/SKILL.md](../quote-card/SKILL.md)。
 - 用户要求关键词/数字/结论重点弹窗：读取 [../key-point-popup/SKILL.md](../key-point-popup/SKILL.md)。
+- 用户要求关键词/数字/结论处推近、缩放或位置强调：
+  读取 [../zoom-emphasis/SKILL.md](../zoom-emphasis/SKILL.md)（原生关键帧，实验性）。
+- 用户要求横屏转竖屏、主体聚焦或裁剪重构：
+  读取 [../auto-reframe/SKILL.md](../auto-reframe/SKILL.md)（原生 crop，保留原素材）。
+- 用户要求局部加速、慢放或关键动作变速：
+  读取 [../speed-ramp/SKILL.md](../speed-ramp/SKILL.md)（原生 speed，实验性）。
+- 用户要求画中画、小窗、圆角/圆形蒙版小窗：
+  读取 [../picture-in-picture/SKILL.md](../picture-in-picture/SKILL.md)（实验性）。
+- 用户要求在指定时间插入补充画面/B-roll 且保留主口播与原声：
+  读取 [../broll-insert/SKILL.md](../broll-insert/SKILL.md)。
 - 用户要求关注片尾：当前使用 `templates/follow-end-card` 与 `FollowEndCard`；
   后续独立 Skill 尚未建立。
 
@@ -83,6 +93,11 @@ description: AI剪辑组件库总入口。根据用户需求选择并读取对�
 - `skills/chapter-title`：章节标题与栏目条
 - `skills/quote-card`：金句/引用卡片
 - `skills/key-point-popup`：重点弹窗（原生蒙版 + 缩放关键帧，实验性）
+- `skills/zoom-emphasis`：原生缩放/位置关键帧强调（实验性）
+- `skills/auto-reframe`：原生裁剪聚焦（保留原素材）
+- `skills/speed-ramp`：原生变速节奏（实验性）
+- `skills/picture-in-picture`：画中画小窗（原生蒙版/变换，实验性）
+- `skills/broll-insert`：补充画面插入（保留主轨与原声）
 - `templates/follow-end-card`：模板展示视频的标准关注片尾
 - 默认文案：`关注我` / `学剪辑超简单`
 - 默认效果：黑底、圆形头像、白圈、红色加号切对勾、黄色两行文字、1.3 秒

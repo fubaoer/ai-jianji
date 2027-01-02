@@ -1,0 +1,22 @@
+{
+  "id": "speed-ramp",
+  "name": "原生变速节奏",
+  "category": "画面强调",
+  "status": "partial",
+  "summary": "局部加速、慢放和关键动作强调：按时间窗切成多段，每段写入剪映原生 speed 与源素材范围，普通段保持 1.0 倍，不预渲染。",
+  "tags": ["变速", "加速", "慢放", "节奏", "原生变速"],
+  "native_first": true,
+  "skill": "../skills/speed-ramp/SKILL.md",
+  "preview": { "type": "flow", "steps": ["变速时间窗", "切段并计算目标时长", "原生 speed + 源范围", "dry-run 校验"] },
+  "variants": [
+    { "id": "ramp", "name": "局部变速", "status": "implemented", "description": "0.25-4.0 倍速，可多个不重叠时间窗。" }
+  ],
+  "props": [
+    { "name": "ramps", "type": "(start,end,speed)[]", "default": "必填", "description": "不重叠的变速时间窗。" },
+    { "name": "duration", "type": "seconds", "default": "自动探测", "description": "源视频时长。" }
+  ],
+  "ai_usage": "给这条视频做局部加速/慢放：按时间窗切段并写入原生 speed，加速段目标时长=源时长/speed，普通段 1.0 倍，保留原声。先 --dry-run 检查 segments 与校验报告，确认后写入专用测试草稿。",
+  "examples": ["--ramp \"2-4:2.0\" --ramp \"6-7:0.5\"。"],
+  "notes": ["实验性：原生 speed 结构已测试，需真实剪映确认变速画面与音调。", "时间窗不能重叠；不修改原素材。"],
+  "docs": "../skills/speed-ramp/SKILL.md"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "zoom-emphasis",
+  "name": "原生缩放强调",
+  "category": "画面强调",
+  "status": "partial",
+  "summary": "在关键词、数字、结论时间窗写入剪映原生缩放（uniform_scale）与可选位置关键帧，其余片段保持原样；不预渲染成视频，原声保留。",
+  "tags": ["缩放", "推近", "关键帧", "强调", "原生关键帧"],
+  "native_first": true,
+  "skill": "../skills/zoom-emphasis/SKILL.md",
+  "preview": { "type": "flow", "steps": ["时间窗 / 口播转写", "切成普通段 + 强调段", "uniform_scale / position 关键帧", "dry-run 校验"] },
+  "variants": [
+    { "id": "focus-window", "name": "指定时间窗", "status": "implemented", "description": "--focus start-end[:scale[:x[:y]]] 可重复。" },
+    { "id": "transcript-keywords", "name": "转写自动挑句", "status": "implemented", "description": "自动挑 number/result 类句子，--all-keywords 包含全部。" }
+  ],
+  "props": [
+    { "name": "windows", "type": "ZoomWindow[]", "default": "必填", "description": "不重叠的缩放时间窗。" },
+    { "name": "scale", "type": "number", "default": "1.12", "description": "推近倍数，必须 >= 1.0。" },
+    { "name": "ramp / release", "type": "seconds", "default": "0.18 / 0.18", "description": "推近与回落时长。" }
+  ],
+  "ai_usage": "在关键词、数字或结论出现的时间窗给原视频做原生缩放/位置强调：普通段不变，强调段写入 uniform_scale 与可选 position 关键帧，保留原声。先 --dry-run 检查关键帧与校验报告，确认后写入专用测试草稿。",
+  "examples": ["--focus \"2-4:1.15:0.08\"。", "--transcript 口播转写.json 自动挑数字/结论句。"],
+  "notes": ["实验性：关键帧已写入 common_keyframes 并通过结构测试，需真实剪映确认视觉效果。", "只做推近（scale>=1.0），时间窗不能重叠。"],
+  "docs": "../skills/zoom-emphasis/SKILL.md"
+}

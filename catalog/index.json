@@ -8,6 +8,139 @@
   "updated": "2027-01-02",
   "components": [
     {
+      "id": "auto-reframe",
+      "name": "原生裁剪聚焦",
+      "category": "画面强调",
+      "status": "ready",
+      "summary": "根据主体焦点位置与目标画布比例计算剪映原生裁剪区域，非破坏性写入 crop，保留原素材与可继续调整的裁剪范围。",
+      "tags": [
+        "裁剪",
+        "聚焦",
+        "重构",
+        "原生裁剪",
+        "非破坏性"
+      ],
+      "native_first": true,
+      "skill": "../skills/auto-reframe/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "素材尺寸 + 目标画布 + 焦点",
+          "计算裁剪区域",
+          "原生 crop 写入",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "focus-zoom",
+          "name": "焦点 + 推近",
+          "status": "implemented",
+          "description": "focus_x/focus_y 定位主体，zoom>=1 继续推近。"
+        },
+        {
+          "id": "auto-size",
+          "name": "自动探测尺寸",
+          "status": "implemented",
+          "description": "省略 --source-size 时用 VideoMaterial 读取尺寸。"
+        }
+      ],
+      "props": [
+        {
+          "name": "focus_x / focus_y",
+          "type": "number",
+          "default": "0.5 / 0.5",
+          "description": "主体焦点归一化位置 0-1。"
+        },
+        {
+          "name": "zoom",
+          "type": "number",
+          "default": "1.0",
+          "description": "铺满裁剪后的额外推近倍数。"
+        },
+        {
+          "name": "source_size",
+          "type": "WxH",
+          "default": "自动探测",
+          "description": "素材尺寸，可在 dry-run 时显式传入。"
+        }
+      ],
+      "ai_usage": "根据主体位置把这条素材重构到目标画布：按画布比例和 focus_x/focus_y/zoom 计算剪映原生 crop，保留完整原素材和可调裁剪范围。先 --dry-run 检查 crop 与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "横屏素材转竖屏：--source-size 1920x1080 --width 1080 --height 1920。",
+        "主体偏左：--focus-x 0.35 --zoom 1.2。"
+      ],
+      "notes": [
+        "不内置人脸/人体检测，主体焦点需外部提供。",
+        "原生 crop 非破坏性，不生成预裁代理。"
+      ],
+      "docs": "../skills/auto-reframe/SKILL.md",
+      "manifest": "components/auto-reframe/manifest.json"
+    },
+    {
+      "id": "broll-insert",
+      "name": "补充画面插入",
+      "category": "多画面",
+      "status": "ready",
+      "summary": "在指定时间插入补充画面（B-roll）：主口播轨保持完整时长、原声与节奏不变，补充画面在独立上层轨道出现，默认静音。",
+      "tags": [
+        "B-roll",
+        "补充画面",
+        "插入",
+        "原声保留"
+      ],
+      "native_first": true,
+      "skill": "../skills/broll-insert/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "主视频轨保持不变",
+          "补充画面时间窗",
+          "上层补充画面轨",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "broll-arg",
+          "name": "命令行补充画面",
+          "status": "implemented",
+          "description": "--broll \"start-end|路径[|音量]\" 可重复。"
+        },
+        {
+          "id": "broll-json",
+          "name": "JSON 补充画面",
+          "status": "implemented",
+          "description": "--brolls 传入列表，支持 source_start 与 volume。"
+        }
+      ],
+      "props": [
+        {
+          "name": "brolls",
+          "type": "Broll[]",
+          "default": "必填",
+          "description": "src/start/end，可选 source_start、volume。"
+        },
+        {
+          "name": "duration",
+          "type": "seconds",
+          "default": "自动探测",
+          "description": "主视频时长。"
+        }
+      ],
+      "ai_usage": "在指定时间给口播视频插入补充画面：主口播轨完整保留、原声不变，B-roll 在独立上层轨道出现，默认静音。先 --dry-run 检查轨道、main_track_preserved 与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--broll \"2-4|素材.mp4\"。",
+        "多条 B-roll 用多个 --broll，时间窗不能重叠。"
+      ],
+      "notes": [
+        "补充画面时间窗不能重叠。",
+        "不自动添加转场。"
+      ],
+      "docs": "../skills/broll-insert/SKILL.md",
+      "manifest": "components/broll-insert/manifest.json"
+    },
+    {
       "id": "chapter-title",
       "name": "章节标题与栏目条",
       "category": "文字包装",
@@ -793,6 +926,99 @@
       "manifest": "components/pause-tightening/manifest.json"
     },
     {
+      "id": "picture-in-picture",
+      "name": "画中画",
+      "category": "多画面",
+      "status": "partial",
+      "summary": "主视频保持原样，叠加视频或图片小窗，支持剪映原生位置、缩放、圆角/圆形/矩形蒙版与独立音量控制。",
+      "tags": [
+        "画中画",
+        "小窗",
+        "蒙版",
+        "圆角",
+        "音量"
+      ],
+      "native_first": true,
+      "skill": "../skills/picture-in-picture/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "主视频 + 小窗素材",
+          "原生位置/缩放",
+          "圆角或圆形蒙版 + 音量",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "rounded",
+          "name": "圆角小窗",
+          "status": "implemented",
+          "description": "矩形蒙版 + round_corner。"
+        },
+        {
+          "id": "circle",
+          "name": "圆形小窗",
+          "status": "implemented",
+          "description": "圆形蒙版。"
+        },
+        {
+          "id": "audio",
+          "name": "音频控制",
+          "status": "implemented",
+          "description": "volume=0 静音，>0 保留小窗原声。"
+        }
+      ],
+      "props": [
+        {
+          "name": "overlay",
+          "type": "path",
+          "default": "必填",
+          "description": "小窗视频或图片。"
+        },
+        {
+          "name": "start / end",
+          "type": "seconds",
+          "default": "0 / 结尾",
+          "description": "小窗时间窗。"
+        },
+        {
+          "name": "x / y",
+          "type": "number",
+          "default": "0.72 / -0.72",
+          "description": "小窗位置 -1..1。"
+        },
+        {
+          "name": "overlay_width",
+          "type": "number",
+          "default": "0.36",
+          "description": "小窗宽度比例 0-1。"
+        },
+        {
+          "name": "mask",
+          "type": "enum",
+          "default": "rounded",
+          "description": "rounded / circle / rect / none。"
+        },
+        {
+          "name": "volume",
+          "type": "number",
+          "default": "0.0",
+          "description": "小窗音量，0 为静音。"
+        }
+      ],
+      "ai_usage": "给主视频加一个画中画小窗：主视频不变，小窗写入原生位置、缩放、圆角或圆形蒙版，音量可静音或保留。先 --dry-run 检查轨道、muted 与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--overlay 小窗.mp4 --start 1 --end 4 --mask rounded --volume 0。"
+      ],
+      "notes": [
+        "实验性：原生蒙版与变换结构已测试，需真实剪映确认视觉。",
+        "不自动抠像，不做小窗移动关键帧。"
+      ],
+      "docs": "../skills/picture-in-picture/SKILL.md",
+      "manifest": "components/picture-in-picture/manifest.json"
+    },
+    {
       "id": "progress-indicator",
       "name": "进度指示条",
       "category": "文字包装",
@@ -947,6 +1173,63 @@
       ],
       "docs": "../skills/quote-card/SKILL.md",
       "manifest": "components/quote-card/manifest.json"
+    },
+    {
+      "id": "speed-ramp",
+      "name": "原生变速节奏",
+      "category": "画面强调",
+      "status": "partial",
+      "summary": "局部加速、慢放和关键动作强调：按时间窗切成多段，每段写入剪映原生 speed 与源素材范围，普通段保持 1.0 倍，不预渲染。",
+      "tags": [
+        "变速",
+        "加速",
+        "慢放",
+        "节奏",
+        "原生变速"
+      ],
+      "native_first": true,
+      "skill": "../skills/speed-ramp/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "变速时间窗",
+          "切段并计算目标时长",
+          "原生 speed + 源范围",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "ramp",
+          "name": "局部变速",
+          "status": "implemented",
+          "description": "0.25-4.0 倍速，可多个不重叠时间窗。"
+        }
+      ],
+      "props": [
+        {
+          "name": "ramps",
+          "type": "(start,end,speed)[]",
+          "default": "必填",
+          "description": "不重叠的变速时间窗。"
+        },
+        {
+          "name": "duration",
+          "type": "seconds",
+          "default": "自动探测",
+          "description": "源视频时长。"
+        }
+      ],
+      "ai_usage": "给这条视频做局部加速/慢放：按时间窗切段并写入原生 speed，加速段目标时长=源时长/speed，普通段 1.0 倍，保留原声。先 --dry-run 检查 segments 与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--ramp \"2-4:2.0\" --ramp \"6-7:0.5\"。"
+      ],
+      "notes": [
+        "实验性：原生 speed 结构已测试，需真实剪映确认变速画面与音调。",
+        "时间窗不能重叠；不修改原素材。"
+      ],
+      "docs": "../skills/speed-ramp/SKILL.md",
+      "manifest": "components/speed-ramp/manifest.json"
     },
     {
       "id": "split-screen",
@@ -1310,6 +1593,76 @@
       ],
       "docs": "../skills/ai-jianji/references/components.md",
       "manifest": "components/yanbo-three-color/manifest.json"
+    },
+    {
+      "id": "zoom-emphasis",
+      "name": "原生缩放强调",
+      "category": "画面强调",
+      "status": "partial",
+      "summary": "在关键词、数字、结论时间窗写入剪映原生缩放（uniform_scale）与可选位置关键帧，其余片段保持原样；不预渲染成视频，原声保留。",
+      "tags": [
+        "缩放",
+        "推近",
+        "关键帧",
+        "强调",
+        "原生关键帧"
+      ],
+      "native_first": true,
+      "skill": "../skills/zoom-emphasis/SKILL.md",
+      "preview": {
+        "type": "flow",
+        "steps": [
+          "时间窗 / 口播转写",
+          "切成普通段 + 强调段",
+          "uniform_scale / position 关键帧",
+          "dry-run 校验"
+        ]
+      },
+      "variants": [
+        {
+          "id": "focus-window",
+          "name": "指定时间窗",
+          "status": "implemented",
+          "description": "--focus start-end[:scale[:x[:y]]] 可重复。"
+        },
+        {
+          "id": "transcript-keywords",
+          "name": "转写自动挑句",
+          "status": "implemented",
+          "description": "自动挑 number/result 类句子，--all-keywords 包含全部。"
+        }
+      ],
+      "props": [
+        {
+          "name": "windows",
+          "type": "ZoomWindow[]",
+          "default": "必填",
+          "description": "不重叠的缩放时间窗。"
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "default": "1.12",
+          "description": "推近倍数，必须 >= 1.0。"
+        },
+        {
+          "name": "ramp / release",
+          "type": "seconds",
+          "default": "0.18 / 0.18",
+          "description": "推近与回落时长。"
+        }
+      ],
+      "ai_usage": "在关键词、数字或结论出现的时间窗给原视频做原生缩放/位置强调：普通段不变，强调段写入 uniform_scale 与可选 position 关键帧，保留原声。先 --dry-run 检查关键帧与校验报告，确认后写入专用测试草稿。",
+      "examples": [
+        "--focus \"2-4:1.15:0.08\"。",
+        "--transcript 口播转写.json 自动挑数字/结论句。"
+      ],
+      "notes": [
+        "实验性：关键帧已写入 common_keyframes 并通过结构测试，需真实剪映确认视觉效果。",
+        "只做推近（scale>=1.0），时间窗不能重叠。"
+      ],
+      "docs": "../skills/zoom-emphasis/SKILL.md",
+      "manifest": "components/zoom-emphasis/manifest.json"
     }
   ]
 }

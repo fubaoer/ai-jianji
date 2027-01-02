@@ -1,3 +1,10 @@
+from .auto_reframe import (
+    ReframeResult,
+    build_auto_reframe_timeline,
+    compute_reframe,
+)
+from .broll import build_broll_insert_timeline, normalize_brolls
+from .pip import build_pip_timeline
 from .cards import (
     build_chapter_title_timeline,
     build_comparison_card_timeline,
@@ -32,6 +39,17 @@ from .keyword_captions import (
     load_keyword_list,
 )
 
+from .speed_ramp import (
+    SpeedRamp,
+    build_speed_ramp_timeline,
+    normalize_speed_ramps,
+)
+from .zoom_emphasis import (
+    ZoomWindow,
+    build_zoom_emphasis_timeline,
+    normalize_zoom_windows,
+    windows_from_transcript,
+)
 from .pause_tightening import (
     DEFAULT_BREATH_MAX,
     DEFAULT_KEEP_PAUSE,
@@ -69,8 +87,21 @@ __all__ = [
     "KeywordCaptions",
     "PauseTighteningError",
     "PauseTighteningPlan",
+    "ReframeResult",
     "SEMANTIC_CATEGORIES",
+    "SpeedRamp",
     "TightenedVideo",
+    "ZoomWindow",
+    "build_auto_reframe_timeline",
+    "build_broll_insert_timeline",
+    "build_pip_timeline",
+    "build_speed_ramp_timeline",
+    "build_zoom_emphasis_timeline",
+    "compute_reframe",
+    "normalize_brolls",
+    "normalize_speed_ramps",
+    "normalize_zoom_windows",
+    "windows_from_transcript",
     "build_chapter_title_timeline",
     "build_comparison_card_timeline",
     "build_key_point_popup_timeline",
