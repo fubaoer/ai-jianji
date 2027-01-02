@@ -25,14 +25,14 @@
   }
   header {
     padding: 34px 32px 10px;
-    max-width: 1360px;
+    max-width: 1480px;
     margin: 0 auto;
   }
   h1 { font-size: 28px; letter-spacing: 0; margin: 0 0 8px; }
   .sub { color: var(--muted); font-size: 14px; line-height: 1.75; max-width: 980px; }
   .filters {
     display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-    padding: 16px 32px 10px; max-width: 1360px; margin: 0 auto;
+    padding: 16px 32px 10px; max-width: 1480px; margin: 0 auto;
   }
   .chip {
     border: 1px solid var(--line); background: var(--panel); color: var(--text);
@@ -42,27 +42,29 @@
   .chip:hover { border-color: #aeb7b0; }
   .chip.active { background: var(--text); border-color: var(--text); color: #fff; font-weight: 700; }
   .notice {
-    margin: 0 auto 8px; width: calc(100% - 64px); max-width: 1296px; font-size: 12.5px; color: var(--muted);
+    margin: 0 auto 8px; width: calc(100% - 64px); max-width: 1416px; font-size: 12.5px; color: var(--muted);
     background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 11px 14px; line-height: 1.7;
   }
   main {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 18px; padding: 18px 32px 56px; max-width: 1360px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px; padding: 18px 32px 56px; max-width: 1480px; margin: 0 auto;
   }
   .card {
     background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
     overflow: hidden; display: flex; flex-direction: column;
     box-shadow: 0 1px 2px rgba(23, 25, 23, .04), 0 10px 24px rgba(23, 25, 23, .045);
+    transition: transform .16s ease, box-shadow .16s ease;
   }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(23,25,23,.06), 0 16px 34px rgba(23,25,23,.09); }
   .stage-wrap { position: relative; background: #151715; aspect-ratio: 9 / 16; overflow: hidden; border-bottom: 1px solid var(--line); }
   .stage-wrap canvas { width: 100%; height: 100%; display: block; }
   .meta { padding: 13px 14px 15px; display: flex; flex-direction: column; gap: 8px; }
-  .meta h2 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .meta h2 { font-size: 15px; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .pill { font-size: 11px; border-radius: 999px; padding: 2px 8px; font-weight: 700; }
   .pill.ready { background: #e8f5ef; color: var(--ok); border: 1px solid #b9dfcf; }
   .pill.partial { background: #fff3dd; color: var(--warn); border: 1px solid #f1d09d; }
-  .meta p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
-  .meta ul { margin: 0; padding-left: 16px; font-size: 12px; color: #4e5752; line-height: 1.65; }
+  .meta p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .meta ul { margin: 0; padding-left: 16px; font-size: 11.5px; color: #4e5752; line-height: 1.6; }
   .time { font-variant-numeric: tabular-nums; color: var(--text); font-size: 12px; display: flex; justify-content: space-between; }
   .scrub { width: 100%; accent-color: var(--accent); }
   .draw-note { font-size: 11.5px; color: var(--warn); }
@@ -155,30 +157,56 @@
       ctx.font = `700 ${Math.round(w * 0.036)}px "Microsoft YaHei", sans-serif`;
       ctx.fillText("视频示意", w * 0.095, h * 0.086);
 
-      // 更小、更克制的人物构图
-      const bob = Math.sin(time * 2.0) * h * 0.004;
-      const px = w * (0.49 + (hash(variant + 3.7) - 0.5) * 0.08);
-      ctx.fillStyle = p.accent;
-      ctx.beginPath(); ctx.ellipse(px, h * 0.93 + bob, w * 0.235, h * 0.225, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = p.shirt;
-      ctx.beginPath();
-      ctx.moveTo(px - w * 0.065, h * 0.735 + bob);
-      ctx.lineTo(px + w * 0.065, h * 0.735 + bob);
-      ctx.lineTo(px, h * 0.89 + bob);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = p.skin;
-      roundRect(ctx, px - w * 0.038, h * 0.63 + bob, w * 0.076, h * 0.08, w * 0.02); ctx.fill();
-      ctx.fillStyle = p.hair;
-      ctx.beginPath(); ctx.ellipse(px, h * 0.49 + bob, w * 0.14, h * 0.135, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = p.skin;
-      ctx.beginPath(); ctx.ellipse(px, h * 0.525 + bob, w * 0.108, h * 0.116, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = p.hair;
-      ctx.beginPath(); ctx.ellipse(px, h * 0.465 + bob, w * 0.132, h * 0.058, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#2c211d";
-      ctx.beginPath(); ctx.arc(px - w * 0.043, h * 0.525 + bob, w * 0.008, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(px + w * 0.043, h * 0.525 + bob, w * 0.008, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#7d3f35"; ctx.lineWidth = Math.max(1, w * 0.007); ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(px, h * 0.555 + bob, w * 0.03, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      // 三种抽象视频构图，避免所有组件都出现同一个人物剪影。
+      const sceneMode = (variant + sceneIdx) % 3;
+      const drift = Math.sin(time * 0.9) * w * 0.012;
+      if (sceneMode === 0) {
+        // 暖色静物：太阳、拱门、桌面与书册
+        ctx.fillStyle = "rgba(255,255,255,.26)";
+        ctx.beginPath(); ctx.arc(w * 0.73 + drift, h * 0.29, w * 0.18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = p.accent;
+        roundRect(ctx, w * 0.14, h * 0.31, w * 0.44, h * 0.48, w * 0.22); ctx.fill();
+        ctx.fillStyle = p.shirt;
+        roundRect(ctx, w * 0.24, h * 0.43, w * 0.24, h * 0.38, w * 0.12); ctx.fill();
+        ctx.fillStyle = "rgba(20,18,16,.25)";
+        roundRect(ctx, w * 0.10, h * 0.78, w * 0.80, h * 0.055, w * 0.025); ctx.fill();
+        ctx.fillStyle = p.shirt;
+        ctx.save(); ctx.translate(w * 0.64, h * 0.73); ctx.rotate(-0.12);
+        roundRect(ctx, -w * 0.14, -h * 0.09, w * 0.28, h * 0.16, w * 0.02); ctx.fill();
+        ctx.fillStyle = p.accent; ctx.fillRect(-w * 0.09, -h * 0.035, w * 0.18, h * 0.012);
+        ctx.restore();
+      } else if (sceneMode === 1) {
+        // 植物拱门：层叠色块、叶片与柔和的圆形节奏
+        ctx.fillStyle = "rgba(255,255,255,.22)";
+        roundRect(ctx, w * 0.16, h * 0.25, w * 0.68, h * 0.56, w * 0.34); ctx.fill();
+        ctx.fillStyle = p.accent;
+        ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.83, w * 0.34, h * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = p.accent; ctx.lineWidth = Math.max(2, w * 0.016); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(w * 0.54, h * 0.75); ctx.quadraticCurveTo(w * 0.64, h * 0.52, w * 0.72, h * 0.39); ctx.stroke();
+        const leaves = [[.58,.66,-.5],[.66,.57,.45],[.63,.49,-.35],[.72,.46,.5],[.68,.4,-.2]];
+        ctx.fillStyle = p.accent;
+        for (const [lx,ly,rot] of leaves) {
+          ctx.save(); ctx.translate(w*lx + drift*.3, h*ly); ctx.rotate(rot);
+          ctx.beginPath(); ctx.ellipse(0,0,w*.055,h*.032,0,0,Math.PI*2); ctx.fill(); ctx.restore();
+        }
+        ctx.fillStyle = "rgba(255,255,255,.72)";
+        ctx.beginPath(); ctx.arc(w * 0.31, h * 0.34, w * 0.055, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // 几何唱片：同心圆、竖向轨道与折叠色带
+        ctx.fillStyle = "rgba(255,255,255,.18)";
+        ctx.beginPath(); ctx.arc(w * 0.54, h * 0.51, w * 0.30, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = p.accent;
+        ctx.beginPath(); ctx.arc(w * 0.54, h * 0.51, w * 0.21, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = p.shirt;
+        ctx.beginPath(); ctx.arc(w * 0.54 + drift * .4, h * 0.51, w * 0.055, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.32)"; ctx.lineWidth = Math.max(1, w * 0.006);
+        ctx.beginPath(); ctx.arc(w * 0.54, h * 0.51, w * 0.255, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = p.shirt;
+        ctx.save(); ctx.translate(w * 0.22, h * 0.69); ctx.rotate(-0.08);
+        roundRect(ctx, -w * 0.11, -h * 0.25, w * 0.22, h * 0.45, w * 0.025); ctx.fill();
+        ctx.fillStyle = p.accent; ctx.fillRect(-w * 0.065, -h * 0.15, w * 0.13, h * 0.012);
+        ctx.fillRect(-w * 0.065, -h * 0.11, w * 0.09, h * 0.012); ctx.restore();
+      }
 
       // 时间码
       ctx.fillStyle = "rgba(20,18,16,.46)";
@@ -1065,7 +1093,7 @@
     filters.append(b);
   });
 
-  notice.textContent = "说明：所有画面均为浏览器按 Timeline 数据实时示意，不是剪映成片。示意人物为剪影图形，无真实人脸；真实观感请在剪映草稿中确认。标注「实验性」的组件写在原生字段中，效果需真实剪映确认。";
+  notice.textContent = "说明：所有画面均为浏览器按 Timeline 数据实时示意，不是剪映成片。示意素材为抽象插画，无真实人脸；真实观感请在剪映草稿中确认。标注「实验性」的组件写在原生字段中，效果需真实剪映确认。";
   document.getElementById("subtitle").textContent = `共 ${scenes.length} 个组件场景。每个卡片会自动播放，也可拖动进度条逐帧查看；示意视频源为生成图形，不是真实素材。`;
   renderGrid();
   requestAnimationFrame(tick);
